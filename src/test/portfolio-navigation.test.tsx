@@ -8,8 +8,8 @@ import type { Project } from "@/data/types";
 
 describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("maintains all portfolio projects intact with valid live URLs", () => {
-    expect(portfolio).toHaveLength(29);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(29);
+    expect(portfolio).toHaveLength(30);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(30);
     expect(portfolio.every((p) => p.liveUrl && p.liveUrl.startsWith("https://"))).toBe(true);
   });
 

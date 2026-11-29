@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 29 unique projects", () => {
-    expect(portfolio).toHaveLength(29);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(29);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(29);
+  it("has exactly 30 unique projects", () => {
+    expect(portfolio).toHaveLength(30);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(30);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(30);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -180,5 +180,18 @@ describe("imported portfolio", () => {
       const videoEntry = seed.videos.find((v) => v.src === p.videoUrl);
       expect(videoEntry, `Expected seed video for ${p.videoUrl}`).toBeDefined();
     }
+  });
+
+  it("keeps the original Mehek Fragrances showcase and adds the live Mehek Fragrances Store", () => {
+    const oldMehek = portfolio.find((p) => p.slug === "mehek-fragrances");
+    expect(oldMehek?.liveUrl).toBe("https://perfume.joinscaleflow.in/");
+
+    const liveMehek = portfolio.find((p) => p.slug === "mehek-fragrances-store");
+    expect(liveMehek).toBeDefined();
+    expect(liveMehek?.liveUrl).toBe("https://mehekfragrances.co.in/");
+    expect(liveMehek?.coverImage).toBe("/projects/sf-mehek-live-d.jpg");
+    expect(liveMehek?.mobileScreenshots).toContain("/projects/sf-mehek-live-m.jpg");
+    expect(inCategory(liveMehek!, "c-ecommerce")).toBe(true);
+    expect(inCategory(liveMehek!, "c-creative")).toBe(true);
   });
 });
