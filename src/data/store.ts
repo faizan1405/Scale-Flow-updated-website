@@ -207,6 +207,24 @@ function load() {
           p = { ...p, liveUrl: "https://silvercircletravel.com/" };
           updatedProjects = true;
         }
+        if (p.id === "pf-ca" && (p.liveUrl !== "https://www.caswayam.in/" || p.coverImage !== "/projects/sf-ca-d.jpg")) {
+          p = {
+            ...p,
+            liveUrl: "https://www.caswayam.in/",
+            coverImage: "/projects/sf-ca-d.jpg",
+            screenshots: ["/projects/sf-ca-d.jpg"],
+            mobileScreenshots: ["/projects/sf-ca-m.jpg"],
+          };
+          updatedProjects = true;
+        }
+        if (p.id === "pf-meatshop" && p.liveUrl !== "https://www.porville.com/") {
+          p = {
+            ...p,
+            liveUrl: "https://www.porville.com/",
+            mobileScreenshots: ["/projects/sf-meatshop-m.jpg"],
+          };
+          updatedProjects = true;
+        }
         const isTarget = descriptiveProjectIds.has(p.id) || (p.liveUrl && /\.com(?:\/|$)/i.test(p.liveUrl));
         if (isTarget) {
           if (!p.extraCategoryIds?.includes(descId) && p.categoryId !== descId) {
