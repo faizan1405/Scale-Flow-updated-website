@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 30 unique projects", () => {
-    expect(portfolio).toHaveLength(30);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(30);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(30);
+  it("has exactly 31 unique projects", () => {
+    expect(portfolio).toHaveLength(31);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(31);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(31);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
