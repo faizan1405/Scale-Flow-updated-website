@@ -42,10 +42,20 @@ function Projects() {
               <button
                 type="button"
                 onClick={() => {
-                  const nextExtras = isDesc
-                    ? (p.extraCategoryIds ?? []).filter((id) => id !== descId)
-                    : Array.from(new Set([...(p.extraCategoryIds ?? []), descId]));
-                  patch(p.id, { extraCategoryIds: nextExtras });
+                  if (isDesc) {
+                    const remainingExtras = (p.extraCategoryIds ?? []).filter((id) => id !== descId);
+                    if (p.categoryId === descId) {
+                      const fallbackCat = remainingExtras[0] ?? db.categories.find((c) => c.id !== descId)?.id ?? p.categoryId;
+                      patch(p.id, {
+                        categoryId: fallbackCat,
+                        extraCategoryIds: remainingExtras.filter((id) => id !== fallbackCat),
+                      });
+                    } else {
+                      patch(p.id, { extraCategoryIds: remainingExtras });
+                    }
+                  } else {
+                    patch(p.id, { extraCategoryIds: Array.from(new Set([...(p.extraCategoryIds ?? []), descId])) });
+                  }
                   toast.success(isDesc ? `Removed “${p.title}” from Descriptive` : `Added “${p.title}” to Descriptive`);
                 }}
                 aria-pressed={isDesc}

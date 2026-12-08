@@ -48,7 +48,7 @@ function ProjectPage() {
   const { slug } = Route.useParams();
   const db = useDB();
   const published = useMemo(() => db.projects.filter((p) => p.published).sort(byOrder), [db.projects]);
-  const project = db.projects.find((p) => p.slug === slug);
+  const project = published.find((p) => p.slug === slug);
   if (!project) return <Missing />;
   const idx = published.findIndex((p) => p.id === project.id);
   const next = published[(idx + 1) % published.length] ?? published[0];
