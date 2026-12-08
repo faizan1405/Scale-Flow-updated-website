@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 31 unique projects", () => {
-    expect(portfolio).toHaveLength(31);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(31);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(31);
+  it("has exactly 33 unique projects", () => {
+    expect(portfolio).toHaveLength(33);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(33);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(33);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -37,7 +37,7 @@ describe("imported portfolio", () => {
     expect(inCategory(lehenga, "c-travel")).toBe(false);
   });
   it("search matches by name", () => {
-    expect(portfolio.filter((p) => matchesQuery(p, "velora")).map((p) => p.slug)).toEqual(["velora-serum"]);
+    expect(portfolio.filter((p) => matchesQuery(p, "velora")).map((p) => p.slug)).toEqual(["velora-serum", "velora-skin-and-beauty"]);
   });
   it("includes the Descriptive category with exact name and slug", () => {
     const desc = seed.categories.find((c) => c.slug === "descriptive");

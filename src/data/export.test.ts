@@ -5,10 +5,10 @@ import { seed } from "./seed";
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 describe("export validation", () => {
-  it("accepts the current content: 31 projects, 6 featured, 9 categories", () => {
+  it("accepts the current content: 33 projects, 6 featured, 9 categories", () => {
     const r = validateExport(buildExport(seed, []));
     expect(r.ok).toBe(true);
-    expect(r.counts.projects).toBe(31);
+    expect(r.counts.projects).toBe(33);
     expect(r.counts.featured).toBe(6);
     expect(r.counts.categories).toBe(9);
   });

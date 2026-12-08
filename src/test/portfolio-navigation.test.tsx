@@ -8,8 +8,8 @@ import type { Project } from "@/data/types";
 
 describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("maintains all portfolio projects intact with valid live URLs", () => {
-    expect(portfolio).toHaveLength(31);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(31);
+    expect(portfolio).toHaveLength(33);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(33);
     expect(portfolio.every((p) => p.liveUrl && p.liveUrl.startsWith("https://"))).toBe(true);
   });
 
@@ -24,9 +24,10 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("automatically assigns selected projects to Descriptive while preserving their original categories", () => {
     const descId = "c-descriptive";
     const assigned = portfolio.filter((p) => inCategory(p, descId));
-    expect(assigned).toHaveLength(9);
+    expect(assigned).toHaveLength(11);
     expect(assigned.map((p) => p.slug).sort()).toEqual([
       "afforda-technologies",
+      "being-you-always",
       "black-pearl-apparels",
       "ezymiles",
       "mainika",
@@ -34,6 +35,7 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
       "silver-circle-travel",
       "teen-and-tees",
       "terra-roast-co",
+      "velora-skin-and-beauty",
       "yaarl-styles",
     ]);
   });
