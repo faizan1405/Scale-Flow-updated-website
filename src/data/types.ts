@@ -111,6 +111,26 @@ export interface MediaItem {
   createdAt: string;
 }
 
+export interface BlogPost {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string[];
+  author: string;
+  coverImage?: string | undefined;
+  readTime: string;
+  seoTitle?: string | undefined;
+  seoDescription?: string | undefined;
+  featured: boolean;
+  published: boolean;
+  publishedAt: string;
+  order: number;
+  updatedAt: string;
+}
+
 export interface DB {
   categories: Category[];
   projects: Project[];
@@ -119,4 +139,5 @@ export interface DB {
   features: QuoteFeature[];
   settings: Settings;
   media: MediaItem[];
+  posts: BlogPost[];
 }

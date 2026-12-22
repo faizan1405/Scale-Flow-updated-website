@@ -7,9 +7,10 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 const links = [
   { to: "/work", label: "Work", n: "01" },
   { to: "/videos", label: "Videos", n: "02" },
-  { to: "/build-your-website", label: "Build Your Website", n: "03" },
-  { to: "/about", label: "About", n: "04" },
-  { to: "/contact", label: "Contact", n: "05" },
+  { to: "/blog", label: "Blog", n: "03" },
+  { to: "/build-your-website", label: "Build Your Website", n: "04" },
+  { to: "/about", label: "About", n: "05" },
+  { to: "/contact", label: "Contact", n: "06" },
 ] as const;
 
 export interface LogoProps {

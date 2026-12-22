@@ -8,6 +8,7 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 const NAV = [
   { to: "/work", label: "Our Work" },
   { to: "/build-your-website", label: "Build Your Website" },
+  { to: "/blog", label: "Blog & Insights" },
   { to: "/videos", label: "Motion Vault" },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact Us" },

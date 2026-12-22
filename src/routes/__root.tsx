@@ -95,6 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient?: unknown }>()({
       { name: "description", content: "Scale Flow is a leading web design and development studio in India. We craft high-performance websites, 3D interactive experiences, and e-commerce stores for ambitious startups and businesses. Transparent pricing in INR." },
       { name: "keywords", content: "web design company india, website development for startups, custom react website design, modern web design agency india, luxury website design india, website developers delhi, scaleflow" },
       { name: "author", content: "Scale Flow" },
+      { name: "google-site-verification", content: "1xESmrV5u3xT4KBgyEEffXOCgglp7u_0AXbgdFCtbgg" },
       { name: "theme-color", content: "#0E0E0E" },
       { property: "og:site_name", content: "Scale Flow" },
       { property: "og:locale", content: "en_IN" },
@@ -134,6 +135,12 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en-IN" className="bg-background">
       <head>
         <HeadContent />
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-Y76LVEKDKG" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-Y76LVEKDKG', { send_page_view: false });`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(AGENCY_SCHEMA) }}
@@ -152,7 +159,20 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const isAdmin = useRouterState({ select: (st) => st.location.pathname.startsWith("/admin") });
+  const pathname = useRouterState({ select: (st) => st.location.pathname });
+  const isAdmin = pathname.startsWith("/admin");
+
+  useEffect(() => {
+    if (isAdmin || typeof window === "undefined") return;
+    const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
+    if (typeof gtag === "function") {
+      gtag("event", "page_view", {
+        page_path: pathname + window.location.search,
+        page_title: document.title,
+        page_location: window.location.href,
+      });
+    }
+  }, [pathname, isAdmin]);
 
   return (
     <>

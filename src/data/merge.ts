@@ -4,8 +4,8 @@
 // future Hostinger server during a MySQL import.
 import type { DB } from "./types";
 
-export type CollectionKey = "categories" | "projects" | "videos" | "packages" | "features" | "media";
-export const COLLECTIONS: CollectionKey[] = ["categories", "projects", "videos", "packages", "features", "media"];
+export type CollectionKey = "categories" | "projects" | "videos" | "packages" | "features" | "media" | "posts";
+export const COLLECTIONS: CollectionKey[] = ["categories", "projects", "videos", "packages", "features", "media", "posts"];
 
 export interface Conflict {
   /** Stable key so the same conflict is not listed twice. */

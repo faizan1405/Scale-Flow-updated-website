@@ -200,6 +200,10 @@ function load() {
         return p;
       });
       if (updatedProjectVideos) persist();
+      if (!Array.isArray(envelope.data.posts) || envelope.data.posts.length === 0) {
+        envelope.data.posts = seed.posts;
+        persist();
+      }
     }
     state = envelope.data;
   } catch {

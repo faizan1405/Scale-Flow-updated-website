@@ -8,6 +8,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import {
+  FileText,
   FolderKanban,
   Image,
   LayoutDashboard,
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/admin")({
 const NAV = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { to: "/admin/blog", label: "Blog", icon: FileText },
   { to: "/admin/media", label: "Media & Videos", icon: Image },
   { to: "/admin/categories", label: "Categories", icon: Tags },
   { to: "/admin/quotations", label: "Quotations", icon: Receipt },
