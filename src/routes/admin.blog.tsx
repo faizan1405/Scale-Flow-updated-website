@@ -1,9 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, Globe, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { Database, ExternalLink, Globe, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { byOrder, moveItem, uid, update, useDB } from "@/data/store";
+import { uid } from "@/data/store";
 import type { BlogPost } from "@/data/types";
+import {
+  deleteAdminPostFn,
+  getAdminPostsFn,
+  reorderAdminPostsFn,
+  saveAdminPostFn,
+} from "@/lib/blog";
 import {
   aBtn,
   aBtnGhost,
@@ -17,12 +23,15 @@ import {
 } from "@/components/admin/kit";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/admin/blog")({ component: AdminBlog });
+export const Route = createFileRoute("/admin/blog")({
+  loader: async () => getAdminPostsFn(),
+  component: AdminBlog,
+});
 
 const INDEXNOW_KEY = "8f4c2a9e1b7d40f3a6c5e8b2d9104f7a";
 
 const blankPost = (order: number): BlogPost => ({
-  id: uid(),
+  id: `blog-${uid()}`,
   slug: "",
   title: "",
   excerpt: "",
@@ -42,18 +51,53 @@ const blankPost = (order: number): BlogPost => ({
 });
 
 function AdminBlog() {
-  const db = useDB();
+  const initial = Route.useLoaderData();
+  const [posts, setPosts] = useState<BlogPost[]>(initial.posts);
+  const [source] = useState<"mysql" | "seed">(initial.source);
   const [editing, setEditing] = useState<BlogPost | null>(null);
   const [pinging, setPinging] = useState(false);
-  const list = [...(db.posts ?? [])].sort(byOrder);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-  const patch = (id: string, p: Partial<BlogPost>) =>
-    update((d) => ({
-      ...d,
-      posts: (d.posts ?? []).map((x) =>
-        x.id === id ? { ...x, ...p, updatedAt: new Date().toISOString() } : x,
-      ),
-    }));
+  const list = [...posts].sort((a, b) => a.order - b.order);
+
+  const patch = async (post: BlogPost, p: Partial<BlogPost>) => {
+    setBusyId(post.id);
+    try {
+      const saved = await saveAdminPostFn({ data: { ...post, ...p } });
+      setPosts((prev) => prev.map((x) => (x.id === saved.id ? saved : x)));
+      toast.success("Saved to MySQL");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update article");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleMove = async (id: string, dir: -1 | 1) => {
+    setBusyId(id);
+    try {
+      const reordered = await reorderAdminPostsFn({ data: { id, dir } });
+      setPosts(reordered);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reorder");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (post: BlogPost) => {
+    if (!confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
+    setBusyId(post.id);
+    try {
+      await deleteAdminPostFn({ data: post.id });
+      setPosts((prev) => prev.filter((x) => x.id !== post.id));
+      toast.success("Article deleted from MySQL");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete");
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const pingIndexNow = async () => {
     const urls = [
@@ -90,7 +134,18 @@ function AdminBlog() {
         title="Blog Articles"
         desc="Create, edit, publish, and manage SEO articles for joinscaleflow.in/blog."
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs",
+                source === "mysql"
+                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                  : "border-gold/40 bg-gold/10 text-gold",
+              )}
+            >
+              <Database className="h-3.5 w-3.5" />
+              {source === "mysql" ? "Hostinger MySQL Connected" : "Seed Mode (No DB)"}
+            </span>
             <button
               type="button"
               onClick={pingIndexNow}
@@ -114,14 +169,15 @@ function AdminBlog() {
         {list.map((p, i) => (
           <li
             key={p.id}
-            className="flex flex-wrap items-center gap-4 rounded-lg border border-ivory/10 p-3.5"
+            className={cn(
+              "flex flex-wrap items-center gap-4 rounded-lg border border-ivory/10 p-3.5 transition-opacity",
+              busyId === p.id && "opacity-60",
+            )}
           >
             <OrderButtons
               first={i === 0}
               last={i === list.length - 1}
-              onMove={(dir) =>
-                update((d) => ({ ...d, posts: moveItem(d.posts ?? [], p.id, dir) }))
-              }
+              onMove={(dir) => handleMove(p.id, dir)}
             />
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-ivory">{p.title || "Untitled Article"}</p>
@@ -141,12 +197,12 @@ function AdminBlog() {
               <Toggle
                 label="Published"
                 checked={p.published}
-                onChange={(v) => patch(p.id, { published: v })}
+                onChange={(v) => patch(p, { published: v })}
               />
             </label>
             <button
               type="button"
-              onClick={() => patch(p.id, { featured: !p.featured })}
+              onClick={() => patch(p, { featured: !p.featured })}
               aria-pressed={p.featured}
               className={cn("flex items-center gap-1 text-xs", p.featured ? "text-gold" : "text-grey")}
             >
@@ -157,15 +213,7 @@ function AdminBlog() {
             </button>
             <button
               type="button"
-              onClick={() => {
-                if (confirm(`Delete "${p.title}"? This cannot be undone.`)) {
-                  update((d) => ({
-                    ...d,
-                    posts: (d.posts ?? []).filter((x) => x.id !== p.id),
-                  }));
-                  toast.success("Article deleted");
-                }
-              }}
+              onClick={() => handleDelete(p)}
               className="rounded p-2 text-coral hover:bg-charcoal"
               aria-label={`Delete ${p.title}`}
             >
@@ -175,21 +223,42 @@ function AdminBlog() {
         ))}
       </ul>
 
-      {editing && <BlogEditor initial={editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <BlogEditor
+          initial={editing}
+          isNew={!posts.some((x) => x.id === editing.id)}
+          onSaved={(saved, isNew) => {
+            setPosts((prev) =>
+              isNew ? [...prev, saved] : prev.map((x) => (x.id === saved.id ? saved : x)),
+            );
+            setEditing(null);
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </>
   );
 }
 
-function BlogEditor({ initial, onClose }: { initial: BlogPost; onClose: () => void }) {
-  const db = useDB();
+function BlogEditor({
+  initial,
+  isNew,
+  onSaved,
+  onClose,
+}: {
+  initial: BlogPost;
+  isNew: boolean;
+  onSaved: (post: BlogPost, isNew: boolean) => void;
+  onClose: () => void;
+}) {
   const [post, setPost] = useState<BlogPost>(initial);
-  const isNew = !(db.posts ?? []).some((x) => x.id === post.id);
   const [tagsRaw, setTagsRaw] = useState(initial.tags.join(", "));
+  const [saving, setSaving] = useState(false);
 
   const set = <K extends keyof BlogPost>(k: K, v: BlogPost[K]) =>
     setPost((prev) => ({ ...prev, [k]: v }));
 
-  const save = (e: React.FormEvent) => {
+  const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!post.title.trim()) {
       toast.error("Article title is required");
@@ -200,7 +269,7 @@ function BlogEditor({ initial, onClose }: { initial: BlogPost; onClose: () => vo
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const nextPost: BlogPost = {
+    const payload: BlogPost = {
       ...post,
       slug,
       tags,
@@ -209,15 +278,15 @@ function BlogEditor({ initial, onClose }: { initial: BlogPost; onClose: () => vo
       updatedAt: new Date().toISOString(),
     };
 
-    const ok = update((d) => ({
-      ...d,
-      posts: isNew
-        ? [...(d.posts ?? []), nextPost]
-        : (d.posts ?? []).map((x) => (x.id === nextPost.id ? nextPost : x)),
-    }));
-    if (ok) {
-      toast.success(isNew ? "Article published" : "Article updated");
-      onClose();
+    setSaving(true);
+    try {
+      const saved = await saveAdminPostFn({ data: payload });
+      toast.success(isNew ? "Article published to MySQL" : "Article updated in MySQL");
+      onSaved(saved, isNew);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save article");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -386,8 +455,8 @@ function BlogEditor({ initial, onClose }: { initial: BlogPost; onClose: () => vo
           <button type="button" onClick={onClose} className={aBtnGhost}>
             Cancel
           </button>
-          <button type="submit" className={aBtn}>
-            {isNew ? "Publish Article" : "Save Changes"}
+          <button type="submit" disabled={saving} className={aBtn}>
+            {saving ? "Saving..." : isNew ? "Publish Article" : "Save Changes"}
           </button>
         </div>
       </form>

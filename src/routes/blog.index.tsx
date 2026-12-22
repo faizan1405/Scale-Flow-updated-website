@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Clock, Search, X } from "lucide-react";
-import { byOrder, useDB } from "@/data/store";
+import { getPublishedPostsFn } from "@/lib/blog";
 import { Words } from "@/components/site/Words";
 import { useReveal } from "@/lib/motion";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/blog/")({
+  loader: async () => getPublishedPostsFn(),
   head: () => ({
     meta: [
       { title: "Scale Flow Journal — Web Design, Startups, 3D & SEO Insights India" },
@@ -44,14 +45,14 @@ function formatDate(iso: string) {
 }
 
 function BlogIndex() {
-  const db = useDB();
+  const { posts } = Route.useLoaderData();
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [query, setQuery] = useState("");
   const headRef = useReveal<HTMLDivElement>();
 
   const published = useMemo(
-    () => (db.posts ?? []).filter((p) => p.published).sort(byOrder),
-    [db.posts],
+    () => [...posts].filter((p) => p.published).sort((a, b) => a.order - b.order),
+    [posts],
   );
 
   const categories = useMemo(() => {

@@ -180,3 +180,24 @@ CREATE TABLE import_batches (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   applied_at DATETIME NULL, rolled_back_at DATETIME NULL
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS blog_posts (
+  id VARCHAR(64) PRIMARY KEY,
+  slug VARCHAR(200) NOT NULL UNIQUE,
+  title VARCHAR(255) NOT NULL,
+  excerpt TEXT NOT NULL,
+  content LONGTEXT NOT NULL,
+  category VARCHAR(120) NOT NULL DEFAULT 'General',
+  tags JSON NOT NULL,
+  author VARCHAR(160) NOT NULL DEFAULT 'Scale Flow Studio',
+  cover_image VARCHAR(500) NULL,
+  read_time VARCHAR(40) NOT NULL DEFAULT '4 min read',
+  seo_title VARCHAR(255) NULL,
+  seo_description TEXT NULL,
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  published TINYINT(1) NOT NULL DEFAULT 1,
+  published_at VARCHAR(32) NOT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  updated_at VARCHAR(40) NOT NULL,
+  INDEX idx_blog_published_order (published, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

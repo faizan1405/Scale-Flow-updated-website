@@ -1,23 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
 import { ArrowLeft, ArrowRight, Clock, Calendar } from "lucide-react";
-import { byOrder, useDB } from "@/data/store";
-import { seed } from "@/data/seed";
+import { getPostBySlugFn } from "@/lib/blog";
 import { BASE_URL, getBreadcrumbSchema } from "@/lib/seo-schema";
 import { btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: ({ params }) => {
-    const p = (seed.posts ?? []).find((x) => x.slug === params.slug);
+  loader: async ({ params }) => {
+    const { post, related } = await getPostBySlugFn({ data: params.slug });
     return {
-      title: p?.seoTitle || p?.title || "Scale Flow Blog",
-      description: p?.seoDescription || p?.excerpt || "Insights on web design and digital growth.",
+      post,
+      related,
+      title: post?.seoTitle || post?.title || "Scale Flow Blog",
+      description: post?.seoDescription || post?.excerpt || "Insights on web design and digital growth.",
       slug: params.slug,
-      coverImage: p?.coverImage,
-      publishedAt: p?.publishedAt,
-      author: p?.author ?? "Scale Flow Studio",
+      coverImage: post?.coverImage,
     };
   },
   head: ({ loaderData }) => {
@@ -107,13 +105,7 @@ function ArticleBody({ content }: { content: string }) {
 }
 
 function BlogArticlePage() {
-  const { slug } = Route.useParams();
-  const db = useDB();
-  const published = useMemo(
-    () => (db.posts ?? []).filter((p) => p.published).sort(byOrder),
-    [db.posts],
-  );
-  const post = published.find((p) => p.slug === slug);
+  const { post, related } = Route.useLoaderData();
 
   if (!post) {
     return (
@@ -126,8 +118,6 @@ function BlogArticlePage() {
       </main>
     );
   }
-
-  const related = published.filter((p) => p.id !== post.id).slice(0, 2);
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
