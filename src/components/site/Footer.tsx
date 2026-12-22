@@ -65,6 +65,16 @@ export function Footer() {
             <ul className="space-y-3 text-sm leading-relaxed">
               <li><a href={`mailto:${email}`} className="link-underline">{email}</a></li>
               <li><a href={`tel:+${digits}`} className="link-underline">{display}</a></li>
+              <li>
+                <a
+                  href="https://www.instagram.com/scaleflow07"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline"
+                >
+                  Instagram (@scaleflow07)
+                </a>
+              </li>
               {settings.location && <li className="max-w-xs text-grey">{settings.location}</li>}
             </ul>
           </div>

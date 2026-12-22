@@ -144,6 +144,7 @@ export const AGENCY_SCHEMA = {
   },
   sameAs: [
     "https://www.joinscaleflow.in",
+    "https://www.instagram.com/scaleflow07",
     "https://twitter.com/scaleflow",
   ],
 };
