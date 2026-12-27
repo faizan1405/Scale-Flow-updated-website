@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 33 unique projects", () => {
-    expect(portfolio).toHaveLength(33);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(33);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(33);
+  it("has exactly 34 unique projects", () => {
+    expect(portfolio).toHaveLength(34);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(34);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(34);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -24,7 +24,8 @@ describe("imported portfolio", () => {
     ]);
   });
   it("never claims client work until confirmed", () => {
-    expect(portfolio.every((p) => p.kind === "unverified")).toBe(true);
+    const confirmed = new Set(["pf-ezymiles", "pf-wristind"]);
+    expect(portfolio.every((p) => p.kind === "unverified" || (confirmed.has(p.id) && p.kind === "client"))).toBe(true);
   });
   it("every project points to a real category", () => {
     const ids = new Set(seed.categories.map((c) => c.id));
