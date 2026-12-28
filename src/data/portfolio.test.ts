@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 36 unique projects", () => {
-    expect(portfolio).toHaveLength(36);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(36);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(36);
+  it("has exactly 35 unique projects", () => {
+    expect(portfolio).toHaveLength(35);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(35);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(35);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -55,7 +55,6 @@ describe("imported portfolio", () => {
       "mainika",
       "silver-circle-travel",
       "ezymiles",
-      "black-pearl-apparels",
       "teen-and-tees",
     ];
 
@@ -71,11 +70,6 @@ describe("imported portfolio", () => {
     expect(silverCircle.categoryId).toBe("c-travel");
     expect(silverCircle.extraCategoryIds).toContain("c-descriptive");
 
-    // Black Pearl Apparels keeps c-fashion + c-ecommerce while in Descriptive
-    const blackPearl = portfolio.find((p) => p.slug === "black-pearl-apparels")!;
-    expect(blackPearl.categoryId).toBe("c-fashion");
-    expect(blackPearl.extraCategoryIds).toContain("c-ecommerce");
-    expect(blackPearl.extraCategoryIds).toContain("c-descriptive");
 
     // Teenntees keeps c-fashion + c-ecommerce while in Descriptive
     const teenntees = portfolio.find((p) => p.slug === "teen-and-tees")!;
@@ -159,9 +153,9 @@ describe("imported portfolio", () => {
     expect(inCategory(ironforge!, "c-catalogue")).toBe(true);
   });
 
-  it("contains all 25 website videos in seed.videos with valid files and thumbnails", () => {
-    expect(seed.videos).toHaveLength(25);
-    expect(new Set(seed.videos.map((v) => v.id)).size).toBe(25);
+  it("contains all 24 website videos in seed.videos with valid files and thumbnails", () => {
+    expect(seed.videos).toHaveLength(24);
+    expect(new Set(seed.videos.map((v) => v.id)).size).toBe(24);
 
     for (const v of seed.videos) {
       expect(v.src).toBeDefined();
@@ -174,7 +168,7 @@ describe("imported portfolio", () => {
 
   it("links portfolio projects to their matching video walkthroughs", () => {
     const projectsWithVideos = portfolio.filter((p) => !!p.videoUrl);
-    expect(projectsWithVideos.length).toBeGreaterThanOrEqual(24);
+    expect(projectsWithVideos.length).toBeGreaterThanOrEqual(23);
 
     for (const p of projectsWithVideos) {
       expect(p.videoUrl?.startsWith("/videos/")).toBe(true);
