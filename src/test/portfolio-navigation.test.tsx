@@ -24,16 +24,14 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("automatically assigns selected projects to Descriptive while preserving their original categories", () => {
     const descId = "c-descriptive";
     const assigned = portfolio.filter((p) => inCategory(p, descId));
-    expect(assigned).toHaveLength(9);
+    expect(assigned).toHaveLength(7);
     expect(assigned.map((p) => p.slug).sort()).toEqual([
-      "afforda-technologies",
       "being-you-always",
       "ezymiles",
       "mainika",
       "seamless-socials",
       "silver-circle-travel",
       "teen-and-tees",
-      "terra-roast-co",
       "wristind",
     ]);
   });

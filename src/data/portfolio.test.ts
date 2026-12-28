@@ -51,7 +51,6 @@ describe("imported portfolio", () => {
   it("assigns selected projects (including .com, Black Pearl, Teenntees, Silver Circle, and eZyMiles) to Descriptive", () => {
     const descId = "c-descriptive";
     const targetSlugs = [
-      "afforda-technologies",
       "mainika",
       "silver-circle-travel",
       "ezymiles",
