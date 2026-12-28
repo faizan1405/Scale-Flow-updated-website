@@ -100,9 +100,15 @@ function Work() {
                     aria-selected={on}
                     aria-controls="work-projects-grid"
                     onClick={() => setSearch({ category: c.slug })}
-                    className={cn("whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-300", on ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory")}
+                    className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-300", on ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory")}
                   >
                     {c.name}
+                    {c.slug === "live" && (
+                      <span className="relative flex h-2 w-2" aria-hidden="true">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                    )}
                   </button>
                 );
               })}
