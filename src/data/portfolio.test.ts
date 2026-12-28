@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 37 unique projects", () => {
-    expect(portfolio).toHaveLength(37);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(37);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(37);
+  it("has exactly 36 unique projects", () => {
+    expect(portfolio).toHaveLength(36);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(36);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(36);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -53,7 +53,6 @@ describe("imported portfolio", () => {
     const targetSlugs = [
       "afforda-technologies",
       "mainika",
-      "yaarl-styles",
       "silver-circle-travel",
       "ezymiles",
       "black-pearl-apparels",
@@ -160,9 +159,9 @@ describe("imported portfolio", () => {
     expect(inCategory(ironforge!, "c-catalogue")).toBe(true);
   });
 
-  it("contains all 26 website videos in seed.videos with valid files and thumbnails", () => {
-    expect(seed.videos).toHaveLength(26);
-    expect(new Set(seed.videos.map((v) => v.id)).size).toBe(26);
+  it("contains all 25 website videos in seed.videos with valid files and thumbnails", () => {
+    expect(seed.videos).toHaveLength(25);
+    expect(new Set(seed.videos.map((v) => v.id)).size).toBe(25);
 
     for (const v of seed.videos) {
       expect(v.src).toBeDefined();

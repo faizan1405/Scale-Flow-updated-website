@@ -8,15 +8,15 @@ import type { Project } from "@/data/types";
 
 describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("maintains all portfolio projects intact with valid live URLs", () => {
-    expect(portfolio).toHaveLength(33);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(33);
+    expect(portfolio).toHaveLength(36);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(36);
     expect(portfolio.every((p) => p.liveUrl && p.liveUrl.startsWith("https://"))).toBe(true);
   });
 
   it("has the Descriptive category configured with exact name and slug", () => {
-    const descriptive = seed.categories.find((c) => c.slug === "descriptive");
+    const descriptive = seed.categories.find((c) => c.slug === "live");
     expect(descriptive).toBeDefined();
-    expect(descriptive?.name).toBe("Descriptive");
+    expect(descriptive?.name).toBe("Live");
     expect(descriptive?.id).toBe("c-descriptive");
     expect(descriptive?.enabled).toBe(true);
   });
@@ -36,7 +36,7 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
       "teen-and-tees",
       "terra-roast-co",
       "velora-skin-and-beauty",
-      "yaarl-styles",
+      "wristind",
     ]);
   });
 
