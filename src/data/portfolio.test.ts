@@ -40,11 +40,12 @@ describe("imported portfolio", () => {
   it("search matches by name", () => {
     expect(portfolio.filter((p) => matchesQuery(p, "velora")).map((p) => p.slug)).toEqual(["velora-serum", "velora-skin-and-beauty"]);
   });
-  it("includes the Descriptive category with exact name and slug", () => {
-    const desc = seed.categories.find((c) => c.slug === "descriptive");
+  it("includes the Live category (c-descriptive) right after 3D Interactive", () => {
+    const desc = seed.categories.find((c) => c.slug === "live");
     expect(desc).toBeDefined();
-    expect(desc?.name).toBe("Descriptive");
+    expect(desc?.name).toBe("Live");
     expect(desc?.id).toBe("c-descriptive");
+    expect(desc?.order).toBe(2);
     expect(desc?.enabled).toBe(true);
   });
   it("assigns selected projects (including .com, Black Pearl, Teenntees, Silver Circle, and eZyMiles) to Descriptive", () => {

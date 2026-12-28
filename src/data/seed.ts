@@ -7,14 +7,14 @@ const now = "2026-10-25T00:00:00.000Z";
 export const seed: DB = {
   categories: [
     { id: "c-3d", name: "3D Interactive", slug: "3d-interactive", enabled: true, order: 1 },
-    { id: "c-ecommerce", name: "E-commerce", slug: "e-commerce", enabled: true, order: 2 },
-    { id: "c-business", name: "Business", slug: "business", enabled: true, order: 3 },
-    { id: "c-fashion", name: "Fashion", slug: "fashion", enabled: true, order: 4 },
-    { id: "c-travel", name: "Travel", slug: "travel", enabled: true, order: 5 },
-    { id: "c-realestate", name: "Real Estate & Interiors", slug: "real-estate-interiors", enabled: true, order: 6 },
-    { id: "c-creative", name: "Creative", slug: "creative", enabled: true, order: 7 },
-    { id: "c-catalogue", name: "Product Catalogue", slug: "catalogue", enabled: true, order: 8 },
-    { id: "c-descriptive", name: "Descriptive", slug: "descriptive", enabled: true, order: 9 },
+    { id: "c-descriptive", name: "Live", slug: "live", enabled: true, order: 2 },
+    { id: "c-ecommerce", name: "E-commerce", slug: "e-commerce", enabled: true, order: 3 },
+    { id: "c-business", name: "Business", slug: "business", enabled: true, order: 4 },
+    { id: "c-fashion", name: "Fashion", slug: "fashion", enabled: true, order: 5 },
+    { id: "c-travel", name: "Travel", slug: "travel", enabled: true, order: 6 },
+    { id: "c-realestate", name: "Real Estate & Interiors", slug: "real-estate-interiors", enabled: true, order: 7 },
+    { id: "c-creative", name: "Creative", slug: "creative", enabled: true, order: 8 },
+    { id: "c-catalogue", name: "Product Catalogue", slug: "catalogue", enabled: true, order: 9 },
   ],
   projects: portfolio,
   videos: [
