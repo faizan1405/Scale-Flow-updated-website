@@ -21,16 +21,23 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
     expect(descriptive?.enabled).toBe(true);
   });
 
-  it("automatically assigns selected projects to Descriptive while preserving their original categories", () => {
+  it("automatically assigns live projects to Live while preserving their industry categories", () => {
     const descId = "c-descriptive";
     const assigned = portfolio.filter((p) => inCategory(p, descId));
-    expect(assigned).toHaveLength(7);
+    expect(assigned).toHaveLength(14);
     expect(assigned.map((p) => p.slug).sort()).toEqual([
       "being-you-always",
       "ezymiles",
+      "kakaku-boutique-hotel",
       "mainika",
+      "mehek-fragrances-store",
+      "platinum-gym-shahadra",
+      "porville",
+      "scale-flow-agency",
       "seamless-socials",
       "silver-circle-travel",
+      "sterilines",
+      "swayam-goyal-associates",
       "teen-and-tees",
       "wristind",
     ]);
@@ -52,7 +59,9 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
     // Remove from Descriptive
     const removedFromDescriptive: Project = {
       ...withDescriptive,
-      extraCategoryIds: (withDescriptive.extraCategoryIds ?? []).filter((id) => id !== "c-descriptive"),
+      extraCategoryIds: (withDescriptive.extraCategoryIds ?? []).filter(
+        (id) => id !== "c-descriptive",
+      ),
     };
 
     expect(inCategory(removedFromDescriptive, "c-3d")).toBe(true);
@@ -105,7 +114,7 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
         >
           <span>↗</span>
         </a>
-      </article>
+      </article>,
     );
 
     const card = screen.getByTestId("project-card");
@@ -156,7 +165,7 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
             Visit Live Website ↗
           </a>
         </div>
-      </main>
+      </main>,
     );
 
     const topBtn = screen.getByTestId("top-right-view-website");
