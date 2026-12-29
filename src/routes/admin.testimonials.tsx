@@ -118,12 +118,12 @@ function AdminTestimonials() {
         <SegmentedTabs
           value={filter}
           onChange={setFilter}
-          options={[
-            { value: "all", label: "All", count: list.length },
-            { value: "live", label: "Live", count: list.filter((t) => t.published).length },
-            { value: "hidden", label: "Hidden", count: list.filter((t) => !t.published).length },
+          items={[
+            { id: "all", label: "All", count: list.length },
+            { id: "live", label: "Live", count: list.filter((t) => t.published).length },
+            { id: "hidden", label: "Hidden", count: list.filter((t) => !t.published).length },
             {
-              value: "featured",
+              id: "featured",
               label: "Featured",
               count: list.filter((t) => t.featured).length,
             },
@@ -166,10 +166,9 @@ function AdminTestimonials() {
               <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
                 {canReorder && (
                   <OrderButtons
-                    canUp={idx > 0}
-                    canDown={idx < filtered.length - 1}
-                    onUp={() => move(t.id, -1)}
-                    onDown={() => move(t.id, 1)}
+                    first={idx === 0}
+                    last={idx === filtered.length - 1}
+                    onMove={(dir) => move(t.id, dir)}
                   />
                 )}
 
