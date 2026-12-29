@@ -86,13 +86,13 @@ function BlogIndex() {
   ];
 
   return (
-    <main id="main" className="stage-graphite px-6 pb-32 pt-36 md:px-12 md:pt-44">
+    <main id="main" className="surface-light px-6 pb-16 pt-28 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
       />
       <div className="mx-auto max-w-7xl">
-        <div ref={headRef} className="border-b border-ivory/10 pb-12">
+        <div ref={headRef} className="border-b border-ivory/12 pb-8">
           <p data-reveal className="label-mono mb-4 flex items-center gap-3 text-gold">
             <span className="h-px w-8 bg-gold" /> Journal & Insights
           </p>
@@ -108,7 +108,7 @@ function BlogIndex() {
             </p>
           </div>
 
-          <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div className="flex flex-wrap gap-2">
               {categories.map((cat) => (
                 <button
@@ -119,7 +119,7 @@ function BlogIndex() {
                     "rounded-full border px-4 py-1.5 text-xs transition-colors",
                     selectedCategory === cat
                       ? "border-gold bg-gold text-midnight font-semibold"
-                      : "border-ivory/15 text-ivory/75 hover:border-gold/60 hover:text-ivory",
+                      : "border-ivory/20 bg-card text-ivory/80 hover:border-gold/60 hover:text-ivory",
                   )}
                 >
                   {cat}
@@ -134,7 +134,7 @@ function BlogIndex() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search articles..."
                 aria-label="Search blog articles"
-                className="w-full rounded-full border border-ivory/15 bg-charcoal/70 py-2 pl-10 pr-9 text-sm text-ivory placeholder:text-grey focus:border-gold focus:outline-none"
+                className="w-full rounded-full border border-ivory/20 bg-card py-2 pl-10 pr-9 text-sm text-ivory placeholder:text-grey focus:border-gold focus:outline-none"
               />
               {query && (
                 <button
@@ -151,17 +151,17 @@ function BlogIndex() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="py-24 text-center">
+          <div className="py-16 text-center">
             <p className="font-display text-3xl text-ivory">No matching articles</p>
             <p className="mt-2 text-sm text-grey">Try clearing your filter or search query.</p>
           </div>
         ) : (
-          <div className="mt-14 space-y-14">
+          <div className="mt-10 space-y-10">
             {featured && (
               <Link
                 to="/blog/$slug"
                 params={{ slug: featured.slug }}
-                className="group grid gap-8 overflow-hidden rounded-2xl border border-ivory/12 bg-charcoal/50 p-6 transition-colors hover:border-gold/50 md:grid-cols-12 md:p-10"
+                className="group grid gap-8 overflow-hidden rounded-2xl border border-ivory/15 bg-card p-6 shadow-sm transition-all hover:border-gold/50 hover:shadow-md md:grid-cols-12 md:p-8"
               >
                 <div className="flex flex-col justify-between md:col-span-7">
                   <div>
@@ -189,7 +189,7 @@ function BlogIndex() {
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center justify-center overflow-hidden rounded-xl border border-ivory/10 bg-midnight/80 md:col-span-5">
+                <div className="flex items-center justify-center overflow-hidden rounded-xl border border-ivory/12 bg-navy/40 md:col-span-5">
                   {featured.coverImage ? (
                     <img
                       src={featured.coverImage}
@@ -223,11 +223,11 @@ function BlogIndex() {
                     key={post.id}
                     to="/blog/$slug"
                     params={{ slug: post.slug }}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-ivory/10 bg-charcoal/35 p-6 transition-all duration-300 hover:border-gold/45 hover:bg-charcoal/65 md:p-8"
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-ivory/15 bg-card p-6 shadow-sm transition-all duration-300 hover:border-gold/50 hover:shadow-md md:p-7"
                   >
                     <div>
                       {post.coverImage && (
-                        <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-ivory/10 bg-midnight/80">
+                        <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-ivory/12 bg-navy/40">
                           <img
                             src={post.coverImage}
                             alt={post.title}

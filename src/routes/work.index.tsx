@@ -17,27 +17,56 @@ export const Route = createFileRoute("/work/")({
   head: () => ({
     meta: [
       { title: "Website Design Portfolio & Client Case Studies | Scale Flow India" },
-      { name: "description", content: "Explore our portfolio of high-performance websites, 3D interactive experiences, and e-commerce stores crafted for Indian startups, brands, and businesses." },
-      { name: "keywords", content: "website design portfolio india, startup website examples, web development agency case studies, ecommerce websites india, 3d website development portfolio" },
-      { property: "og:title", content: "Website Design Portfolio & Case Studies | Scale Flow India" },
-      { property: "og:description", content: "Browse live websites, e-commerce stores, and 3D experiences built by Scale Flow for Indian startups and businesses." },
+      {
+        name: "description",
+        content:
+          "Explore our portfolio of high-performance websites, 3D interactive experiences, and e-commerce stores crafted for Indian startups, brands, and businesses.",
+      },
+      {
+        name: "keywords",
+        content:
+          "website design portfolio india, startup website examples, web development agency case studies, ecommerce websites india, 3d website development portfolio",
+      },
+      {
+        property: "og:title",
+        content: "Website Design Portfolio & Case Studies | Scale Flow India",
+      },
+      {
+        property: "og:description",
+        content:
+          "Browse live websites, e-commerce stores, and 3D experiences built by Scale Flow for Indian startups and businesses.",
+      },
       { property: "og:url", content: "https://www.joinscaleflow.in/work" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Website Design Portfolio | Scale Flow India" },
-      { name: "twitter:description", content: "Live websites, e-commerce stores & 3D digital experiences by Scale Flow." },
-      { name: "twitter:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        name: "twitter:description",
+        content: "Live websites, e-commerce stores & 3D digital experiences by Scale Flow.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
-    links: [
-      { rel: "canonical", href: "https://www.joinscaleflow.in/work" },
-    ],
+    links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/work" }],
   }),
   component: Work,
 });
 
-// Grid rhythm: an editorial, asymmetric sequence instead of a uniform grid.
-const SPANS = ["md:col-span-7", "md:col-span-5 md:mt-32", "md:col-span-5", "md:col-span-7 md:-mt-16", "md:col-span-8 md:col-start-3", "md:col-span-6", "md:col-span-6 md:mt-24"];
+// Grid rhythm: balanced asymmetric pairs without stranding rows or oversized vertical gaps.
+const SPANS = [
+  "md:col-span-7",
+  "md:col-span-5 md:mt-8",
+  "md:col-span-5",
+  "md:col-span-7 md:mt-8",
+  "md:col-span-6",
+  "md:col-span-6 md:mt-8",
+];
 
 function Work() {
   const { category, q = "" } = Route.useSearch();
@@ -62,14 +91,22 @@ function Work() {
   const grid = useRef<HTMLDivElement>(null);
 
   const firstWork = useRef(true);
-  useGsapEffect(({ gsap }) => {
-    if (firstWork.current) return void (firstWork.current = false);
-    if (!grid.current) return;
-    const items = grid.current.querySelectorAll("[data-item]");
-    gsap.fromTo(items, { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.07 });
-  }, [category, q, list.length, limit]);
+  useGsapEffect(
+    ({ gsap }) => {
+      if (firstWork.current) return void (firstWork.current = false);
+      if (!grid.current) return;
+      const items = grid.current.querySelectorAll("[data-item]");
+      gsap.fromTo(
+        items,
+        { y: 50, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.07 },
+      );
+    },
+    [category, q, list.length, limit],
+  );
 
-  const setSearch = (next: { category?: string | undefined; q?: string | undefined }) => navigate({ search: (s) => ({ ...s, ...next }), replace: true, resetScroll: false });
+  const setSearch = (next: { category?: string | undefined; q?: string | undefined }) =>
+    navigate({ search: (s) => ({ ...s, ...next }), replace: true, resetScroll: false });
 
   const breadcrumb = [
     { name: "Home", path: "/" },
@@ -77,20 +114,36 @@ function Work() {
   ];
 
   return (
-    <main id="main" className="stage-graphite px-6 pb-32 pt-36 md:px-12 md:pt-44">
+    <main id="main" className="stage-graphite px-6 pb-16 pt-28 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
       />
       <div ref={head} className="mx-auto max-w-7xl">
-        <p data-reveal className="label-mono mb-6 text-grey">Portfolio — {list.length} {list.length === 1 ? "project" : "projects"}</p>
-        <Words as="h1" text="Selected Work." italicLast className="font-display block text-[clamp(3.5rem,12vw,11rem)] leading-[0.88]" />
-        <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/75">A collection of digital experiences crafted with creativity, precision and purpose.</p>
+        <p data-reveal className="label-mono mb-6 text-grey">
+          Portfolio — {list.length} {list.length === 1 ? "project" : "projects"}
+        </p>
+        <Words
+          as="h1"
+          text="Selected Work."
+          italicLast
+          className="font-display block text-[clamp(3.5rem,12vw,11rem)] leading-[0.88]"
+        />
+        <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/75">
+          A collection of digital experiences crafted with creativity, precision and purpose.
+        </p>
 
-        <div className="sticky top-20 z-30 -mx-6 mt-14 border-y border-ivory/10 bg-navy/90 px-6 py-4 shadow-deep backdrop-blur-md md:top-24 md:mx-0 md:rounded-full md:border md:px-3 md:py-2">
+        <div className="sticky top-20 z-30 -mx-6 mt-10 border-y border-ivory/10 bg-navy/90 px-6 py-3 shadow-deep backdrop-blur-md md:top-24 md:mx-0 md:rounded-full md:border md:px-3 md:py-2">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div role="tablist" aria-label="Filter by category" className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]">
-              {[{ id: "all", name: "All Projects", slug: undefined as string | undefined }, ...cats].map((c) => {
+            <div
+              role="tablist"
+              aria-label="Filter by category"
+              className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
+            >
+              {[
+                { id: "all", name: "All Projects", slug: undefined as string | undefined },
+                ...cats,
+              ].map((c) => {
                 const on = (c.slug ?? undefined) === (active?.slug ?? undefined);
                 return (
                   <button
@@ -100,7 +153,10 @@ function Work() {
                     aria-selected={on}
                     aria-controls="work-projects-grid"
                     onClick={() => setSearch({ category: c.slug })}
-                    className={cn("inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors duration-300", on ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory")}
+                    className={cn(
+                      "inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm transition-colors duration-300",
+                      on ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory",
+                    )}
                   >
                     {c.name}
                     {c.slug === "live" && (
@@ -123,7 +179,11 @@ function Work() {
                 className="w-full rounded-full border border-ivory/15 bg-transparent py-2 pl-9 pr-9 text-sm placeholder:text-grey focus:border-gold focus:outline-none md:w-56"
               />
               {q && (
-                <button onClick={() => setSearch({ q: undefined })} className="absolute right-3 text-grey hover:text-ivory" aria-label="Clear search">
+                <button
+                  onClick={() => setSearch({ q: undefined })}
+                  className="absolute right-3 text-grey hover:text-ivory"
+                  aria-label="Clear search"
+                >
                   <X className="h-4 w-4" />
                 </button>
               )}
@@ -132,15 +192,25 @@ function Work() {
         </div>
 
         {list.length === 0 ? (
-          <div className="mt-24 flex flex-col items-center rounded-xl border border-dashed border-ivory/15 px-6 py-24 text-center">
+          <div className="mt-14 flex flex-col items-center rounded-xl border border-dashed border-ivory/15 px-6 py-16 text-center">
             <p className="font-display text-5xl">Nothing here — yet.</p>
-            <p className="mt-4 max-w-sm text-ivory/60">No projects match {active ? `“${active.name}”` : "this view"}{q ? ` and “${q}”` : ""}. Try another filter.</p>
-            <button onClick={() => navigate({ search: {}, replace: true })} className="mt-8 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-midnight hover:bg-gold">
+            <p className="mt-4 max-w-sm text-ivory/60">
+              No projects match {active ? `“${active.name}”` : "this view"}
+              {q ? ` and “${q}”` : ""}. Try another filter.
+            </p>
+            <button
+              onClick={() => navigate({ search: {}, replace: true })}
+              className="mt-8 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-midnight hover:bg-gold"
+            >
               Reset filters
             </button>
           </div>
         ) : (
-          <div ref={grid} id="work-projects-grid" className="mt-16 grid gap-x-8 gap-y-20 md:grid-cols-12">
+          <div
+            ref={grid}
+            id="work-projects-grid"
+            className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-12"
+          >
             {visible.map((p, i) => {
               const cat = db.categories.find((c) => c.id === p.categoryId);
               const kind = kindLabel(p);
@@ -156,7 +226,11 @@ function Work() {
                   className={cn("group block cursor-pointer select-none", SPANS[i % SPANS.length])}
                 >
                   <div className="relative">
-                    <div aria-hidden className="absolute -inset-4 -z-0 rounded-[24px] opacity-0 blur-[50px] transition-opacity duration-700 group-hover:opacity-40" style={{ background: p.ambient ?? p.palette.accent }} />
+                    <div
+                      aria-hidden
+                      className="absolute -inset-4 -z-0 rounded-[24px] opacity-0 blur-[50px] transition-opacity duration-700 group-hover:opacity-40"
+                      style={{ background: p.ambient ?? p.palette.accent }}
+                    />
                     <div className="relative rounded-xl ring-1 ring-ivory/10 shadow-deep">
                       <TiltFrame>
                         <SiteMock project={p} />
@@ -165,7 +239,10 @@ function Work() {
                   </div>
                   <div className="mt-5 flex items-start justify-between gap-4">
                     <div>
-                      <p className="label-mono text-gold">{String(i + 1).padStart(2, "0")} — {cat?.name}{kind && <span className="text-grey"> · {kind}</span>}</p>
+                      <p className="label-mono text-gold">
+                        {String(i + 1).padStart(2, "0")} — {cat?.name}
+                        {kind && <span className="text-grey"> · {kind}</span>}
+                      </p>
                       <h2 className="font-display mt-2 text-3xl md:text-4xl">
                         <Link
                           to="/work/$slug"
@@ -203,9 +280,14 @@ function Work() {
           </div>
         )}
         {list.length > limit && (
-          <div className="mt-24 flex flex-col items-center gap-3">
-            <p className="label-mono text-grey">Showing {visible.length} of {list.length}</p>
-            <button onClick={() => setLimit((n) => n + PAGE)} className="rounded-full border border-ivory/20 px-8 py-3 text-sm transition-colors hover:border-gold hover:text-gold">
+          <div className="mt-14 flex flex-col items-center gap-3">
+            <p className="label-mono text-grey">
+              Showing {visible.length} of {list.length}
+            </p>
+            <button
+              onClick={() => setLimit((n) => n + PAGE)}
+              className="rounded-full border border-ivory/20 px-8 py-3 text-sm transition-colors hover:border-gold hover:text-gold"
+            >
               Show more projects
             </button>
           </div>
@@ -225,8 +307,15 @@ function TiltFrame({ children }: { children: React.ReactNode }) {
     ref.current.style.transform = `rotateY(${x * 6}deg) rotateX(${-y * 6}deg) scale(1.01)`;
   };
   return (
-    <div style={{ perspective: "1200px" }} onPointerMove={move} onPointerLeave={() => ref.current && (ref.current.style.transform = "")}>
-      <div ref={ref} className="overflow-hidden rounded-lg shadow-deep transition-transform duration-500 ease-out">
+    <div
+      style={{ perspective: "1200px" }}
+      onPointerMove={move}
+      onPointerLeave={() => ref.current && (ref.current.style.transform = "")}
+    >
+      <div
+        ref={ref}
+        className="overflow-hidden rounded-lg shadow-deep transition-transform duration-500 ease-out"
+      >
         {children}
       </div>
     </div>

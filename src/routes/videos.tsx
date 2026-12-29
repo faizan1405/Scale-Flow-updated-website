@@ -16,21 +16,43 @@ export const Route = createFileRoute("/videos")({
   head: () => ({
     meta: [
       { title: "The Motion Vault | Interactive Website Demos & Walkthroughs — Scale Flow India" },
-      { name: "description", content: "Watch real walkthroughs, animations, and live interactive demonstrations of custom websites built by Scale Flow for Indian startups and businesses." },
-      { name: "keywords", content: "website video demonstrations, interactive 3d website walkthroughs, startup website demos india, custom animation website showcase" },
-      { property: "og:title", content: "The Motion Vault | Interactive Website Demos — Scale Flow India" },
-      { property: "og:description", content: "Explore live walkthroughs and motion demonstrations of custom websites by Scale Flow." },
+      {
+        name: "description",
+        content:
+          "Watch real walkthroughs, animations, and live interactive demonstrations of custom websites built by Scale Flow for Indian startups and businesses.",
+      },
+      {
+        name: "keywords",
+        content:
+          "website video demonstrations, interactive 3d website walkthroughs, startup website demos india, custom animation website showcase",
+      },
+      {
+        property: "og:title",
+        content: "The Motion Vault | Interactive Website Demos — Scale Flow India",
+      },
+      {
+        property: "og:description",
+        content:
+          "Explore live walkthroughs and motion demonstrations of custom websites by Scale Flow.",
+      },
       { property: "og:url", content: "https://www.joinscaleflow.in/videos" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "The Motion Vault | Scale Flow India" },
-      { name: "twitter:description", content: "Interactive website walkthroughs and demonstrations by Scale Flow." },
-      { name: "twitter:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        name: "twitter:description",
+        content: "Interactive website walkthroughs and demonstrations by Scale Flow.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
-    links: [
-      { rel: "canonical", href: "https://www.joinscaleflow.in/videos" },
-    ],
+    links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/videos" }],
   }),
   component: Videos,
 });
@@ -46,7 +68,9 @@ function Videos() {
   const playable = db.videos.filter((v) => v.published && !!v.src);
   const hasAnyVideo = playable.length > 0;
   const related = useMemo(() => {
-    const linked = db.videos.map((v) => db.projects.find((p) => p.id === v.projectId)).filter((p): p is NonNullable<typeof p> => !!p && p.published);
+    const linked = db.videos
+      .map((v) => db.projects.find((p) => p.id === v.projectId))
+      .filter((p): p is NonNullable<typeof p> => !!p && p.published);
     const pool = linked.length ? linked : db.projects.filter((p) => p.published && p.featured);
     return Array.from(new Map(pool.map((p) => [p.id, p])).values()).slice(0, 4);
   }, [db.videos, db.projects]);
@@ -71,44 +95,74 @@ function Videos() {
   ];
 
   return (
-    <main id="main" ref={ref} className="surface-light px-5 pb-32 pt-32 sm:px-8 md:px-12 md:pt-44">
+    <main id="main" ref={ref} className="surface-light px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumbs)) }}
       />
       <div className="mx-auto max-w-7xl">
-        <p data-reveal className="label-mono mb-6 text-grey">Video gallery</p>
-        <Words as="h1" text="The Motion Vault." italicLast className="font-display block text-[clamp(3.5rem,11vw,10rem)] leading-[0.88]" />
-        <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/65">Explore our work through real website walkthroughs and interactive demonstrations.</p>
+        <p data-reveal className="label-mono mb-6 text-grey">
+          Video gallery
+        </p>
+        <Words
+          as="h1"
+          text="The Motion Vault."
+          italicLast
+          className="font-display block text-[clamp(3.5rem,11vw,10rem)] leading-[0.88]"
+        />
+        <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/65">
+          Explore our work through real website walkthroughs and interactive demonstrations.
+        </p>
 
-        {hasAnyVideo && <div className="mt-14 flex flex-col gap-3 border-y border-ivory/10 py-4 md:flex-row md:items-center md:justify-between">
-          <div className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]" role="tablist" aria-label="Filter videos">
-            {[{ id: "all", name: "All" }, ...cats].map((c) => (
-              <button
-                key={c.id}
-                id={`tab-video-${c.id}`}
-                role="tab"
-                aria-selected={cat === c.id}
-                aria-controls="videos-grid"
-                onClick={() => setCat(c.id)}
-                className={cn("whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors", cat === c.id ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory")}
-              >
-                {c.name}
-              </button>
-            ))}
+        {hasAnyVideo && (
+          <div className="mt-10 flex flex-col gap-3 border-y border-ivory/10 py-4 md:flex-row md:items-center md:justify-between">
+            <div
+              className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
+              role="tablist"
+              aria-label="Filter videos"
+            >
+              {[{ id: "all", name: "All" }, ...cats].map((c) => (
+                <button
+                  key={c.id}
+                  id={`tab-video-${c.id}`}
+                  role="tab"
+                  aria-selected={cat === c.id}
+                  aria-controls="videos-grid"
+                  onClick={() => setCat(c.id)}
+                  className={cn(
+                    "whitespace-nowrap rounded-full px-4 py-2 text-sm transition-colors",
+                    cat === c.id ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory",
+                  )}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            <label className="relative flex items-center">
+              <span className="sr-only">Search videos</span>
+              <Search className="pointer-events-none absolute left-3 h-4 w-4 text-grey" />
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search by project"
+                className="w-full rounded-full border border-ivory/15 bg-transparent py-2 pl-9 pr-4 text-sm placeholder:text-grey focus:border-gold focus:outline-none md:w-56"
+              />
+            </label>
           </div>
-          <label className="relative flex items-center">
-            <span className="sr-only">Search videos</span>
-            <Search className="pointer-events-none absolute left-3 h-4 w-4 text-grey" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by project" className="w-full rounded-full border border-ivory/15 bg-transparent py-2 pl-9 pr-4 text-sm placeholder:text-grey focus:border-gold focus:outline-none md:w-56" />
-          </label>
-        </div>}
+        )}
 
         {!hasAnyVideo ? (
-          <section data-reveal="mask" className="surface-dark mt-16 rounded-3xl border border-ivory/10 px-6 py-16 md:px-14 md:py-20">
+          <section
+            data-reveal="mask"
+            className="surface-dark mt-10 rounded-3xl border border-ivory/10 px-6 py-12 md:px-12 md:py-14"
+          >
             <p className="label-mono text-gold">Now in production</p>
-            <h2 className="font-display mt-4 max-w-2xl text-4xl md:text-6xl">Walkthroughs are being filmed.</h2>
-            <p className="mt-5 max-w-lg text-ivory/65">Until they premiere here, step inside the live projects themselves.</p>
+            <h2 className="font-display mt-4 max-w-2xl text-4xl md:text-6xl">
+              Walkthroughs are being filmed.
+            </h2>
+            <p className="mt-5 max-w-lg text-ivory/65">
+              Until they premiere here, step inside the live projects themselves.
+            </p>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((p) => (
                 <Link key={p.id} to="/work/$slug" params={{ slug: p.slug }} className="group block">
@@ -118,16 +172,28 @@ function Videos() {
                     </div>
                   </div>
                   <p className="font-display mt-4 text-2xl">{p.title}</p>
-                  <p className="label-mono mt-1 text-grey transition-colors group-hover:text-gold">Explore project →</p>
+                  <p className="label-mono mt-1 text-grey transition-colors group-hover:text-gold">
+                    Explore project →
+                  </p>
                 </Link>
               ))}
             </div>
-            <Link to="/work" className={cn(btnPrimary, "mt-12")}>View all work</Link>
+            <Link to="/work" className={cn(btnPrimary, "mt-12")}>
+              View all work
+            </Link>
           </section>
         ) : list.length === 0 ? (
-          <div className="mt-20 rounded-xl border border-dashed border-ivory/15 py-24 text-center">
+          <div className="mt-12 rounded-xl border border-dashed border-ivory/15 py-16 text-center">
             <p className="font-display text-4xl">No videos here yet.</p>
-            <button onClick={() => { setCat("all"); setQ(""); }} className={cn(btnPrimary, "mt-8")}>Show all videos</button>
+            <button
+              onClick={() => {
+                setCat("all");
+                setQ("");
+              }}
+              className={cn(btnPrimary, "mt-8")}
+            >
+              Show all videos
+            </button>
           </div>
         ) : (
           <div id="videos-grid" className="mt-14 columns-1 gap-8 md:columns-2">
@@ -135,10 +201,24 @@ function Videos() {
               const proj = db.projects.find((p) => p.id === v.projectId);
               return (
                 <article key={v.id} data-reveal className="mb-12 break-inside-avoid">
-                  <button onClick={() => setOpen(v)} className="group relative block w-full overflow-hidden rounded-lg text-left" aria-label={`Play ${v.title}`}>
-                    <div className={cn("transition-transform duration-1000 ease-out group-hover:scale-105", i % 3 === 1 && "[&>div]:aspect-[4/3]")}>
+                  <button
+                    onClick={() => setOpen(v)}
+                    className="group relative block w-full overflow-hidden rounded-lg text-left"
+                    aria-label={`Play ${v.title}`}
+                  >
+                    <div
+                      className={cn(
+                        "transition-transform duration-1000 ease-out group-hover:scale-105",
+                        i % 3 === 1 && "[&>div]:aspect-[4/3]",
+                      )}
+                    >
                       {v.thumbnail ? (
-                        <img src={v.thumbnail} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                        <img
+                          src={v.thumbnail}
+                          alt=""
+                          loading="lazy"
+                          className="aspect-video w-full object-cover"
+                        />
                       ) : proj ? (
                         <SiteMock project={proj} />
                       ) : (
@@ -168,8 +248,15 @@ function Videos() {
         footer={
           openProject && (
             <>
-              <Link to="/work/$slug" params={{ slug: openProject.slug }} className={btnGhost}>View Project</Link>
-              <WhatsAppLink message={`Hi Scale Flow, I saw your video for ${openProject.title}. I'd like a similar website.`} className={btnWhatsApp}>Get a Similar Website</WhatsAppLink>
+              <Link to="/work/$slug" params={{ slug: openProject.slug }} className={btnGhost}>
+                View Project
+              </Link>
+              <WhatsAppLink
+                message={`Hi Scale Flow, I saw your video for ${openProject.title}. I'd like a similar website.`}
+                className={btnWhatsApp}
+              >
+                Get a Similar Website
+              </WhatsAppLink>
             </>
           )
         }

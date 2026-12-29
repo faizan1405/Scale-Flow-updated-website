@@ -29,14 +29,20 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:url", content: "https://www.joinscaleflow.in/contact" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Contact Scale Flow | Website Maker in Delhi" },
       {
         name: "twitter:description",
         content: "Bespoke websites and digital experiences built in New Delhi, India.",
       },
-      { name: "twitter:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        name: "twitter:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
     links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/contact" }],
   }),
@@ -56,7 +62,7 @@ function Contact() {
   ];
 
   return (
-    <main id="main" ref={ref} className="surface-light px-6 pb-32 pt-32 sm:px-8 md:px-12 md:pt-44">
+    <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(CONTACT_PAGE_SCHEMA) }}
@@ -83,7 +89,7 @@ function Contact() {
         </p>
 
         {/* Contact Grid */}
-        <div className="mt-16 grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Main Action Card */}
           <div
             data-reveal
@@ -94,15 +100,17 @@ function Contact() {
               Start on WhatsApp for an Instant Estimate
             </h2>
             <p className="mt-4 leading-relaxed text-ivory/65">
-              Skip back-and-forth emails. Message our lead design engineers directly with your project
-              ideas, references, or timeline. We typically reply within 15 minutes during business
-              hours.
+              Skip back-and-forth emails. Message our lead design engineers directly with your
+              project ideas, references, or timeline. We typically reply within 15 minutes during
+              business hours.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <WhatsAppLink
                 message="Hi Scale Flow, I'd like to discuss a website project for my business."
-                className={btnLarge + " w-full sm:w-auto bg-whatsapp text-midnight hover:bg-whatsapp/90"}
+                className={
+                  btnLarge + " w-full sm:w-auto bg-whatsapp text-midnight hover:bg-whatsapp/90"
+                }
               >
                 <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
               </WhatsAppLink>
@@ -167,7 +175,10 @@ function Contact() {
                 <div>
                   <dt className="text-xs text-grey">Direct Phone</dt>
                   <dd className="mt-1">
-                    <a href={`tel:+${digits}`} className="font-mono text-base text-ivory hover:text-gold">
+                    <a
+                      href={`tel:+${digits}`}
+                      className="font-mono text-base text-ivory hover:text-gold"
+                    >
                       {display}
                     </a>
                   </dd>
@@ -175,7 +186,10 @@ function Contact() {
                 <div>
                   <dt className="text-xs text-grey">Inquiries & Briefs</dt>
                   <dd className="mt-1">
-                    <a href={`mailto:${email}`} className="font-mono text-base text-ivory hover:text-gold">
+                    <a
+                      href={`mailto:${email}`}
+                      className="font-mono text-base text-ivory hover:text-gold"
+                    >
                       {email}
                     </a>
                   </dd>
@@ -187,7 +201,9 @@ function Contact() {
             <div className="rounded-2xl border border-ivory/10 bg-midnight/60 p-6 md:p-8">
               <div className="flex items-center gap-3 text-gold">
                 <Clock className="h-5 w-5" />
-                <span className="label-mono text-xs uppercase tracking-wider">Hours of Operation</span>
+                <span className="label-mono text-xs uppercase tracking-wider">
+                  Hours of Operation
+                </span>
               </div>
               <p className="mt-3 text-sm text-ivory">
                 Monday to Saturday: <span className="text-ivory/65">9:30 AM – 8:00 PM IST</span>

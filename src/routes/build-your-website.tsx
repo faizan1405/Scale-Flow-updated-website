@@ -5,7 +5,16 @@ import { byOrder, useDB } from "@/data/store";
 import { Words } from "@/components/site/Words";
 import { WhatsAppIcon } from "@/components/site/WhatsApp";
 import { btnGhost, btnPrimary, btnWhatsApp } from "@/components/site/Magnetic";
-import { buildQuotation, buildQuoteMessage, calculateQuote, featuresFor, formatINR, quotationFilename, whatsappLink, type QuoteDetails } from "@/lib/quote";
+import {
+  buildQuotation,
+  buildQuoteMessage,
+  calculateQuote,
+  featuresFor,
+  formatINR,
+  quotationFilename,
+  whatsappLink,
+  type QuoteDetails,
+} from "@/lib/quote";
 import { loadGsap, prefersReducedMotion, useGsapEffect } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { CALCULATOR_SCHEMA, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schema";
@@ -17,21 +26,44 @@ export const Route = createFileRoute("/build-your-website")({
   head: () => ({
     meta: [
       { title: "Website Cost Calculator India | Instant Website Price Estimate in ₹ — Scale Flow" },
-      { name: "description", content: "Calculate your custom website design & development cost in India instantly. Transparent pricing in INR (₹): Basic, Business Pro & Portfolio from ₹15,000, E-commerce from ₹30,000, 3D websites from ₹40,000, and custom websites on WhatsApp." },
-      { name: "keywords", content: "website cost calculator india, website design cost in india, how much does a website cost in india, website price calculator inr, instant website quotation online, web development price list india, startup website cost india" },
-      { property: "og:title", content: "Website Cost Calculator India | Instant Website Estimate in ₹" },
-      { property: "og:description", content: "Transparent website pricing for Indian businesses and startups. Calculate custom estimate in minutes and connect on WhatsApp." },
+      {
+        name: "description",
+        content:
+          "Calculate your custom website design & development cost in India instantly. Transparent pricing in INR (₹): Basic, Business Pro & Portfolio from ₹15,000, E-commerce from ₹30,000, 3D websites from ₹40,000, and custom websites on WhatsApp.",
+      },
+      {
+        name: "keywords",
+        content:
+          "website cost calculator india, website design cost in india, how much does a website cost in india, website price calculator inr, instant website quotation online, web development price list india, startup website cost india",
+      },
+      {
+        property: "og:title",
+        content: "Website Cost Calculator India | Instant Website Estimate in ₹",
+      },
+      {
+        property: "og:description",
+        content:
+          "Transparent website pricing for Indian businesses and startups. Calculate custom estimate in minutes and connect on WhatsApp.",
+      },
       { property: "og:url", content: "https://www.joinscaleflow.in/build-your-website" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Website Cost Calculator India | Scale Flow" },
-      { name: "twitter:description", content: "Calculate your website design and development cost in India with instant transparent estimates in ₹." },
-      { name: "twitter:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Calculate your website design and development cost in India with instant transparent estimates in ₹.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
-    links: [
-      { rel: "canonical", href: "https://www.joinscaleflow.in/build-your-website" },
-    ],
+    links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/build-your-website" }],
   }),
   component: Builder,
 });
@@ -81,7 +113,9 @@ function Builder() {
   const included = avail.filter((f) => f.included);
   const optional = avail.filter((f) => !f.included);
   const quote = calculateQuote(pkg, db.features, selected);
-  const suggested = new Set(GOALS.filter((g) => goals.includes(g.label)).flatMap((g) => g.suggests));
+  const suggested = new Set(
+    GOALS.filter((g) => goals.includes(g.label)).flatMap((g) => g.suggests),
+  );
   const details: QuoteDetails = {
     name: d.name,
     business: d.business,
@@ -91,7 +125,9 @@ function Builder() {
     timeline: "",
     referenceUrl: "",
     goals,
-    referenceProject: refProject ? [refProject.title, refProject.liveUrl].filter(Boolean).join(" — ") : undefined,
+    referenceProject: refProject
+      ? [refProject.title, refProject.liveUrl].filter(Boolean).join(" — ")
+      : undefined,
   };
   const message = buildQuoteMessage(pkg, quote, details);
   const waUrl = whatsappLink(db.settings.whatsapp, message);
@@ -100,9 +136,16 @@ function Builder() {
   // (mobile browsers block downloads/new tabs that happen after an async wait).
   const pdfMod = useRef<typeof import("@/lib/quote-pdf") | null>(null);
   useEffect(() => {
-    if (step === 4 && !pdfMod.current) void import("@/lib/quote-pdf").then((m) => (pdfMod.current = m));
+    if (step === 4 && !pdfMod.current)
+      void import("@/lib/quote-pdf").then((m) => (pdfMod.current = m));
   }, [step]);
-  const [handoff, setHandoff] = useState<{ pdf: "ok" | "failed"; wa: "ok" | "blocked"; url: string | undefined; file: string; sig: string } | null>(null);
+  const [handoff, setHandoff] = useState<{
+    pdf: "ok" | "failed";
+    wa: "ok" | "blocked";
+    url: string | undefined;
+    file: string;
+    sig: string;
+  } | null>(null);
   const sig = message; // anything that changes the quotation changes the message
   const stale = handoff && handoff.sig !== sig;
 
@@ -113,7 +156,8 @@ function Builder() {
     if (!mod) return { file, url: undefined };
     const blob = mod.renderQuotationPdf(buildQuotation(pkg, quote, details, now), {
       email: db.settings.email || "business@joinscaleflow.in",
-      phone: "+" + db.settings.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3"),
+      phone:
+        "+" + db.settings.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3"),
       office: db.settings.location,
     });
     return { file, url: URL.createObjectURL(blob) };
@@ -136,7 +180,10 @@ function Builder() {
     if (!validate()) return;
     if (handoff?.url) URL.revokeObjectURL(handoff.url);
     let pdf: "ok" | "failed" = "failed";
-    let made: { file: string; url: string | undefined } = { file: quotationFilename(details, new Date()), url: undefined };
+    let made: { file: string; url: string | undefined } = {
+      file: quotationFilename(details, new Date()),
+      url: undefined,
+    };
     try {
       made = makePdf();
       if (made.url) {
@@ -151,21 +198,35 @@ function Builder() {
   };
 
   const firstStep = useRef(true);
-  useGsapEffect(({ gsap }) => {
-    if (firstStep.current) return void (firstStep.current = false);
-    const el = panel.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(el, { opacity: 0, y: 24, clipPath: "inset(0% 0% 8% 0%)" }, { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.out" });
-      gsap.fromTo(el.querySelectorAll("[data-card]"), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.04, delay: 0.1 });
-    }, el);
-    return () => ctx.revert();
-  }, [step]);
+  useGsapEffect(
+    ({ gsap }) => {
+      if (firstStep.current) return void (firstStep.current = false);
+      const el = panel.current;
+      if (!el) return;
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          el,
+          { opacity: 0, y: 24, clipPath: "inset(0% 0% 8% 0%)" },
+          { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", duration: 0.8, ease: "expo.out" },
+        );
+        gsap.fromTo(
+          el.querySelectorAll("[data-card]"),
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.7, ease: "expo.out", stagger: 0.04, delay: 0.1 },
+        );
+      }, el);
+      return () => ctx.revert();
+    },
+    [step],
+  );
 
   const go = (n: number) => {
     if (n === 5) return;
     setStep(n);
-    top.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    top.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
   };
   const validate = () => {
     const e = validateDetails(d);
@@ -173,18 +234,33 @@ function Builder() {
     return Object.keys(e).length === 0;
   };
   const canNext = step === 0 ? !!pkg : true;
-  const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
+  const toggle = (list: string[], v: string) =>
+    list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 
   return (
-    <main id="main" className="surface-light min-h-screen px-5 pb-32 pt-32 sm:px-8 md:px-12 md:pt-44">
+    <main
+      id="main"
+      className="surface-light min-h-screen px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32"
+    >
       <div className="mx-auto max-w-7xl">
         <p className="label-mono mb-6 text-grey">Quotation studio</p>
-        <Words as="h1" text="Shape The Website Your Business Needs." italicLast className="font-display block max-w-5xl text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.95]" />
-        <p className="mt-6 max-w-lg text-lg text-ivory/65">Start with what you want to achieve. We'll shape the right functionality around it.</p>
-        {refProject && <p className="mt-6 inline-flex rounded-full border border-gold/40 px-4 py-2 text-sm text-gold">Reference project: {refProject.title}</p>}
+        <Words
+          as="h1"
+          text="Shape The Website Your Business Needs."
+          italicLast
+          className="font-display block max-w-5xl text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.95]"
+        />
+        <p className="mt-6 max-w-lg text-lg text-ivory/65">
+          Start with what you want to achieve. We'll shape the right functionality around it.
+        </p>
+        {refProject && (
+          <p className="mt-6 inline-flex rounded-full border border-gold/40 px-4 py-2 text-sm text-gold">
+            Reference project: {refProject.title}
+          </p>
+        )}
 
         <div ref={top} className="scroll-mt-28" />
-        <ol className="mt-14 grid grid-cols-5 gap-2" aria-label="Progress">
+        <ol className="mt-10 grid grid-cols-5 gap-2" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s}>
               <button
@@ -196,21 +272,37 @@ function Builder() {
                 aria-current={i === step ? "step" : undefined}
               >
                 <span className="block h-0.5 w-full overflow-hidden bg-ivory/12">
-                  <span className={cn("block h-full bg-gold transition-transform duration-700 ease-out origin-left", i <= step ? "scale-x-100" : "scale-x-0")} />
+                  <span
+                    className={cn(
+                      "block h-full bg-gold transition-transform duration-700 ease-out origin-left",
+                      i <= step ? "scale-x-100" : "scale-x-0",
+                    )}
+                  />
                 </span>
-                <span className={cn("label-mono mt-3 hidden md:block", i === step ? "text-ivory" : "text-grey")}>{String(i + 1).padStart(2, "0")} {s}</span>
+                <span
+                  className={cn(
+                    "label-mono mt-3 hidden md:block",
+                    i === step ? "text-ivory" : "text-grey",
+                  )}
+                >
+                  {String(i + 1).padStart(2, "0")} {s}
+                </span>
               </button>
             </li>
           ))}
         </ol>
-        <p className="label-mono mt-3 text-ivory md:hidden">Step {step + 1} / 5 — {STEPS[step]}</p>
+        <p className="label-mono mt-3 text-ivory md:hidden">
+          Step {step + 1} / 5 — {STEPS[step]}
+        </p>
 
         <div className="mt-12 grid gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             <div ref={panel} key={step}>
               {step === 0 && (
                 <fieldset>
-                  <legend className="font-display mb-8 text-3xl md:text-4xl">What are you trying to build?</legend>
+                  <legend className="font-display mb-8 text-3xl md:text-4xl">
+                    What are you trying to build?
+                  </legend>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {packages.map((p, i) => {
                       const on = p.id === pkgId;
@@ -223,13 +315,33 @@ function Builder() {
                             setSelected([]);
                           }}
                           aria-pressed={on}
-                          className={cn("select-card group relative overflow-hidden rounded-2xl border p-6 text-left transition-all duration-500 md:p-7", on ? "border-gold bg-card shadow-deep" : "border-ivory/12 bg-card/60 hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep")}
+                          className={cn(
+                            "select-card group relative overflow-hidden rounded-2xl border p-6 text-left transition-all duration-500 md:p-7",
+                            on
+                              ? "border-gold bg-card shadow-deep"
+                              : "border-ivory/12 bg-card/60 hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep",
+                          )}
                         >
-                          <span className="label-mono text-grey">{String(i + 1).padStart(2, "0")}</span>
-                          <span className={cn("select-card absolute right-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-500", on ? "scale-100 border-gold bg-gold text-midnight" : "border-ivory/25")}>{on && <Check className="h-4 w-4" />}</span>
-                          <span className="font-display mt-8 block text-2xl md:text-3xl">{p.name}</span>
+                          <span className="label-mono text-grey">
+                            {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <span
+                            className={cn(
+                              "select-card absolute right-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-500",
+                              on
+                                ? "scale-100 border-gold bg-gold text-midnight"
+                                : "border-ivory/25",
+                            )}
+                          >
+                            {on && <Check className="h-4 w-4" />}
+                          </span>
+                          <span className="font-display mt-8 block text-2xl md:text-3xl">
+                            {p.name}
+                          </span>
                           <span className="mt-2 block text-sm text-ivory/60">{p.tagline}</span>
-                          <span className="mt-6 block text-sm font-semibold text-gold">{p.price !== null ? `From ${formatINR(p.price)}` : "Custom quotation"}</span>
+                          <span className="mt-6 block text-sm font-semibold text-gold">
+                            {p.price !== null ? `From ${formatINR(p.price)}` : "Custom quotation"}
+                          </span>
                         </button>
                       );
                     })}
@@ -239,14 +351,37 @@ function Builder() {
 
               {step === 1 && (
                 <fieldset>
-                  <legend className="font-display mb-3 text-3xl md:text-4xl">What should your website accomplish?</legend>
-                  <p className="mb-8 text-sm text-ivory/55">Choose any that apply. We'll highlight the functionality that supports them — nothing is added for you.</p>
+                  <legend className="font-display mb-3 text-3xl md:text-4xl">
+                    What should your website accomplish?
+                  </legend>
+                  <p className="mb-8 text-sm text-ivory/55">
+                    Choose any that apply. We'll highlight the functionality that supports them —
+                    nothing is added for you.
+                  </p>
                   <div className="flex flex-wrap gap-3">
                     {GOALS.map((g) => {
                       const on = goals.includes(g.label);
                       return (
-                        <button key={g.label} data-card aria-pressed={on} onClick={() => setGoals((s) => toggle(s, g.label))} className={cn("select-card flex items-center gap-2.5 rounded-full border px-5 py-3 text-sm transition-all duration-300", on ? "border-gold bg-gold text-midnight" : "border-ivory/15 bg-card/60 hover:border-ivory/40")}>
-                          <span className={cn("select-card flex h-4 w-4 items-center justify-center rounded-full border", on ? "border-midnight" : "border-ivory/30")}>{on && <Check className="h-3 w-3" />}</span>
+                        <button
+                          key={g.label}
+                          data-card
+                          aria-pressed={on}
+                          onClick={() => setGoals((s) => toggle(s, g.label))}
+                          className={cn(
+                            "select-card flex items-center gap-2.5 rounded-full border px-5 py-3 text-sm transition-all duration-300",
+                            on
+                              ? "border-gold bg-gold text-midnight"
+                              : "border-ivory/15 bg-card/60 hover:border-ivory/40",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "select-card flex h-4 w-4 items-center justify-center rounded-full border",
+                              on ? "border-midnight" : "border-ivory/30",
+                            )}
+                          >
+                            {on && <Check className="h-3 w-3" />}
+                          </span>
                           {g.label}
                         </button>
                       );
@@ -259,10 +394,16 @@ function Builder() {
                 <div className="space-y-12">
                   {included.length > 0 && (
                     <section aria-labelledby="inc">
-                      <h2 id="inc" className="label-mono mb-4 text-grey">Included in your {pkg.name}</h2>
+                      <h2 id="inc" className="label-mono mb-4 text-grey">
+                        Included in your {pkg.name}
+                      </h2>
                       <ul className="flex flex-wrap gap-2">
                         {included.map((f) => (
-                          <li key={f.id} data-card className="flex items-center gap-2 rounded-full border border-gold/30 bg-gold/[0.06] px-4 py-2 text-sm">
+                          <li
+                            key={f.id}
+                            data-card
+                            className="flex items-center gap-2 rounded-full border border-gold/30 bg-gold/[0.06] px-4 py-2 text-sm"
+                          >
                             <Check className="h-3.5 w-3.5 text-gold" /> {f.name}
                           </li>
                         ))}
@@ -270,8 +411,13 @@ function Builder() {
                     </section>
                   )}
                   <fieldset>
-                    <legend className="font-display mb-3 text-3xl md:text-4xl">Choose your functionality</legend>
-                    <p className="mb-6 text-sm text-ivory/55">Everything here is optional and starts unselected. Included benefits above are never charged twice.</p>
+                    <legend className="font-display mb-3 text-3xl md:text-4xl">
+                      Choose your functionality
+                    </legend>
+                    <p className="mb-6 text-sm text-ivory/55">
+                      Everything here is optional and starts unselected. Included benefits above are
+                      never charged twice.
+                    </p>
                     <ul className="grid gap-4 sm:grid-cols-2">
                       {optional.map((f) => {
                         const on = selected.includes(f.id);
@@ -281,15 +427,37 @@ function Builder() {
                             <button
                               aria-pressed={on}
                               onClick={() => setSelected((s) => toggle(s, f.id))}
-                              className={cn("select-card group flex h-full w-full flex-col gap-4 rounded-2xl border p-5 text-left transition-all duration-500 md:p-6", on ? "border-gold bg-card shadow-deep" : "border-ivory/12 bg-card/50 hover:-translate-y-0.5 hover:border-ivory/35")}
+                              className={cn(
+                                "select-card group flex h-full w-full flex-col gap-4 rounded-2xl border p-5 text-left transition-all duration-500 md:p-6",
+                                on
+                                  ? "border-gold bg-card shadow-deep"
+                                  : "border-ivory/12 bg-card/50 hover:-translate-y-0.5 hover:border-ivory/35",
+                              )}
                             >
                               <span className="flex items-start justify-between gap-3">
-                                <span className={cn("select-card mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors", on ? "border-gold bg-gold text-midnight" : "border-ivory/30")}>{on && <Check className="h-3.5 w-3.5" />}</span>
-                                {rec && <span className="label-mono flex items-center gap-1 text-gold"><Sparkles className="h-3 w-3" /> Fits your goals</span>}
+                                <span
+                                  className={cn(
+                                    "select-card mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
+                                    on ? "border-gold bg-gold text-midnight" : "border-ivory/30",
+                                  )}
+                                >
+                                  {on && <Check className="h-3.5 w-3.5" />}
+                                </span>
+                                {rec && (
+                                  <span className="label-mono flex items-center gap-1 text-gold">
+                                    <Sparkles className="h-3 w-3" /> Fits your goals
+                                  </span>
+                                )}
                               </span>
-                              <span className="font-display block text-xl md:text-2xl">{f.name}</span>
-                              <span className="block flex-1 text-sm leading-relaxed text-ivory/60">{f.description}</span>
-                              <span className="text-sm font-semibold text-gold">{f.price !== null ? `+ ${formatINR(f.price)}` : "Custom quotation"}</span>
+                              <span className="font-display block text-xl md:text-2xl">
+                                {f.name}
+                              </span>
+                              <span className="block flex-1 text-sm leading-relaxed text-ivory/60">
+                                {f.description}
+                              </span>
+                              <span className="text-sm font-semibold text-gold">
+                                {f.price !== null ? `+ ${formatINR(f.price)}` : "Custom quotation"}
+                              </span>
                             </button>
                           </li>
                         );
@@ -301,23 +469,55 @@ function Builder() {
 
               {step === 3 && pkg && (
                 <div>
-                  <h2 className="font-display mb-8 text-3xl md:text-4xl">Your estimated investment</h2>
-                  <div data-card className="rounded-3xl border border-ivory/10 bg-card p-6 shadow-deep md:p-10">
+                  <h2 className="font-display mb-8 text-3xl md:text-4xl">
+                    Your estimated investment
+                  </h2>
+                  <div
+                    data-card
+                    className="rounded-3xl border border-ivory/10 bg-card p-6 shadow-deep md:p-10"
+                  >
                     <div className="mb-8 flex items-center justify-between border-b border-ivory/10 pb-5">
                       <div className="flex items-center gap-3">
-                        <img src="/brand/scaleflow-mark-dark.png" alt="" className="h-6 w-auto object-contain" width="40" height="24" />
-                        <span className="font-display text-lg text-ivory">Scale <span className="text-gold">Flow</span></span>
+                        <img
+                          src="/brand/scaleflow-mark-dark.png"
+                          alt=""
+                          className="h-6 w-auto object-contain"
+                          width="40"
+                          height="24"
+                        />
+                        <span className="font-display text-lg text-ivory">
+                          Scale <span className="text-gold">Flow</span>
+                        </span>
                       </div>
-                      <span className="label-mono text-[9px] tracking-[0.2em] text-gold/80">OFFICIAL ESTIMATE</span>
+                      <span className="label-mono text-[9px] tracking-[0.2em] text-gold/80">
+                        OFFICIAL ESTIMATE
+                      </span>
                     </div>
                     <Block title="Website package">
-                      <Line k={pkg.name} v={pkg.price !== null ? formatINR(pkg.price) : "Custom quotation"} />
+                      <Line
+                        k={pkg.name}
+                        v={pkg.price !== null ? formatINR(pkg.price) : "Custom quotation"}
+                      />
                     </Block>
                     <Block title="Included benefits">
-                      {quote.included.length ? quote.included.map((f) => <Line key={f.id} k={f.name} v="Included" muted />) : <p className="text-sm text-ivory/50">—</p>}
+                      {quote.included.length ? (
+                        quote.included.map((f) => <Line key={f.id} k={f.name} v="Included" muted />)
+                      ) : (
+                        <p className="text-sm text-ivory/50">—</p>
+                      )}
                     </Block>
                     <Block title="Paid add-ons">
-                      {quote.addons.length ? quote.addons.map((a) => <Line key={a.id} k={a.name} v={a.price !== null ? `+ ${formatINR(a.price)}` : "Custom quotation"} />) : <p className="text-sm text-ivory/50">None selected</p>}
+                      {quote.addons.length ? (
+                        quote.addons.map((a) => (
+                          <Line
+                            key={a.id}
+                            k={a.name}
+                            v={a.price !== null ? `+ ${formatINR(a.price)}` : "Custom quotation"}
+                          />
+                        ))
+                      ) : (
+                        <p className="text-sm text-ivory/50">None selected</p>
+                      )}
                     </Block>
                     {goals.length > 0 && (
                       <Block title="Your goals">
@@ -325,10 +525,21 @@ function Builder() {
                       </Block>
                     )}
                     <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-t border-ivory/10 pt-6">
-                      <span className="label-mono text-grey">{quote.total !== null ? "Estimated total" : "Estimate"}</span>
-                      {quote.total !== null ? <AnimatedPrice value={quote.total} /> : <p className="font-display text-4xl text-gold">Custom quotation</p>}
+                      <span className="label-mono text-grey">
+                        {quote.total !== null ? "Estimated total" : "Estimate"}
+                      </span>
+                      {quote.total !== null ? (
+                        <AnimatedPrice value={quote.total} />
+                      ) : (
+                        <p className="font-display text-4xl text-gold">Custom quotation</p>
+                      )}
                     </div>
-                    {quote.isCustom && <p className="mt-3 text-sm text-ivory/55">Some items are priced after we understand the scope. We'll confirm them with you.</p>}
+                    {quote.isCustom && (
+                      <p className="mt-3 text-sm text-ivory/55">
+                        Some items are priced after we understand the scope. We'll confirm them with
+                        you.
+                      </p>
+                    )}
                   </div>
                 </div>
               )}
@@ -336,15 +547,53 @@ function Builder() {
               {step === 4 && pkg && (
                 <div>
                   <h2 className="font-display mb-8 text-3xl md:text-4xl">Send your requirements</h2>
-                  <form className="grid gap-6 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()} noValidate>
-                    <Field label="Your name *" error={errors.name}><input className={inputCls} value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} autoComplete="name" /></Field>
-                    <Field label="Business name *" error={errors.business}><input className={inputCls} value={d.business} onChange={(e) => setD({ ...d, business: e.target.value })} autoComplete="organization" /></Field>
-                    <Field label="Phone / WhatsApp number *" error={errors.phone}><input className={inputCls} value={d.phone} onChange={(e) => setD({ ...d, phone: e.target.value })} inputMode="tel" autoComplete="tel" placeholder="+91 …" /></Field>
+                  <form
+                    className="grid gap-6 sm:grid-cols-2"
+                    onSubmit={(e) => e.preventDefault()}
+                    noValidate
+                  >
+                    <Field label="Your name *" error={errors.name}>
+                      <input
+                        className={inputCls}
+                        value={d.name}
+                        onChange={(e) => setD({ ...d, name: e.target.value })}
+                        autoComplete="name"
+                      />
+                    </Field>
+                    <Field label="Business name *" error={errors.business}>
+                      <input
+                        className={inputCls}
+                        value={d.business}
+                        onChange={(e) => setD({ ...d, business: e.target.value })}
+                        autoComplete="organization"
+                      />
+                    </Field>
+                    <Field label="Phone / WhatsApp number *" error={errors.phone}>
+                      <input
+                        className={inputCls}
+                        value={d.phone}
+                        onChange={(e) => setD({ ...d, phone: e.target.value })}
+                        inputMode="tel"
+                        autoComplete="tel"
+                        placeholder="+91 …"
+                      />
+                    </Field>
                     <div className="hidden sm:block" />
-                    <Field label="Additional requirements (optional)" className="sm:col-span-2"><textarea rows={4} maxLength={1000} className={inputCls} value={d.extra} onChange={(e) => setD({ ...d, extra: e.target.value })} placeholder="Anything else we should know?" /></Field>
+                    <Field label="Additional requirements (optional)" className="sm:col-span-2">
+                      <textarea
+                        rows={4}
+                        maxLength={1000}
+                        className={inputCls}
+                        value={d.extra}
+                        onChange={(e) => setD({ ...d, extra: e.target.value })}
+                        placeholder="Anything else we should know?"
+                      />
+                    </Field>
                   </form>
                   <p className="label-mono mb-3 mt-10 text-grey">Message preview</p>
-                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-2xl border border-ivory/10 bg-card p-5 font-mono text-xs text-ivory/75">{message}</pre>
+                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-2xl border border-ivory/10 bg-card p-5 font-mono text-xs text-ivory/75">
+                    {message}
+                  </pre>
                   <button
                     type="button"
                     onClick={finish}
@@ -352,18 +601,46 @@ function Builder() {
                   >
                     <FileDown className="h-5 w-5" /> Download Quotation &amp; Continue to WhatsApp
                   </button>
-                  <p className="mt-3 text-center text-xs text-grey">Downloads your quotation PDF and opens WhatsApp with this message ready — nothing is sent until you press send.</p>
+                  <p className="mt-3 text-center text-xs text-grey">
+                    Downloads your quotation PDF and opens WhatsApp with this message ready —
+                    nothing is sent until you press send.
+                  </p>
 
                   {handoff && (
-                    <div role="status" className="mt-6 rounded-2xl border border-ivory/15 bg-card p-5 text-sm">
-                      {stale && <p className="mb-3 text-coral">You changed your details after downloading. Download again so the PDF matches.</p>}
+                    <div
+                      role="status"
+                      className="mt-6 rounded-2xl border border-ivory/15 bg-card p-5 text-sm"
+                    >
+                      {stale && (
+                        <p className="mb-3 text-coral">
+                          You changed your details after downloading. Download again so the PDF
+                          matches.
+                        </p>
+                      )}
                       <p className="flex items-center gap-2">
-                        {handoff.pdf === "ok" ? <Check className="h-4 w-4 text-gold" /> : <Info className="h-4 w-4 text-coral" />}
-                        {handoff.pdf === "ok" ? <>Quotation download started: <span className="break-all font-mono text-xs">{handoff.file}</span></> : "Your browser didn't start the download."}
+                        {handoff.pdf === "ok" ? (
+                          <Check className="h-4 w-4 text-gold" />
+                        ) : (
+                          <Info className="h-4 w-4 text-coral" />
+                        )}
+                        {handoff.pdf === "ok" ? (
+                          <>
+                            Quotation download started:{" "}
+                            <span className="break-all font-mono text-xs">{handoff.file}</span>
+                          </>
+                        ) : (
+                          "Your browser didn't start the download."
+                        )}
                       </p>
                       <p className="mt-2 flex items-center gap-2">
-                        {handoff.wa === "ok" ? <Check className="h-4 w-4 text-gold" /> : <Info className="h-4 w-4 text-coral" />}
-                        {handoff.wa === "ok" ? "WhatsApp opened in a new tab with your message." : "Your browser blocked WhatsApp from opening."}
+                        {handoff.wa === "ok" ? (
+                          <Check className="h-4 w-4 text-gold" />
+                        ) : (
+                          <Info className="h-4 w-4 text-coral" />
+                        )}
+                        {handoff.wa === "ok"
+                          ? "WhatsApp opened in a new tab with your message."
+                          : "Your browser blocked WhatsApp from opening."}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <button
@@ -373,13 +650,25 @@ function Builder() {
                             if (handoff.url) URL.revokeObjectURL(handoff.url);
                             const m = makePdf();
                             if (m.url) download(m.url, m.file);
-                            setHandoff({ ...handoff, pdf: m.url ? "ok" : "failed", url: m.url, file: m.file, sig });
+                            setHandoff({
+                              ...handoff,
+                              pdf: m.url ? "ok" : "failed",
+                              url: m.url,
+                              file: m.file,
+                              sig,
+                            });
                           }}
                           className={btnGhost}
                         >
                           <FileDown className="h-4 w-4" /> Download Quotation Again
                         </button>
-                        <a href={waUrl} target="_blank" rel="noopener noreferrer" onClick={() => setHandoff({ ...handoff, wa: "ok" })} className={btnWhatsApp}>
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setHandoff({ ...handoff, wa: "ok" })}
+                          className={btnWhatsApp}
+                        >
                           <WhatsAppIcon className="h-4 w-4" /> Open WhatsApp
                         </a>
                       </div>
@@ -390,10 +679,21 @@ function Builder() {
             </div>
 
             <div className="mt-12 flex justify-between gap-3">
-              <button onClick={() => go(step - 1)} disabled={step === 0} className={cn(btnGhost, "disabled:invisible")}><ArrowLeft className="h-4 w-4" /> Back</button>
+              <button
+                onClick={() => go(step - 1)}
+                disabled={step === 0}
+                className={cn(btnGhost, "disabled:invisible")}
+              >
+                <ArrowLeft className="h-4 w-4" /> Back
+              </button>
               {step < 4 && (
-                <button onClick={() => go(step + 1)} disabled={!canNext} className={cn(btnPrimary, "disabled:opacity-40")}>
-                  {step === 2 ? "See my estimate" : step === 3 ? "Send requirements" : "Continue"} <ArrowRight className="h-4 w-4" />
+                <button
+                  onClick={() => go(step + 1)}
+                  disabled={!canNext}
+                  className={cn(btnPrimary, "disabled:opacity-40")}
+                >
+                  {step === 2 ? "See my estimate" : step === 3 ? "Send requirements" : "Continue"}{" "}
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               )}
             </div>
@@ -405,33 +705,67 @@ function Builder() {
               {pkg ? (
                 <>
                   <ul className="mt-5 space-y-3 text-sm">
-                    <li className="flex justify-between gap-4 font-semibold"><span>{pkg.name}</span><span className="font-mono">{pkg.price !== null ? formatINR(pkg.price) : "Custom"}</span></li>
-                    {quote.included.map((f) => <li key={f.id} className="flex justify-between gap-4 text-ivory/50"><span>{f.name}</span><span className="font-mono text-xs">Included</span></li>)}
-                    {quote.addons.map((a) => <li key={a.id} className="flex justify-between gap-4"><span>{a.name}</span><span className="font-mono text-ivory/70">{a.price !== null ? `+ ${formatINR(a.price)}` : "Custom"}</span></li>)}
+                    <li className="flex justify-between gap-4 font-semibold">
+                      <span>{pkg.name}</span>
+                      <span className="font-mono">
+                        {pkg.price !== null ? formatINR(pkg.price) : "Custom"}
+                      </span>
+                    </li>
+                    {quote.included.map((f) => (
+                      <li key={f.id} className="flex justify-between gap-4 text-ivory/50">
+                        <span>{f.name}</span>
+                        <span className="font-mono text-xs">Included</span>
+                      </li>
+                    ))}
+                    {quote.addons.map((a) => (
+                      <li key={a.id} className="flex justify-between gap-4">
+                        <span>{a.name}</span>
+                        <span className="font-mono text-ivory/70">
+                          {a.price !== null ? `+ ${formatINR(a.price)}` : "Custom"}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                   <div className="mt-6 border-t border-ivory/10 pt-5">
-                    {quote.addonsTotal > 0 && <p className="flex justify-between text-sm text-ivory/60"><span>Add-ons</span><span className="font-mono">{formatINR(quote.addonsTotal)}</span></p>}
-                    <p className="label-mono mt-4 text-grey">{quote.total !== null ? "Estimated total" : "Estimate"}</p>
-                    {quote.total !== null ? <AnimatedPrice value={quote.total} /> : <p className="font-display mt-1 text-4xl text-gold">Custom quotation</p>}
+                    {quote.addonsTotal > 0 && (
+                      <p className="flex justify-between text-sm text-ivory/60">
+                        <span>Add-ons</span>
+                        <span className="font-mono">{formatINR(quote.addonsTotal)}</span>
+                      </p>
+                    )}
+                    <p className="label-mono mt-4 text-grey">
+                      {quote.total !== null ? "Estimated total" : "Estimate"}
+                    </p>
+                    {quote.total !== null ? (
+                      <AnimatedPrice value={quote.total} />
+                    ) : (
+                      <p className="font-display mt-1 text-4xl text-gold">Custom quotation</p>
+                    )}
                   </div>
                 </>
               ) : (
-                <p className="mt-4 text-sm text-ivory/80">Choose a website type to start your estimate.</p>
+                <p className="mt-4 text-sm text-ivory/80">
+                  Choose a website type to start your estimate.
+                </p>
               )}
-              <p className="mt-6 flex gap-2 text-xs text-grey"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> This is an initial estimate. Final pricing is confirmed after discussing your project requirements.</p>
+              <p className="mt-6 flex gap-2 text-xs text-grey">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> This is an initial estimate. Final
+                pricing is confirmed after discussing your project requirements.
+              </p>
             </div>
           </aside>
         </div>
 
         {/* SEO FAQ Section for Indian Startups & Businesses */}
-        <section aria-labelledby="faq-heading" className="mt-28 border-t border-ivory/10 pt-20">
+        <section aria-labelledby="faq-heading" className="mt-16 border-t border-ivory/10 pt-12">
           <div className="mx-auto max-w-4xl">
             <p className="label-mono mb-3 text-gold">Frequently Asked Questions</p>
             <h2 id="faq-heading" className="font-display text-3xl md:text-5xl text-ivory">
               Website Pricing & Development in India
             </h2>
             <p className="mt-4 text-base text-ivory/60 max-w-2xl">
-              Clear, transparent answers to help founders, business owners, and creators choose the right web development partner.
+              Clear, transparent answers to help founders, business owners, and creators choose the
+              right web development partner.
             </p>
 
             <div className="mt-12 space-y-4">
@@ -446,9 +780,7 @@ function Builder() {
                       ↓
                     </span>
                   </summary>
-                  <p className="mt-4 text-sm leading-relaxed text-ivory/70">
-                    {faq.answer}
-                  </p>
+                  <p className="mt-4 text-sm leading-relaxed text-ivory/70">{faq.answer}</p>
                 </details>
               ))}
             </div>
@@ -476,23 +808,28 @@ function Builder() {
 const ESTIMATOR_FAQS = [
   {
     question: "How much does website development cost in India?",
-    answer: "Website development cost at Scale Flow is completely transparent: The Basic website, Business Pro, or Portfolio website starts from ₹15,000. An E-commerce website starts from ₹30,000. A 3D website starts from ₹40,000. For custom code or a custom website, talk to us on WhatsApp and tell us your requirements.",
+    answer:
+      "Website development cost at Scale Flow is completely transparent: The Basic website, Business Pro, or Portfolio website starts from ₹15,000. An E-commerce website starts from ₹30,000. A 3D website starts from ₹40,000. For custom code or a custom website, talk to us on WhatsApp and tell us your requirements.",
   },
   {
     question: "How does the Scale Flow instant website cost calculator work?",
-    answer: "Select your project type (Basic, Business Pro, Portfolio, E-commerce, 3D Interactive, or Custom Code), define your goals, and pick any add-on functionality you need. You instantly get an itemized estimate in INR that you can download as a PDF or send directly to WhatsApp for a quick consultation.",
+    answer:
+      "Select your project type (Basic, Business Pro, Portfolio, E-commerce, 3D Interactive, or Custom Code), define your goals, and pick any add-on functionality you need. You instantly get an itemized estimate in INR that you can download as a PDF or send directly to WhatsApp for a quick consultation.",
   },
   {
     question: "How long does it take to design and build a website?",
-    answer: "Most custom business and startup websites launch within 7 to 14 business days. Larger platforms with e-commerce or custom 3D web animations typically take 3 to 4 weeks. You review working pages on live staging links at every milestone.",
+    answer:
+      "Most custom business and startup websites launch within 7 to 14 business days. Larger platforms with e-commerce or custom 3D web animations typically take 3 to 4 weeks. You review working pages on live staging links at every milestone.",
   },
   {
     question: "Why choose Scale Flow over generic ₹5,000 WordPress templates?",
-    answer: "Generic templates are slow, clunky, prone to security vulnerabilities, and look identical to hundreds of competitors. Scale Flow builds bespoke, ultra-fast modern React websites engineered for high conversion rates, flawless mobile performance, and premium brand perception.",
+    answer:
+      "Generic templates are slow, clunky, prone to security vulnerabilities, and look identical to hundreds of competitors. Scale Flow builds bespoke, ultra-fast modern React websites engineered for high conversion rates, flawless mobile performance, and premium brand perception.",
   },
   {
     question: "Can I accept online payments like UPI, Credit Cards, and Net Banking?",
-    answer: "Yes, we integrate compliant and trusted Indian payment gateways such as Razorpay, Cashfree, Stripe, and PhonePe with instant UPI, debit/credit cards, and net banking support.",
+    answer:
+      "Yes, we integrate compliant and trusted Indian payment gateways such as Razorpay, Cashfree, Stripe, and PhonePe with instant UPI, debit/credit cards, and net banking support.",
   },
 ];
 
@@ -501,14 +838,29 @@ const BREADCRUMB = [
   { name: "Website Cost Calculator", path: "/build-your-website" },
 ];
 
-const inputCls = "w-full rounded-xl border border-ivory/15 bg-card px-4 py-3 text-base placeholder:text-grey/70 focus:border-gold focus:outline-none";
+const inputCls =
+  "w-full rounded-xl border border-ivory/15 bg-card px-4 py-3 text-base placeholder:text-grey/70 focus:border-gold focus:outline-none";
 
-function Field({ label, error, children, className }: { label: string; error?: string | undefined; children: React.ReactElement; className?: string | undefined }) {
+function Field({
+  label,
+  error,
+  children,
+  className,
+}: {
+  label: string;
+  error?: string | undefined;
+  children: React.ReactElement;
+  className?: string | undefined;
+}) {
   return (
     <label className={cn("block", className)}>
       <span className="mb-2 block text-sm text-ivory/75">{label}</span>
       {children}
-      {error && <span role="alert" className="mt-1.5 block text-sm text-coral">{error}</span>}
+      {error && (
+        <span role="alert" className="mt-1.5 block text-sm text-coral">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
@@ -547,7 +899,14 @@ function AnimatedPrice({ value }: { value: number }) {
     void loadGsap().then(({ gsap }) => {
       if (killed || !ref.current) return;
       const o = { v: last.current };
-      tween = gsap.to(o, { v: value, duration: 0.8, ease: "power3.out", onUpdate: () => { if (ref.current) ref.current.textContent = formatINR(Math.round(o.v)); } });
+      tween = gsap.to(o, {
+        v: value,
+        duration: 0.8,
+        ease: "power3.out",
+        onUpdate: () => {
+          if (ref.current) ref.current.textContent = formatINR(Math.round(o.v));
+        },
+      });
       last.current = value;
     });
     return () => {
@@ -555,5 +914,9 @@ function AnimatedPrice({ value }: { value: number }) {
       tween?.kill();
     };
   }, [value]);
-  return <p ref={ref} aria-live="polite" className="font-display mt-1 text-5xl text-gold">{formatINR(value)}</p>;
+  return (
+    <p ref={ref} aria-live="polite" className="font-display mt-1 text-5xl text-gold">
+      {formatINR(value)}
+    </p>
+  );
 }

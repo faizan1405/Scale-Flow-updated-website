@@ -111,7 +111,7 @@ function Hero({ projects }: { projects: Project[] }) {
   return (
     <section
       ref={ref}
-      className="surface-light relative overflow-hidden px-6 pb-16 pt-28 md:px-12 md:pb-24 md:pt-36"
+      className="surface-light relative overflow-hidden px-6 pb-12 pt-24 md:px-12 md:pb-16 md:pt-28"
       aria-labelledby="hero-title"
     >
       <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-12 lg:gap-10">
@@ -192,7 +192,7 @@ function Intro() {
   }, []);
   const text = "Not Just Websites. Digital Experiences.";
   return (
-    <section ref={ref} className="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+    <section ref={ref} className="mx-auto max-w-7xl px-6 py-12 md:px-12 md:py-16">
       <p data-reveal className="label-mono mb-6 text-grey">
         (01) — Intent
       </p>
@@ -245,7 +245,7 @@ function SelectedWork({ projects }: { projects: Project[] }) {
   return (
     <section
       ref={ref}
-      className="cv-auto relative px-6 pb-32 md:px-12"
+      className="cv-auto relative px-6 pb-16 pt-4 md:px-12 md:pb-20"
       aria-labelledby="selected-title"
     >
       {/* section-wide ambient light, eases to the active project's colour */}
@@ -258,7 +258,7 @@ function SelectedWork({ projects }: { projects: Project[] }) {
         </div>
       </div>
       <div className="relative mx-auto max-w-7xl">
-        <div className="mb-20 flex flex-wrap items-end justify-between gap-6 border-b border-ivory/10 pb-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-ivory/10 pb-6 md:mb-12">
           <div>
             <p data-reveal className="label-mono mb-4 text-grey">
               (02) — Exhibition
@@ -274,7 +274,7 @@ function SelectedWork({ projects }: { projects: Project[] }) {
             View all projects →
           </Link>
         </div>
-        <div className="space-y-32 md:space-y-48">
+        <div className="space-y-14 md:space-y-20">
           {projects.map((p, i) => {
             const cat = categories.find((c) => c.id === p.categoryId);
             const flip = i % 2 === 1;
@@ -423,7 +423,7 @@ function Capabilities({ projects }: { projects: Project[] }) {
   return (
     <section ref={ref} className="cv-auto surface-light section-pad" aria-labelledby="cap-title">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6 md:mb-20">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-12">
           <div>
             <p data-reveal className="label-mono mb-4 text-grey">
               (03) — Capabilities
@@ -540,7 +540,7 @@ function DelhiAuthority() {
   return (
     <section
       ref={ref}
-      className="cv-auto relative px-6 py-24 md:px-12 md:py-32"
+      className="cv-auto relative px-6 py-14 md:px-12 md:py-20"
       aria-labelledby="delhi-title"
     >
       <div className="mx-auto max-w-7xl">
@@ -656,10 +656,10 @@ function Showroom({ projects, showreel }: { projects: Project[]; showreel: strin
   return (
     <section
       ref={ref}
-      className="cv-auto relative overflow-hidden py-28 md:py-40"
+      className="cv-auto relative overflow-hidden py-14 md:py-20"
       aria-labelledby="motion-title"
     >
-      <div className="mx-auto mb-14 flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 md:px-12">
+      <div className="mx-auto mb-10 flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 md:px-12">
         <div>
           <p data-reveal className="label-mono mb-4 text-grey">
             (04) — The showroom in motion
@@ -731,7 +731,7 @@ function FaqSection() {
   return (
     <section
       ref={ref}
-      className="cv-auto surface-light px-6 py-24 md:px-12 md:py-32"
+      className="cv-auto surface-light px-6 py-14 md:px-12 md:py-20"
       aria-labelledby="faq-title"
     >
       <div className="mx-auto max-w-4xl">
@@ -752,7 +752,7 @@ function FaqSection() {
           </p>
         </div>
 
-        <div data-reveal className="mt-14 space-y-4">
+        <div data-reveal className="mt-10 space-y-4">
           {HOMEPAGE_FAQS.map((faq, idx) => (
             <details
               key={idx}
@@ -771,7 +771,7 @@ function FaqSection() {
 
         <div
           data-reveal
-          className="mt-12 rounded-2xl border border-gold/20 bg-card/60 p-6 text-center"
+          className="mt-8 rounded-2xl border border-gold/20 bg-card/60 p-6 text-center"
         >
           <p className="text-sm text-ivory/70 md:text-base">
             Have a unique requirement or want a personalized proposal for your project?
@@ -793,69 +793,46 @@ function FaqSection() {
   );
 }
 
-/* 06 — MOVING BAND + FINAL CTA */
+/* 06 — FINAL CTA */
 function FinalCta() {
   const ref = useReveal<HTMLElement>();
   return (
-    <>
-      <section
-        aria-hidden="true"
-        role="presentation"
-        className="cv-auto overflow-hidden border-y border-ivory/10 py-6 md:py-8 select-none"
-      >
-        <div className="space-y-1 whitespace-nowrap" aria-hidden="true">
-          <div
-            aria-hidden="true"
-            className="font-display block w-max text-[clamp(3rem,8.5vw,8.5rem)] leading-[1.05] text-ivory/50 [animation:marquee_70s_linear_infinite]"
-          >
-            Scale Flow · Experience it · Scale Flow · Experience it ·{" "}
-          </div>
-          <div
-            aria-hidden="true"
-            className="font-display block w-max text-[clamp(3rem,8.5vw,8.5rem)] leading-[1.05] text-ivory/50 [animation:marquee-rev_90s_linear_infinite]"
-          >
-            Scale Flow · Experience it · Scale Flow · Experience it ·{" "}
+    <section
+      ref={ref}
+      className="cv-auto surface-light relative overflow-hidden px-6 pb-12 pt-14 md:px-12 md:pb-16 md:pt-20"
+      aria-labelledby="cta-title"
+    >
+      <div className="mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-7">
+          <p data-reveal className="label-mono mb-6 flex items-center gap-3 text-gold">
+            <span className="h-px w-10 bg-gold" /> Start a project
+          </p>
+          <Words
+            id="cta-title"
+            as="h2"
+            text="Let's Build Something Exceptional."
+            italicLast
+            className="font-display block text-[clamp(2.75rem,6.4vw,6.25rem)] leading-[0.95]"
+          />
+        </div>
+        <div className="lg:col-span-5 lg:pb-3">
+          <p data-reveal className="max-w-md text-lg leading-relaxed text-ivory/65 md:text-xl">
+            Tell us what your business needs. We'll shape the right digital experience around your
+            goals.
+          </p>
+          <div data-reveal className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <Link to="/build-your-website" className={btnLarge + " w-full sm:w-auto"}>
+              <SlideLabel>Build Your Website</SlideLabel> <ArrowRight className="h-5 w-5" />
+            </Link>
+            <WhatsAppLink
+              message="Hi Scale Flow, I'd like to discuss a website for my business."
+              className={btnLargeGhost + " w-full sm:w-auto"}
+            >
+              <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>Discuss on WhatsApp</SlideLabel>
+            </WhatsAppLink>
           </div>
         </div>
-      </section>
-      <section
-        ref={ref}
-        className="cv-auto surface-light relative overflow-hidden px-6 py-24 md:px-12 md:py-32"
-        aria-labelledby="cta-title"
-      >
-        <div className="mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <p data-reveal className="label-mono mb-6 flex items-center gap-3 text-gold">
-              <span className="h-px w-10 bg-gold" /> Start a project
-            </p>
-            <Words
-              id="cta-title"
-              as="h2"
-              text="Let's Build Something Exceptional."
-              italicLast
-              className="font-display block text-[clamp(2.75rem,6.4vw,6.25rem)] leading-[0.95]"
-            />
-          </div>
-          <div className="lg:col-span-5 lg:pb-3">
-            <p data-reveal className="max-w-md text-lg leading-relaxed text-ivory/65 md:text-xl">
-              Tell us what your business needs. We'll shape the right digital experience around your
-              goals.
-            </p>
-            <div data-reveal className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link to="/build-your-website" className={btnLarge + " w-full sm:w-auto"}>
-                <SlideLabel>Build Your Website</SlideLabel> <ArrowRight className="h-5 w-5" />
-              </Link>
-              <WhatsAppLink
-                message="Hi Scale Flow, I'd like to discuss a website for my business."
-                className={btnLargeGhost + " w-full sm:w-auto"}
-              >
-                <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>Discuss on WhatsApp</SlideLabel>
-              </WhatsAppLink>
-            </div>
-          </div>
-        </div>
-        <div data-reveal="mask" aria-hidden className="mx-auto mt-16 h-px max-w-7xl bg-ivory/15" />
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

@@ -20,14 +20,28 @@ export interface LogoProps {
   showTagline?: boolean;
 }
 
-export function Logo({ className, variant = "mark", theme = "dark", showTagline = false }: LogoProps) {
-  const markSrc = theme === "light" ? "/brand/scaleflow-mark-light.png" : "/brand/scaleflow-mark-dark.png";
-  const fullSrc = theme === "light" ? "/brand/scaleflow-logo-light.png" : "/brand/scaleflow-logo-dark.png";
-  const horizontalSrc = theme === "light" ? "/brand/scaleflow-horizontal-full-light.png" : "/brand/scaleflow-horizontal-full-dark.png";
+export function Logo({
+  className,
+  variant = "mark",
+  theme = "dark",
+  showTagline = false,
+}: LogoProps) {
+  const markSrc =
+    theme === "light" ? "/brand/scaleflow-mark-light.png" : "/brand/scaleflow-mark-dark.png";
+  const fullSrc =
+    theme === "light" ? "/brand/scaleflow-logo-light.png" : "/brand/scaleflow-logo-dark.png";
+  const horizontalSrc =
+    theme === "light"
+      ? "/brand/scaleflow-horizontal-full-light.png"
+      : "/brand/scaleflow-horizontal-full-dark.png";
 
   if (variant === "full") {
     return (
-      <Link to="/" className={cn("group inline-flex flex-col items-start gap-2", className)} aria-label="Scale Flow home">
+      <Link
+        to="/"
+        className={cn("group inline-flex flex-col items-start gap-2", className)}
+        aria-label="Scale Flow home"
+      >
         <img
           src={fullSrc}
           alt="Scale Flow — Strategic Growth Partner"
@@ -41,7 +55,11 @@ export function Logo({ className, variant = "mark", theme = "dark", showTagline 
 
   if (variant === "horizontal") {
     return (
-      <Link to="/" className={cn("group inline-flex items-center", className)} aria-label="Scale Flow home">
+      <Link
+        to="/"
+        className={cn("group inline-flex items-center", className)}
+        aria-label="Scale Flow home"
+      >
         <img
           src={horizontalSrc}
           alt="Scale Flow — Strategic Growth Partner"
@@ -56,7 +74,10 @@ export function Logo({ className, variant = "mark", theme = "dark", showTagline 
   return (
     <Link
       to="/"
-      className={cn("group flex items-center gap-2.5 text-ivory transition-opacity hover:opacity-90", className)}
+      className={cn(
+        "group flex items-center gap-2.5 text-ivory transition-opacity hover:opacity-90",
+        className,
+      )}
       aria-label="Scale Flow home"
     >
       <img
@@ -96,14 +117,20 @@ export function Nav() {
       setCompact(y > 40);
       if (y <= 40) {
         const first = document.querySelector("main > section, main > article, main > div");
-        if (first) {
-          setLight(/surface-(light|cream)/.test(first.className));
+        const surf =
+          first?.closest(
+            '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"]',
+          ) ?? first;
+        if (surf) {
+          setLight(/surface-(light|cream)/.test(surf.className));
           return;
         }
       }
       const els = document.elementsFromPoint(window.innerWidth / 2, 44);
       const under = els.find((e) => !e.closest("header"));
-      const surf = under?.closest('[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"],footer,main');
+      const surf = under?.closest(
+        '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"],footer,main',
+      );
       setLight(!!surf && /surface-(light|cream)/.test(surf.className));
     };
     const onScroll = () => {
@@ -119,8 +146,12 @@ export function Nav() {
     setOpen(false);
     const id = window.requestAnimationFrame(() => {
       const first = document.querySelector("main > section, main > article, main > div");
-      if (first && window.scrollY <= 40) {
-        setLight(/surface-(light|cream)/.test(first.className));
+      const surf =
+        first?.closest(
+          '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"]',
+        ) ?? first;
+      if (surf && window.scrollY <= 40) {
+        setLight(/surface-(light|cream)/.test(surf.className));
       }
     });
     return () => window.cancelAnimationFrame(id);
@@ -135,7 +166,9 @@ export function Nav() {
         aria-label="Main"
         className={cn(
           "mx-auto flex max-w-7xl items-center justify-between rounded-full border px-4 text-ivory backdrop-blur-md transition-[background-color,border-color,color,padding,box-shadow] duration-700 md:px-6",
-          light && !open ? "surface-light !bg-[color-mix(in_oklab,var(--midnight)_82%,transparent)] border-ivory/10 shadow-[0_10px_30px_-18px_oklch(0.2_0.02_260/35%)]" : "border-ivory/10 bg-navy/85",
+          light && !open
+            ? "surface-light !bg-[color-mix(in_oklab,var(--midnight)_82%,transparent)] border-ivory/10 shadow-[0_10px_30px_-18px_oklch(0.2_0.02_260/35%)]"
+            : "border-ivory/10 bg-navy/85",
           compact ? "py-2.5" : "py-3.5",
         )}
       >
@@ -143,17 +176,30 @@ export function Nav() {
         <ul className="hidden items-center gap-8 lg:flex">
           {links.map((l) => (
             <li key={l.to}>
-              <Link to={l.to} className="link-underline pb-1 text-sm text-ivory/75 transition-colors hover:text-ivory" activeProps={{ className: "!text-gold" }}>
+              <Link
+                to={l.to}
+                className="link-underline pb-1 text-sm text-ivory/75 transition-colors hover:text-ivory"
+                activeProps={{ className: "!text-gold" }}
+              >
                 {l.label}
               </Link>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <WhatsAppLink message="Hi Scale Flow, I want a website developed." className="btn btn-primary hidden !min-h-0 px-4 py-2 text-sm sm:inline-flex">
+          <WhatsAppLink
+            message="Hi Scale Flow, I want a website developed."
+            className="btn btn-primary hidden !min-h-0 px-4 py-2 text-sm sm:inline-flex"
+          >
             <WhatsAppIcon className="h-4 w-4" /> Let's talk
           </WhatsAppLink>
-          <button onClick={() => setOpen((o) => !o)} className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 lg:hidden" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}>
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+          >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
@@ -170,8 +216,19 @@ export function Nav() {
       >
         <ul className="flex flex-col gap-2">
           {links.map((l, i) => (
-            <li key={l.to} className={cn("transition-all duration-700", open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")} style={{ transitionDelay: open ? `${150 + i * 70}ms` : "0ms" }}>
-              <Link to={l.to} tabIndex={open ? 0 : -1} className="flex items-baseline gap-4 border-b border-ivory/10 py-4">
+            <li
+              key={l.to}
+              className={cn(
+                "transition-all duration-700",
+                open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+              )}
+              style={{ transitionDelay: open ? `${150 + i * 70}ms` : "0ms" }}
+            >
+              <Link
+                to={l.to}
+                tabIndex={open ? 0 : -1}
+                className="flex items-baseline gap-4 border-b border-ivory/10 py-4"
+              >
                 <span className="label-mono text-gold">{l.n}</span>
                 <span className="font-display text-5xl">{l.label}</span>
               </Link>
@@ -182,7 +239,11 @@ export function Nav() {
           <div className="border-t border-ivory/10 pt-4">
             <Logo theme="dark" showTagline />
           </div>
-          <WhatsAppLink message="Hi Scale Flow, I want a website developed." tabIndex={open ? 0 : -1} className="btn btn-whatsapp w-full py-4 bg-whatsapp text-midnight">
+          <WhatsAppLink
+            message="Hi Scale Flow, I want a website developed."
+            tabIndex={open ? 0 : -1}
+            className="btn btn-whatsapp w-full py-4 bg-whatsapp text-midnight"
+          >
             <WhatsAppIcon className="h-5 w-5" /> Start on WhatsApp
           </WhatsAppLink>
         </div>

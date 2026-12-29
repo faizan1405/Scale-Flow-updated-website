@@ -20,7 +20,10 @@ export const Route = createFileRoute("/privacy")({
       },
       { property: "og:url", content: "https://www.joinscaleflow.in/privacy" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
     links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/privacy" }],
   }),
@@ -36,7 +39,7 @@ function Privacy() {
   ];
 
   return (
-    <main id="main" ref={ref} className="surface-light px-6 pb-32 pt-32 sm:px-8 md:px-12 md:pt-44">
+    <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumbs)) }}
@@ -64,78 +67,87 @@ function Privacy() {
               <a href="https://joinscaleflow.in" className="link-underline text-gold">
                 joinscaleflow.in
               </a>
-              . We are dedicated to respecting your privacy, protecting your personal data, and maintaining
-              strict client confidentiality across all our web design and development engagements in India
-              and internationally.
+              . We are dedicated to respecting your privacy, protecting your personal data, and
+              maintaining strict client confidentiality across all our web design and development
+              engagements in India and internationally.
             </p>
             <p>
-              This Privacy Policy explains how we collect, store, and process information when you visit
-              our website, use our online Website Cost Calculator, or reach out to us via WhatsApp, phone,
-              or email.
+              This Privacy Policy explains how we collect, store, and process information when you
+              visit our website, use our online Website Cost Calculator, or reach out to us via
+              WhatsApp, phone, or email.
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-display text-2xl text-ivory">2. Information We Collect</h2>
             <p>
-              We only collect data necessary to provide accurate estimates, communicate about project briefs,
-              and build custom websites:
+              We only collect data necessary to provide accurate estimates, communicate about
+              project briefs, and build custom websites:
             </p>
             <ul className="list-inside list-disc space-y-2 pl-2">
               <li>
-                <strong className="text-ivory">Direct Inquiries:</strong> Name, business name, phone/WhatsApp number,
-                email address, and project requirements submitted via our Website Cost Calculator or contact channels.
+                <strong className="text-ivory">Direct Inquiries:</strong> Name, business name,
+                phone/WhatsApp number, email address, and project requirements submitted via our
+                Website Cost Calculator or contact channels.
               </li>
               <li>
-                <strong className="text-ivory">Technical & Analytics Data:</strong> Anonymous browser telemetry
-                (such as device type, browser version, and page load performance) used exclusively to monitor site
-                reliability, loading performance, and user accessibility.
+                <strong className="text-ivory">Technical & Analytics Data:</strong> Anonymous
+                browser telemetry (such as device type, browser version, and page load performance)
+                used exclusively to monitor site reliability, loading performance, and user
+                accessibility.
               </li>
               <li>
-                <strong className="text-ivory">Zero Ad Trackers:</strong> We do not run invasive third-party
-                advertising pixels, retargeting cookies, or sell user information to data brokers.
+                <strong className="text-ivory">Zero Ad Trackers:</strong> We do not run invasive
+                third-party advertising pixels, retargeting cookies, or sell user information to
+                data brokers.
               </li>
             </ul>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl text-ivory">3. Client Project Confidentiality & Intellectual Property</h2>
+            <h2 className="font-display text-2xl text-ivory">
+              3. Client Project Confidentiality & Intellectual Property
+            </h2>
             <p>
-              Every creative design, technical architecture, and proprietary strategy discussed with Scale Flow
-              is held under strict professional confidentiality:
+              Every creative design, technical architecture, and proprietary strategy discussed with
+              Scale Flow is held under strict professional confidentiality:
             </p>
             <ul className="list-inside list-disc space-y-2 pl-2">
               <li>
-                Client design assets, copy, business plans, and database credentials provided for custom website
-                development are encrypted and never shared with unauthorized third parties.
+                Client design assets, copy, business plans, and database credentials provided for
+                custom website development are encrypted and never shared with unauthorized third
+                parties.
               </li>
               <li>
-                Upon project completion and final settlement, all custom frontend source code, visual assets, and
-                domain configurations are 100% owned by the client.
+                Upon project completion and final settlement, all custom frontend source code,
+                visual assets, and domain configurations are 100% owned by the client.
               </li>
             </ul>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl text-ivory">4. Indian IT Act & DPDP Act 2023 Compliance</h2>
+            <h2 className="font-display text-2xl text-ivory">
+              4. Indian IT Act & DPDP Act 2023 Compliance
+            </h2>
             <p>
-              Scale Flow complies with India's Information Technology Act, 2000 (and amendments) and the Digital
-              Personal Data Protection Act (DPDP Act 2023). Any personal data provided is processed solely on the
-              legal basis of legitimate commercial interest (responding to inquiries, executing design contracts,
-              and delivering website services).
+              Scale Flow complies with India's Information Technology Act, 2000 (and amendments) and
+              the Digital Personal Data Protection Act (DPDP Act 2023). Any personal data provided
+              is processed solely on the legal basis of legitimate commercial interest (responding
+              to inquiries, executing design contracts, and delivering website services).
             </p>
           </section>
 
           <section className="space-y-3">
             <h2 className="font-display text-2xl text-ivory">5. Contact Our Privacy Officer</h2>
             <p>
-              If you have any questions about our data practices, wish to update your inquiry details, or request
-              data removal, contact us at:
+              If you have any questions about our data practices, wish to update your inquiry
+              details, or request data removal, contact us at:
             </p>
             <div className="rounded-xl border border-ivory/10 bg-card p-6">
               <p className="font-semibold text-ivory">Scale Flow Web Studio</p>
               <p className="mt-1 text-sm text-ivory/70">
-                3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi, Delhi 110001
+                3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi, Delhi
+                110001
               </p>
               <p className="mt-2 text-sm text-ivory/70">
                 Email:{" "}

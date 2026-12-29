@@ -88,7 +88,7 @@ function ArticleBody({ content }: { content: string }) {
           return (
             <figure
               key={idx}
-              className="my-4 overflow-hidden rounded-xl border border-ivory/10 bg-charcoal/40"
+              className="my-4 overflow-hidden rounded-xl border border-ivory/15 bg-card shadow-sm"
             >
               <img
                 src={imgMatch[2]}
@@ -131,7 +131,7 @@ function BlogArticlePage() {
     return (
       <main
         id="main"
-        className="flex min-h-screen flex-col items-center justify-center px-6 text-center"
+        className="surface-light flex min-h-screen flex-col items-center justify-center px-6 text-center"
       >
         <p className="label-mono text-gold">404 — Article</p>
         <h1 className="font-display mt-4 text-5xl text-ivory">
@@ -166,7 +166,7 @@ function BlogArticlePage() {
   ];
 
   return (
-    <main id="main" className="stage-graphite px-6 pb-32 pt-36 md:px-12 md:pt-44">
+    <main id="main" className="surface-light px-6 pb-16 pt-28 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
@@ -227,7 +227,7 @@ function BlogArticlePage() {
           </div>
         )}
 
-        <div className="mt-14 rounded-2xl border border-gold/30 bg-charcoal/70 p-6 md:p-8">
+        <div className="mt-10 rounded-2xl border border-gold/35 bg-card p-6 shadow-sm md:p-8">
           <p className="label-mono text-gold">Ready to build?</p>
           <h2 className="font-display mt-2 text-2xl text-ivory md:text-3xl">
             Want a fast, custom-engineered website for your brand?
@@ -249,7 +249,7 @@ function BlogArticlePage() {
         </div>
 
         {related.length > 0 && (
-          <section className="mt-16 border-t border-ivory/10 pt-10">
+          <section className="mt-12 border-t border-ivory/15 pt-8">
             <p className="label-mono mb-6 text-grey">More from Scale Flow</p>
             <div className="grid gap-5 md:grid-cols-2">
               {related.map((r) => (
@@ -257,7 +257,7 @@ function BlogArticlePage() {
                   key={r.id}
                   to="/blog/$slug"
                   params={{ slug: r.slug }}
-                  className="group rounded-xl border border-ivory/10 bg-charcoal/40 p-5 transition-colors hover:border-gold/45"
+                  className="group rounded-xl border border-ivory/15 bg-card p-5 shadow-sm transition-colors hover:border-gold/50"
                 >
                   <p className="label-mono text-[11px] text-gold">{r.category}</p>
                   <h3 className="font-display mt-2 text-xl text-ivory group-hover:text-gold">
