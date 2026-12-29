@@ -123,7 +123,29 @@ export async function getCmsData(
     if (!CMS_KEYS.includes(key)) continue;
     try {
       const parsed = JSON.parse(row.payload);
-      (out as Record<CmsSectionKey, unknown>)[key] = parsed;
+      if (
+        key === "projects" &&
+        Array.isArray(parsed) &&
+        parsed.length > 0 &&
+        parsed.every(
+          (p: { published?: boolean; featured?: boolean }) => !p?.published && !p?.featured,
+        )
+      ) {
+        const seedMap = new Map(seed.projects.map((sp) => [sp.id, sp]));
+        const healed = parsed.map((p: Record<string, unknown>) => {
+          const sp = seedMap.get(String(p["id"] ?? ""));
+          return sp
+            ? { ...p, published: sp.published, featured: sp.featured }
+            : { ...p, published: true };
+        });
+        out.projects = healed as DB["projects"];
+        await db.query(
+          "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'projects'",
+          [JSON.stringify(healed), new Date().toISOString()],
+        );
+      } else {
+        (out as Record<CmsSectionKey, unknown>)[key] = parsed;
+      }
     } catch {
       // keep seed fallback for corrupted JSON row
     }
