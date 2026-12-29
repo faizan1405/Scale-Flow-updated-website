@@ -1,5 +1,6 @@
 import type { DB } from "./types";
 import { portfolio } from "./portfolio";
+import { initialTestimonials } from "./testimonials";
 
 const now = "2026-10-25T00:00:00.000Z";
 
@@ -755,5 +756,5 @@ Based in Connaught Place, New Delhi, Scale Flow combines studio-grade visual cra
       updatedAt: "2026-12-22T10:00:00.000Z",
     },
   ],
-  testimonials: [],
+  testimonials: initialTestimonials,
 };

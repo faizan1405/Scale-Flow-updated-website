@@ -187,6 +187,37 @@ async function ensureCmsTables(db: Pool): Promise<void> {
       );
     }
 
+    const MIGRATION_KEY_4 = "migration_seed_testimonials_2026_12_30_v4";
+    const [mig4Rows] = await db.query<RowDataPacket[]>(
+      "SELECT section_key FROM cms_sections WHERE section_key = ? LIMIT 1",
+      [MIGRATION_KEY_4],
+    );
+    if (mig4Rows.length === 0) {
+      const [testRows] = await db.query<CmsRow[]>(
+        "SELECT payload FROM cms_sections WHERE section_key = 'testimonials' LIMIT 1",
+      );
+      let existing: DB["testimonials"] = [];
+      try {
+        existing = testRows[0]?.payload
+          ? (JSON.parse(testRows[0].payload) as DB["testimonials"])
+          : [];
+      } catch {
+        existing = [];
+      }
+      if (!Array.isArray(existing) || existing.length === 0) {
+        await db.query(
+          `INSERT INTO cms_sections (section_key, payload, updated_at)
+           VALUES ('testimonials', ?, ?)
+           ON DUPLICATE KEY UPDATE payload = VALUES(payload), updated_at = VALUES(updated_at)`,
+          [JSON.stringify(seed.testimonials), now],
+        );
+      }
+      await db.query(
+        "INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)",
+        [MIGRATION_KEY_4, JSON.stringify({ applied: true, at: now }), now],
+      );
+    }
+
     cmsInitialized = true;
   })().catch((err) => {
     cmsInitPromise = null;
