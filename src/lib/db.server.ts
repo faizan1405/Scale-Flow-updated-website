@@ -152,6 +152,40 @@ async function ensureCmsTables(db: Pool): Promise<void> {
       );
     }
 
+    const MIGRATION_KEY_3 = "migration_interior_cover_2026_12_30_v3";
+    const [mig3Rows] = await db.query<RowDataPacket[]>(
+      "SELECT section_key FROM cms_sections WHERE section_key = ? LIMIT 1",
+      [MIGRATION_KEY_3],
+    );
+    if (mig3Rows.length === 0) {
+      const [projRows] = await db.query<CmsRow[]>(
+        "SELECT payload FROM cms_sections WHERE section_key = 'projects' LIMIT 1",
+      );
+      if (projRows[0]?.payload) {
+        try {
+          const currentProjects = JSON.parse(projRows[0].payload) as DB["projects"];
+          const updatedProjects = currentProjects.map((p) => {
+            if (p.id !== "pf-interior") return p;
+            return {
+              ...p,
+              coverImage: "/projects/sf-interior-d.jpg",
+              screenshots: ["/projects/sf-interior-d.jpg"],
+            };
+          });
+          await db.query(
+            "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'projects'",
+            [JSON.stringify(updatedProjects), now],
+          );
+        } catch {
+          // Keep existing projects payload if unparseable
+        }
+      }
+      await db.query(
+        "INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)",
+        [MIGRATION_KEY_3, JSON.stringify({ applied: true, at: now }), now],
+      );
+    }
+
     cmsInitialized = true;
   })().catch((err) => {
     cmsInitPromise = null;

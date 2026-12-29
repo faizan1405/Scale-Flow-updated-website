@@ -296,44 +296,87 @@ export function ConfirmDialog({
   );
 }
 
-const MAX_IMAGE = 1.5 * 1024 * 1024;
 const MAX_VIDEO = 200 * 1024 * 1024;
+const MAX_DIMENSION = 2200;
 
-export function readUpload(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
-  const isVideo = file.type.startsWith("video/");
-  const isImage = file.type.startsWith("image/");
-  if (!isVideo && !isImage) {
-    return Promise.reject(new Error("Only images and MP4/WebM videos are supported."));
-  }
-  if (isVideo && !["video/mp4", "video/webm"].includes(file.type)) {
-    return Promise.reject(new Error("Please use MP4 or WebM video."));
-  }
-  if (isImage && file.size > MAX_IMAGE) {
-    return Promise.reject(new Error("Images must be under 1.5 MB."));
-  }
-  if (isVideo && file.size > MAX_VIDEO) {
-    return Promise.reject(new Error("Videos must be under 200 MB."));
-  }
-  const base = { id: uid(), name: file.name, size: file.size, createdAt: new Date().toISOString() };
-  if (isVideo) {
-    onProgress(100);
-    return Promise.resolve({
-      ...base,
-      type: "video",
-      url: URL.createObjectURL(file),
-      persisted: false,
-    });
-  }
+function readRawDataUrl(file: File, onProgress: (p: number) => void): Promise<string> {
   return new Promise((res, rej) => {
     const r = new FileReader();
     r.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
     r.onerror = () => rej(new Error("Could not read file."));
-    r.onload = () => {
-      onProgress(100);
-      res({ ...base, type: "image", url: String(r.result), persisted: true });
-    };
+    r.onload = () => res(String(r.result));
     r.readAsDataURL(file);
   });
+}
+
+async function readImageDataUrl(file: File, onProgress: (p: number) => void): Promise<string> {
+  const isRaster = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(
+    file.type.toLowerCase(),
+  );
+  // Keep smaller images untouched; optimize large uploads so MySQL & browser storage never hit limits.
+  if (!isRaster || file.size <= 1024 * 1024 || typeof document === "undefined") {
+    return readRawDataUrl(file, onProgress);
+  }
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    onProgress(35);
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const el = new Image();
+      el.onload = () => res(el);
+      el.onerror = () => rej(new Error("Could not decode image."));
+      el.src = objectUrl;
+    });
+    const scale = Math.min(
+      1,
+      MAX_DIMENSION / Math.max(img.naturalWidth || 1, img.naturalHeight || 1),
+    );
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return await readRawDataUrl(file, onProgress);
+    ctx.drawImage(img, 0, 0, w, h);
+    onProgress(80);
+    const outType = file.type === "image/png" ? "image/webp" : "image/jpeg";
+    const compressed = canvas.toDataURL(outType, 0.88);
+    if (compressed && compressed.startsWith("data:image/")) {
+      return compressed;
+    }
+    return await readRawDataUrl(file, onProgress);
+  } catch {
+    return readRawDataUrl(file, onProgress);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export async function readUpload(file: File, onProgress: (p: number) => void): Promise<MediaItem> {
+  const isVideo = file.type.startsWith("video/");
+  const isImage = file.type.startsWith("image/");
+  if (!isVideo && !isImage) {
+    throw new Error("Only images and MP4/WebM videos are supported.");
+  }
+  if (isVideo && !["video/mp4", "video/webm"].includes(file.type)) {
+    throw new Error("Please use MP4 or WebM video.");
+  }
+  if (isVideo && file.size > MAX_VIDEO) {
+    throw new Error("Videos must be under 200 MB.");
+  }
+  const base = { id: uid(), name: file.name, size: file.size, createdAt: new Date().toISOString() };
+  if (isVideo) {
+    onProgress(100);
+    return {
+      ...base,
+      type: "video",
+      url: URL.createObjectURL(file),
+      persisted: false,
+    };
+  }
+  const dataUrl = await readImageDataUrl(file, onProgress);
+  onProgress(100);
+  return { ...base, type: "image", url: dataUrl, persisted: true };
 }
 
 export function addMedia(item: MediaItem) {

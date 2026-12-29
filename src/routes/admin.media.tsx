@@ -261,7 +261,7 @@ function Media() {
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-base font-semibold text-slate-900">No uploaded files yet</p>
           <p className="mt-1 text-sm text-slate-500">
-            Upload images (up to 1.5 MB) or MP4/WebM videos using the button above.
+            Upload images or MP4/WebM videos using the button above.
           </p>
         </div>
       ) : (
