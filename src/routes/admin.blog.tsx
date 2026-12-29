@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Database, ExternalLink, Globe, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ExternalLink, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { uid } from "@/data/store";
 import type { BlogPost } from "@/data/types";
@@ -15,9 +15,13 @@ import {
   aBtnGhost,
   AField,
   aInput,
+  ConfirmDialog,
   OrderButtons,
   PageHead,
+  SearchBar,
+  SegmentedTabs,
   slugify,
+  StatusPill,
   Toggle,
   UploadButton,
 } from "@/components/admin/kit";
@@ -28,7 +32,7 @@ export const Route = createFileRoute("/admin/blog")({
   component: AdminBlog,
 });
 
-const INDEXNOW_KEY = "8f4c2a9e1b7d40f3a6c5e8b2d9104f7a";
+type BlogFilter = "all" | "live" | "hidden" | "featured";
 
 const blankPost = (order: number): BlogPost => ({
   id: `blog-${uid()}`,
@@ -53,19 +57,37 @@ const blankPost = (order: number): BlogPost => ({
 function AdminBlog() {
   const initial = Route.useLoaderData();
   const [posts, setPosts] = useState<BlogPost[]>(initial.posts);
-  const [source] = useState<"mysql" | "seed">(initial.source);
   const [editing, setEditing] = useState<BlogPost | null>(null);
-  const [pinging, setPinging] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<BlogFilter>("all");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [toDelete, setToDelete] = useState<BlogPost | null>(null);
 
-  const list = [...posts].sort((a, b) => a.order - b.order);
+  const list = useMemo(() => [...posts].sort((a, b) => a.order - b.order), [posts]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return list.filter((p) => {
+      if (filter === "live" && !p.published) return false;
+      if (filter === "hidden" && p.published) return false;
+      if (filter === "featured" && !p.featured) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.excerpt.toLowerCase().includes(q)
+      );
+    });
+  }, [list, filter, search]);
+
+  const canReorder = filter === "all" && search.trim() === "";
 
   const patch = async (post: BlogPost, p: Partial<BlogPost>) => {
     setBusyId(post.id);
     try {
       const saved = await saveAdminPostFn({ data: { ...post, ...p } });
       setPosts((prev) => prev.map((x) => (x.id === saved.id ? saved : x)));
-      toast.success("Saved to MySQL");
+      toast.success("Article updated");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to update article");
     } finally {
@@ -85,13 +107,14 @@ function AdminBlog() {
     }
   };
 
-  const handleDelete = async (post: BlogPost) => {
-    if (!confirm(`Delete "${post.title}"? This cannot be undone.`)) return;
-    setBusyId(post.id);
+  const confirmDelete = async () => {
+    if (!toDelete) return;
+    setBusyId(toDelete.id);
     try {
-      await deleteAdminPostFn({ data: post.id });
-      setPosts((prev) => prev.filter((x) => x.id !== post.id));
-      toast.success("Article deleted from MySQL");
+      await deleteAdminPostFn({ data: toDelete.id });
+      setPosts((prev) => prev.filter((x) => x.id !== toDelete.id));
+      toast.success("Article deleted");
+      setToDelete(null);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to delete");
     } finally {
@@ -99,129 +122,134 @@ function AdminBlog() {
     }
   };
 
-  const pingIndexNow = async () => {
-    const urls = [
-      "https://www.joinscaleflow.in/blog",
-      ...list.filter((p) => p.published).map((p) => `https://www.joinscaleflow.in/blog/${p.slug}`),
-    ];
-    setPinging(true);
-    try {
-      const res = await fetch("https://api.indexnow.org/indexnow", {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({
-          host: "www.joinscaleflow.in",
-          key: INDEXNOW_KEY,
-          keyLocation: `https://www.joinscaleflow.in/${INDEXNOW_KEY}.txt`,
-          urlList: urls,
-        }),
-      });
-      if (res.ok || res.status === 202) {
-        toast.success(`Submitted ${urls.length} blog URLs to IndexNow`);
-      } else {
-        toast.error(`IndexNow returned HTTP ${res.status}`);
-      }
-    } catch {
-      toast.error("Could not reach IndexNow API from browser");
-    } finally {
-      setPinging(false);
-    }
-  };
-
   return (
     <>
       <PageHead
         title="Blog Articles"
-        desc="Create, edit, publish, and manage SEO articles for joinscaleflow.in/blog."
+        desc="Write, edit, and publish articles for your website blog."
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs",
-                source === "mysql"
-                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-                  : "border-gold/40 bg-gold/10 text-gold",
-              )}
-            >
-              <Database className="h-3.5 w-3.5" />
-              {source === "mysql" ? "Hostinger MySQL Connected" : "Seed Mode (No DB)"}
-            </span>
-            <button
-              type="button"
-              onClick={pingIndexNow}
-              disabled={pinging}
-              className={aBtnGhost}
-            >
-              <Globe className="h-4 w-4" /> {pinging ? "Submitting..." : "Ping IndexNow"}
-            </button>
-            <button
-              type="button"
-              className={aBtn}
-              onClick={() => setEditing(blankPost(list.length + 1))}
-            >
-              <Plus className="h-4 w-4" /> New article
-            </button>
-          </div>
+          <button
+            type="button"
+            className={aBtn}
+            onClick={() => setEditing(blankPost(list.length + 1))}
+          >
+            <Plus className="h-4 w-4" /> New article
+          </button>
         }
       />
 
-      <ul className="space-y-2">
-        {list.map((p, i) => (
-          <li
-            key={p.id}
-            className={cn(
-              "flex flex-wrap items-center gap-4 rounded-lg border border-ivory/10 p-3.5 transition-opacity",
-              busyId === p.id && "opacity-60",
-            )}
-          >
-            <OrderButtons
-              first={i === 0}
-              last={i === list.length - 1}
-              onMove={(dir) => handleMove(p.id, dir)}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="font-semibold text-ivory">{p.title || "Untitled Article"}</p>
-              <p className="text-xs text-grey">
-                /blog/{p.slug || "—"} · {p.category} · {p.readTime} · {p.publishedAt}
-              </p>
-            </div>
-            <Link
-              to="/blog/$slug"
-              params={{ slug: p.slug || "preview" }}
-              className="inline-flex items-center gap-1 text-xs text-grey hover:text-gold"
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SegmentedTabs
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { id: "all", label: "All", count: list.length },
+            { id: "live", label: "Live", count: list.filter((p) => p.published).length },
+            { id: "hidden", label: "Hidden", count: list.filter((p) => !p.published).length },
+            { id: "featured", label: "Featured", count: list.filter((p) => p.featured).length },
+          ]}
+        />
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search articles…"
+          className="w-full sm:w-64"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <p className="text-base font-semibold text-slate-900">No articles found</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Try clearing your search or write a new article.
+          </p>
+        </div>
+      ) : (
+        <ul className="space-y-2.5">
+          {filtered.map((p, i) => (
+            <li
+              key={p.id}
+              className={cn(
+                "flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-opacity md:flex-row md:items-center md:justify-between",
+                busyId === p.id && "opacity-60",
+              )}
             >
-              <ExternalLink className="h-3.5 w-3.5" /> View
-            </Link>
-            <label className="flex items-center gap-2 text-xs">
-              Published
-              <Toggle
-                label="Published"
-                checked={p.published}
-                onChange={(v) => patch(p, { published: v })}
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => patch(p, { featured: !p.featured })}
-              aria-pressed={p.featured}
-              className={cn("flex items-center gap-1 text-xs", p.featured ? "text-gold" : "text-grey")}
-            >
-              <Star className={cn("h-4 w-4", p.featured && "fill-current")} /> Featured
-            </button>
-            <button type="button" onClick={() => setEditing(p)} className={aBtnGhost}>
-              <Pencil className="h-4 w-4" /> Edit
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDelete(p)}
-              className="rounded p-2 text-coral hover:bg-charcoal"
-              aria-label={`Delete ${p.title}`}
-            >
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </li>
-        ))}
-      </ul>
+              <div className="flex min-w-0 flex-1 items-start gap-3.5 md:min-w-[260px]">
+                {canReorder && (
+                  <div className="pt-0.5">
+                    <OrderButtons
+                      first={i === 0}
+                      last={i === filtered.length - 1}
+                      onMove={(dir) => handleMove(p.id, dir)}
+                    />
+                  </div>
+                )}
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold leading-snug text-slate-900 sm:text-base">
+                      {p.title || "Untitled Article"}
+                    </p>
+                    {p.featured && <StatusPill tone="gold">Featured</StatusPill>}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {p.category} · {p.readTime} · {p.publishedAt}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 md:shrink-0">
+                <Toggle
+                  label={`Publish ${p.title}`}
+                  checked={p.published}
+                  onChange={(v) => patch(p, { published: v })}
+                  showText={{ on: "Live", off: "Hidden" }}
+                />
+
+                <button
+                  type="button"
+                  onClick={() => patch(p, { featured: !p.featured })}
+                  aria-pressed={p.featured}
+                  className={cn(
+                    "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                    p.featured
+                      ? "border-amber-300 bg-amber-50 text-amber-800"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                  )}
+                >
+                  <Star className={cn("h-3.5 w-3.5", p.featured && "fill-current")} />
+                  <span>Featured</span>
+                </button>
+
+                {p.published && p.slug && (
+                  <Link
+                    to="/blog/$slug"
+                    params={{ slug: p.slug }}
+                    title="View article"
+                    aria-label={`View ${p.title}`}
+                    className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:border-slate-400 hover:text-slate-900"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                )}
+
+                <button type="button" onClick={() => setEditing(p)} className={aBtnGhost}>
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setToDelete(p)}
+                  className="cursor-pointer rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                  aria-label={`Delete ${p.title}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {editing && (
         <BlogEditor
@@ -236,6 +264,15 @@ function AdminBlog() {
           onClose={() => setEditing(null)}
         />
       )}
+
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title={`Delete “${toDelete?.title || "this article"}”?`}
+        message="This permanently removes the article from your blog."
+        confirmLabel="Delete article"
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
     </>
   );
 }
@@ -281,7 +318,7 @@ function BlogEditor({
     setSaving(true);
     try {
       const saved = await saveAdminPostFn({ data: payload });
-      toast.success(isNew ? "Article published to MySQL" : "Article updated in MySQL");
+      toast.success(isNew ? "Article published" : "Article updated");
       onSaved(saved, isNew);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to save article");
@@ -292,24 +329,33 @@ function BlogEditor({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-end bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Edit blog article"
+      onClick={onClose}
     >
       <form
         onSubmit={save}
-        className="h-full w-full max-w-2xl overflow-y-auto border-l border-ivory/10 bg-midnight p-6 text-ivory"
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-full w-full max-w-2xl flex-col border-l border-slate-200 bg-white text-slate-900 shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-ivory/10 pb-4">
-          <h2 className="font-display text-2xl">{isNew ? "New Blog Article" : "Edit Article"}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1.5 text-grey hover:text-ivory">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
+          <h2 className="font-display text-2xl font-semibold text-slate-900">
+            {isNew ? "New Blog Article" : "Edit Article"}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Close"
+          >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-6 space-y-4">
-          <AField label="Title">
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
+          <AField label="Article title *">
             <input
               className={aInput}
               value={post.title}
@@ -327,20 +373,20 @@ function BlogEditor({
           </AField>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <AField label="URL Slug">
-              <input
-                className={aInput}
-                value={post.slug}
-                onChange={(e) => set("slug", slugify(e.target.value))}
-                placeholder="website-cost-india"
-              />
-            </AField>
             <AField label="Category">
               <input
                 className={aInput}
                 value={post.category}
                 onChange={(e) => set("category", e.target.value)}
                 placeholder="Web Design / Pricing / SEO"
+              />
+            </AField>
+            <AField label="URL Slug" hint={`/blog/${post.slug || slugify(post.title)}`}>
+              <input
+                className={aInput}
+                value={post.slug}
+                onChange={(e) => set("slug", slugify(e.target.value))}
+                placeholder="website-cost-india"
               />
             </AField>
           </div>
@@ -371,7 +417,7 @@ function BlogEditor({
             </AField>
           </div>
 
-          <AField label="Excerpt (Summary)">
+          <AField label="Short summary (Excerpt)">
             <textarea
               className={cn(aInput, "min-h-20")}
               value={post.excerpt}
@@ -382,7 +428,7 @@ function BlogEditor({
 
           <AField label="Article Content (Use ## for headings, - for bullets)">
             <textarea
-              className={cn(aInput, "min-h-64 font-mono text-xs leading-relaxed")}
+              className={cn(aInput, "min-h-60 font-mono text-xs leading-relaxed")}
               value={post.content}
               onChange={(e) => set("content", e.target.value)}
               required
@@ -398,10 +444,10 @@ function BlogEditor({
             />
           </AField>
 
-          <AField label="Cover Image URL (optional)">
-            <div className="flex flex-wrap items-center gap-2">
+          <AField label="Cover image (optional)">
+            <div className="flex flex-wrap items-center gap-3">
               <input
-                className={cn(aInput, "flex-1")}
+                className={cn(aInput, "min-w-[200px] flex-1")}
                 value={post.coverImage ?? ""}
                 onChange={(e) => set("coverImage", e.target.value || undefined)}
                 placeholder="/brand/scaleflow-social-card.png"
@@ -409,7 +455,7 @@ function BlogEditor({
               <UploadButton
                 accept="image/*"
                 label="Upload"
-                onData={(url) => set("coverImage", url)}
+                onDone={(ms) => ms[0] && set("coverImage", ms[0].url)}
               />
             </div>
           </AField>
@@ -431,32 +477,32 @@ function BlogEditor({
             </AField>
           </div>
 
-          <div className="flex items-center gap-6 pt-2">
-            <label className="flex items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <label className="flex items-center gap-3 text-sm text-slate-700">
               <Toggle
                 label="Published"
                 checked={post.published}
                 onChange={(v) => set("published", v)}
               />
-              Published
+              Show on website
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-3 text-sm text-slate-700">
               <Toggle
                 label="Featured"
                 checked={post.featured}
                 onChange={(v) => set("featured", v)}
               />
-              Featured
+              Featured article
             </label>
           </div>
         </div>
 
-        <div className="mt-8 flex justify-end gap-3 border-t border-ivory/10 pt-4">
+        <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
           <button type="button" onClick={onClose} className={aBtnGhost}>
             Cancel
           </button>
           <button type="submit" disabled={saving} className={aBtn}>
-            {saving ? "Saving..." : isNew ? "Publish Article" : "Save Changes"}
+            {saving ? "Saving…" : isNew ? "Publish Article" : "Save Changes"}
           </button>
         </div>
       </form>

@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 
 import { Nav, Logo } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
@@ -17,6 +17,8 @@ import { Chatbot } from "@/components/site/Chatbot";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AGENCY_SCHEMA, WEBSITE_SCHEMA } from "../lib/seo-schema";
+import { getPublicCmsFn } from "../lib/cms";
+import { hydrateFromServer } from "../data/store";
 
 function NotFoundComponent() {
   return (
@@ -81,32 +83,62 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient?: unknown }>()({
+  loader: async () => {
+    try {
+      return await getPublicCmsFn();
+    } catch {
+      return null;
+    }
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
-      { name: "googlebot", content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" },
+      {
+        name: "robots",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
+      {
+        name: "googlebot",
+        content: "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      },
       { name: "geo.region", content: "IN-DL" },
       { name: "geo.placename", content: "New Delhi, Connaught Place" },
       { name: "geo.position", content: "28.6315;77.2167" },
       { name: "ICBM", content: "28.6315, 77.2167" },
       { title: "Scale Flow | Web Design & Development Company India — Startups & Businesses" },
-      { name: "description", content: "Scale Flow is a leading web design and development studio in India. We craft high-performance websites, 3D interactive experiences, and e-commerce stores for ambitious startups and businesses. Transparent pricing in INR." },
-      { name: "keywords", content: "web design company india, website development for startups, custom react website design, modern web design agency india, luxury website design india, website developers delhi, scaleflow" },
+      {
+        name: "description",
+        content:
+          "Scale Flow is a leading web design and development studio in India. We craft high-performance websites, 3D interactive experiences, and e-commerce stores for ambitious startups and businesses. Transparent pricing in INR.",
+      },
+      {
+        name: "keywords",
+        content:
+          "web design company india, website development for startups, custom react website design, modern web design agency india, luxury website design india, website developers delhi, scaleflow",
+      },
       { name: "author", content: "Scale Flow" },
       { name: "google-site-verification", content: "1xESmrV5u3xT4KBgyEEffXOCgglp7u_0AXbgdFCtbgg" },
       { name: "theme-color", content: "#0E0E0E" },
       { property: "og:site_name", content: "Scale Flow" },
       { property: "og:locale", content: "en_IN" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Scale Flow — Premium Web Design & Development Studio India" },
+      {
+        property: "og:image:alt",
+        content: "Scale Flow — Premium Web Design & Development Studio India",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@scaleflow" },
-      { name: "twitter:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        name: "twitter:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
     links: [
       ...(typeof document !== "undefined" && document.getElementById("sf-inline-css")
@@ -159,8 +191,15 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const cmsPayload = Route.useLoaderData();
   const pathname = useRouterState({ select: (st) => st.location.pathname });
   const isAdmin = pathname.startsWith("/admin");
+
+  useMemo(() => {
+    if (cmsPayload?.source === "mysql" && cmsPayload.data) {
+      hydrateFromServer(cmsPayload.data, "mysql");
+    }
+  }, [cmsPayload]);
 
   useEffect(() => {
     if (isAdmin || typeof window === "undefined") return;
@@ -176,9 +215,11 @@ function RootComponent() {
 
   return (
     <>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       {!isAdmin && (
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-ivory focus:px-4 focus:py-2 focus:text-midnight">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded focus:bg-ivory focus:px-4 focus:py-2 focus:text-midnight"
+        >
           Skip to content
         </a>
       )}

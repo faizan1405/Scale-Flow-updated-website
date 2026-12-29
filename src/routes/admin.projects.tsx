@@ -1,235 +1,714 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { ExternalLink, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { byOrder, moveItem, uid, update, useDB } from "@/data/store";
-import { inCategory } from "@/data/portfolio-utils";
 import type { MockLayout, Project, ProjectKind } from "@/data/types";
-import { aBtn, aBtnGhost, AField, aInput, OrderButtons, PageHead, slugify, Toggle, UploadButton } from "@/components/admin/kit";
+import {
+  aBtn,
+  aBtnGhost,
+  AField,
+  aInput,
+  ConfirmDialog,
+  OrderButtons,
+  PageHead,
+  SearchBar,
+  SegmentedTabs,
+  slugify,
+  StatusPill,
+  Toggle,
+  UploadButton,
+} from "@/components/admin/kit";
 import { SiteMock } from "@/components/site/SiteMock";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin/projects")({ component: Projects });
 
-const blank = (order: number, categoryId: string): Project => ({
-  id: uid(), slug: "", title: "", client: "", categoryId, summary: "", overview: "", context: "", goals: "", approach: "",
-  capabilities: [], deliverables: [], tags: [], palette: { bg: "#151D2B", surface: "#242832", fg: "#F4F1EA", accent: "#C7A574" }, layout: "editorial",
-  screenshots: [], mobileScreenshots: [], extraCategoryIds: [], kind: "unverified", featured: false, published: false, order, sample: false, updatedAt: new Date().toISOString(),
+type ProjectFilter = "all" | "live" | "hidden" | "featured";
+type EditorTab = "essentials" | "media" | "story";
+
+const blankProject = (order: number, categoryId: string): Project => ({
+  id: uid(),
+  slug: "",
+  title: "",
+  client: "",
+  categoryId,
+  summary: "",
+  overview: "",
+  context: "",
+  goals: "",
+  approach: "",
+  capabilities: [],
+  deliverables: [],
+  tags: [],
+  palette: { bg: "#151D2B", surface: "#242832", fg: "#F4F1EA", accent: "#C7A574" },
+  layout: "editorial",
+  screenshots: [],
+  mobileScreenshots: [],
+  extraCategoryIds: [],
+  kind: "unverified",
+  featured: false,
+  published: true,
+  order,
+  sample: false,
+  updatedAt: new Date().toISOString(),
 });
 
 function Projects() {
   const db = useDB();
   const [editing, setEditing] = useState<Project | null>(null);
-  const list = [...db.projects].sort(byOrder);
-  const patch = (id: string, p: Partial<Project>) => update((d) => ({ ...d, projects: d.projects.map((x) => (x.id === id ? { ...x, ...p, updatedAt: new Date().toISOString() } : x)) }));
-  const descCat = db.categories.find((c) => c.slug === "descriptive" || c.id === "c-descriptive");
-  const descId = descCat?.id ?? "c-descriptive";
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<ProjectFilter>("all");
+  const [toDelete, setToDelete] = useState<Project | null>(null);
+
+  const allSorted = useMemo(() => [...db.projects].sort(byOrder), [db.projects]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return allSorted.filter((p) => {
+      if (filter === "live" && !p.published) return false;
+      if (filter === "hidden" && p.published) return false;
+      if (filter === "featured" && !p.featured) return false;
+      if (!q) return true;
+      return (
+        p.title.toLowerCase().includes(q) ||
+        p.client.toLowerCase().includes(q) ||
+        p.summary.toLowerCase().includes(q)
+      );
+    });
+  }, [allSorted, filter, search]);
+
+  const patch = (id: string, p: Partial<Project>) =>
+    update((d) => ({
+      ...d,
+      projects: d.projects.map((x) =>
+        x.id === id ? { ...x, ...p, updatedAt: new Date().toISOString() } : x,
+      ),
+    }));
+
+  const defaultCatId = db.categories[0]?.id ?? "";
+  const canReorder = filter === "all" && search.trim() === "";
 
   return (
     <>
-      <PageHead title="Projects" desc="Set each project's type (Client work, Concept or Demo) once confirmed. Unconfirmed projects show no type label to visitors." action={<button className={aBtn} onClick={() => setEditing(blank(db.projects.length + 1, db.categories.find((c) => c.slug !== "descriptive")?.id ?? db.categories[0]?.id ?? "")) }><Plus className="h-4 w-4" /> New project</button>} />
-      <ul className="space-y-2">
-        {list.map((p, i) => {
-          const isDesc = inCategory(p, descId);
-          return (
-            <li key={p.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-ivory/10 p-3">
-              <OrderButtons first={i === 0} last={i === list.length - 1} onMove={(dir) => update((d) => ({ ...d, projects: moveItem(d.projects, p.id, dir) }))} />
-              <div className="w-24 overflow-hidden rounded"><SiteMock project={p} chrome={false} /></div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{p.title || "Untitled"} {p.sample && <span className="ml-2 rounded-full border border-coral/40 px-2 py-0.5 text-[10px] text-coral">Sample</span>}</p>
-                <p className="text-xs text-grey">/work/{p.slug} · {db.categories.find((c) => c.id === p.categoryId)?.name ?? "No category"} · {p.kind && p.kind !== "unverified" ? p.kind : "type not confirmed"}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (isDesc) {
-                    const remainingExtras = (p.extraCategoryIds ?? []).filter((id) => id !== descId);
-                    if (p.categoryId === descId) {
-                      const fallbackCat = remainingExtras[0] ?? db.categories.find((c) => c.id !== descId)?.id ?? p.categoryId;
-                      patch(p.id, {
-                        categoryId: fallbackCat,
-                        extraCategoryIds: remainingExtras.filter((id) => id !== fallbackCat),
-                      });
-                    } else {
-                      patch(p.id, { extraCategoryIds: remainingExtras });
-                    }
-                  } else {
-                    patch(p.id, { extraCategoryIds: Array.from(new Set([...(p.extraCategoryIds ?? []), descId])) });
-                  }
-                  toast.success(isDesc ? `Removed “${p.title}” from Descriptive` : `Added “${p.title}” to Descriptive`);
-                }}
-                aria-pressed={isDesc}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors cursor-pointer",
-                  isDesc
-                    ? "border-gold bg-gold/15 text-gold font-medium"
-                    : "border-ivory/15 text-grey hover:border-ivory/30 hover:text-ivory"
-                )}
-                title={isDesc ? "Included in Descriptive category (click to remove)" : "Click to add to Descriptive category"}
+      <PageHead
+        title="Projects"
+        desc="Add client work, upload screenshots, and choose which projects are live or featured on the homepage."
+        action={
+          <button
+            className={aBtn}
+            onClick={() => setEditing(blankProject(db.projects.length + 1, defaultCatId))}
+          >
+            <Plus className="h-4 w-4" /> New project
+          </button>
+        }
+      />
+
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <SegmentedTabs
+          value={filter}
+          onChange={setFilter}
+          items={[
+            { id: "all", label: "All", count: allSorted.length },
+            { id: "live", label: "Live", count: allSorted.filter((p) => p.published).length },
+            { id: "hidden", label: "Hidden", count: allSorted.filter((p) => !p.published).length },
+            {
+              id: "featured",
+              label: "Featured",
+              count: allSorted.filter((p) => p.featured).length,
+            },
+          ]}
+        />
+        <SearchBar
+          value={search}
+          onChange={setSearch}
+          placeholder="Search projects…"
+          className="w-full sm:w-64"
+        />
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
+          <p className="text-base font-semibold text-slate-900">No matching projects</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Try clearing your search or create a new project.
+          </p>
+        </div>
+      ) : (
+        <ul className="space-y-2.5">
+          {filtered.map((p, i) => {
+            const catName =
+              db.categories.find((c) => c.id === p.categoryId)?.name ?? "Uncategorized";
+            const thumb = p.coverImage ?? p.screenshots[0];
+            return (
+              <li
+                key={p.id}
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-colors hover:border-slate-300 md:flex-row md:items-center md:justify-between"
               >
-                <span className={cn("h-1.5 w-1.5 rounded-full", isDesc ? "bg-gold" : "bg-grey/40")} />
-                Descriptive
-              </button>
-              <label className="flex items-center gap-2 text-xs">Published <Toggle label="Published" checked={p.published} onChange={(v) => patch(p.id, { published: v })} /></label>
-              <button onClick={() => patch(p.id, { featured: !p.featured })} aria-pressed={p.featured} className={cn("flex items-center gap-1 text-xs", p.featured ? "text-gold" : "text-grey")}><Star className={cn("h-4 w-4", p.featured && "fill-current")} /> Featured</button>
-              <button onClick={() => setEditing(p)} className={aBtnGhost}><Pencil className="h-4 w-4" /> Edit</button>
-              <button onClick={() => confirm(`Delete “${p.title}”? This cannot be undone.`) && update((d) => ({ ...d, projects: d.projects.filter((x) => x.id !== p.id) }))} className="rounded p-2 text-coral hover:bg-charcoal" aria-label={`Delete ${p.title}`}><Trash2 className="h-4 w-4" /></button>
-            </li>
-          );
-        })}
-      </ul>
-      {editing && <Editor initial={editing} onClose={() => setEditing(null)} />}
+                <div className="flex min-w-0 flex-1 items-center gap-3.5 md:min-w-[260px]">
+                  {canReorder && (
+                    <OrderButtons
+                      first={i === 0}
+                      last={i === filtered.length - 1}
+                      onMove={(dir) =>
+                        update((d) => ({ ...d, projects: moveItem(d.projects, p.id, dir) }))
+                      }
+                    />
+                  )}
+
+                  <div className="h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+                    {thumb ? (
+                      <img src={thumb} alt={p.title} className="h-full w-full object-cover" />
+                    ) : (
+                      <SiteMock project={p} chrome={false} />
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate text-sm font-semibold text-slate-900 sm:text-base">
+                        {p.title || "Untitled project"}
+                      </p>
+                      {p.featured && <StatusPill tone="gold">Featured</StatusPill>}
+                    </div>
+                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                      {catName}
+                      {p.client ? ` · ${p.client}` : ""}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 md:shrink-0">
+                  <Toggle
+                    label={`Publish ${p.title}`}
+                    checked={p.published}
+                    onChange={(v) => {
+                      patch(p.id, { published: v });
+                      toast.success(v ? `“${p.title}” is now live` : `“${p.title}” hidden`);
+                    }}
+                    showText={{ on: "Live", off: "Hidden" }}
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      patch(p.id, { featured: !p.featured });
+                      toast.success(
+                        !p.featured
+                          ? `“${p.title}” featured on homepage`
+                          : `Removed “${p.title}” from featured`,
+                      );
+                    }}
+                    aria-pressed={p.featured}
+                    title={p.featured ? "Featured on homepage" : "Feature on homepage"}
+                    className={cn(
+                      "inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                      p.featured
+                        ? "border-amber-300 bg-amber-50 text-amber-800"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                    )}
+                  >
+                    <Star className={cn("h-3.5 w-3.5", p.featured && "fill-current")} />
+                    <span>Featured</span>
+                  </button>
+
+                  {p.published && p.slug && (
+                    <Link
+                      to="/work/$slug"
+                      params={{ slug: p.slug }}
+                      title="View on website"
+                      aria-label={`View ${p.title}`}
+                      className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:border-slate-400 hover:text-slate-900"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </Link>
+                  )}
+
+                  <button type="button" onClick={() => setEditing(p)} className={aBtnGhost}>
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setToDelete(p)}
+                    className="cursor-pointer rounded-lg p-2 text-rose-600 hover:bg-rose-50"
+                    aria-label={`Delete ${p.title}`}
+                    title="Delete"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {editing && <ProjectEditor initial={editing} onClose={() => setEditing(null)} />}
+
+      <ConfirmDialog
+        open={Boolean(toDelete)}
+        title={`Delete “${toDelete?.title || "this project"}”?`}
+        message="This will remove the project from your portfolio. This action cannot be undone."
+        confirmLabel="Delete project"
+        onConfirm={() => {
+          if (!toDelete) return;
+          update((d) => ({
+            ...d,
+            projects: d.projects.filter((x) => x.id !== toDelete.id),
+          }));
+          toast.success(`Deleted “${toDelete.title}”`);
+          setToDelete(null);
+        }}
+        onCancel={() => setToDelete(null)}
+      />
     </>
   );
 }
 
-function Editor({ initial, onClose }: { initial: Project; onClose: () => void }) {
+function ProjectEditor({ initial, onClose }: { initial: Project; onClose: () => void }) {
   const db = useDB();
   const [p, setP] = useState<Project>(initial);
+  const [tab, setTab] = useState<EditorTab>("essentials");
   const isNew = !db.projects.some((x) => x.id === p.id);
-  const descCat = db.categories.find((c) => c.slug === "descriptive" || c.name === "Descriptive");
-  const descId = descCat?.id ?? "c-descriptive";
-  const isDesc = (p.extraCategoryIds ?? []).includes(descId) || p.categoryId === descId;
-  const t = (k: keyof Project) => ({ value: (p[k] as string) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setP({ ...p, [k]: e.target.value }) });
-  const list = (k: "capabilities" | "deliverables" | "tags") => ({ value: p[k].join(", "), onChange: (e: React.ChangeEvent<HTMLInputElement>) => setP({ ...p, [k]: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) }) });
+
+  const textField = (k: keyof Project) => ({
+    value: (p[k] as string) ?? "",
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+      setP({ ...p, [k]: e.target.value }),
+  });
+
+  const listField = (k: "capabilities" | "deliverables" | "tags") => ({
+    value: p[k].join(", "),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setP({
+        ...p,
+        [k]: e.target.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+      }),
+  });
 
   const save = () => {
     const slug = slugify(p.slug || p.title);
-    if (!p.title.trim()) { toast.error("Title is required"); return; }
-    if (db.projects.some((x) => x.slug === slug && x.id !== p.id)) { toast.error("Another project already uses that slug"); return; }
-    if (p.liveUrl && !/^https?:\/\//.test(p.liveUrl)) { toast.error("Live URL must start with https://"); return; }
-    const next = { ...p, slug, sample: false, updatedAt: new Date().toISOString() };
-    const ok = update((d) => ({ ...d, projects: isNew ? [...d.projects, next] : d.projects.map((x) => (x.id === p.id ? next : x)) }));
-    toast[ok ? "success" : "error"](ok ? "Project saved" : "Saved for now, but browser storage is full");
+    if (!p.title.trim()) {
+      setTab("essentials");
+      toast.error("Please enter a project name");
+      return;
+    }
+    if (db.projects.some((x) => x.slug === slug && x.id !== p.id)) {
+      setTab("story");
+      toast.error("Another project already uses that page link (slug)");
+      return;
+    }
+    if (p.liveUrl && !/^https?:\/\//.test(p.liveUrl)) {
+      setTab("essentials");
+      toast.error("Live website URL must start with https:// or http://");
+      return;
+    }
+    const next: Project = { ...p, slug, sample: false, updatedAt: new Date().toISOString() };
+    const ok = update((d) => ({
+      ...d,
+      projects: isNew ? [...d.projects, next] : d.projects.map((x) => (x.id === p.id ? next : x)),
+    }));
+    toast[ok ? "success" : "error"](ok ? "Project saved" : "Could not save project");
     onClose();
   };
 
-  const Thumbs = ({ k }: { k: "screenshots" | "mobileScreenshots" }) => (
-    <div className="flex flex-wrap gap-2">
+  const ScreenshotGrid = ({ k }: { k: "screenshots" | "mobileScreenshots" }) => (
+    <div className="flex flex-wrap items-center gap-3">
       {p[k].map((src, i) => (
-        <span key={i} className="relative">
-          <img src={src} alt="" className="h-16 w-24 rounded object-cover" />
-          <button type="button" onClick={() => setP({ ...p, [k]: p[k].filter((_, j) => j !== i) })} className="absolute -right-1.5 -top-1.5 rounded-full bg-coral p-0.5 text-midnight" aria-label="Remove image"><X className="h-3 w-3" /></button>
-        </span>
+        <div
+          key={i}
+          className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+        >
+          <img src={src} alt="" className="h-20 w-32 object-cover" />
+          <button
+            type="button"
+            onClick={() => setP({ ...p, [k]: p[k].filter((_, j) => j !== i) })}
+            className="absolute right-1 top-1 cursor-pointer rounded-full bg-white/95 p-1 text-rose-600 shadow hover:bg-rose-600 hover:text-white"
+            aria-label="Remove image"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
       ))}
-      <UploadButton accept="image/*" multiple label="Add" onDone={(m) => setP((s) => ({ ...s, [k]: [...s[k], ...m.map((x) => x.url)] }))} />
+      <UploadButton
+        accept="image/*"
+        multiple
+        label={p[k].length ? "Add more" : "Upload images"}
+        onDone={(m) => setP((s) => ({ ...s, [k]: [...s[k], ...m.map((x) => x.url)] }))}
+      />
     </div>
   );
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Edit project" className="fixed inset-0 z-50 flex justify-end bg-midnight/80 backdrop-blur-sm" onClick={onClose}>
-      <div className="h-full w-full max-w-3xl overflow-y-auto border-l border-ivory/10 bg-background p-6 md:p-8" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-6 flex items-center justify-between">
-          <h2 className="font-display text-3xl">{isNew ? "New project" : "Edit project"}</h2>
-          <button onClick={onClose} className="rounded p-2 hover:bg-charcoal" aria-label="Close"><X className="h-5 w-5" /></button>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <AField label="Title *"><input className={aInput} {...t("title")} /></AField>
-          <AField label="Slug" hint={`/work/${slugify(p.slug || p.title)}`}><input className={aInput} {...t("slug")} /></AField>
-          <AField label="Client"><input className={aInput} {...t("client")} /></AField>
-          <AField label="Category">
-            <select className={aInput} {...t("categoryId")}>
-              {db.categories
-                .filter((c) => c.slug !== "descriptive" && c.id !== "c-descriptive")
-                .map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
-            </select>
-          </AField>
-          <AField label="Descriptive Category" hint="Highlight this project under the public “Descriptive” filter.">
-            <label className="flex items-center gap-3 cursor-pointer py-1">
-              <Toggle
-                label="In Descriptive category"
-                checked={isDesc}
-                onChange={(v) => {
-                  setP({
-                    ...p,
-                    extraCategoryIds: v
-                      ? Array.from(new Set([...(p.extraCategoryIds ?? []), descId]))
-                      : (p.extraCategoryIds ?? []).filter((id) => id !== descId),
-                  });
-                }}
-              />
-              <span className="text-xs text-ivory/80 font-medium">
-                {isDesc ? "Included in Descriptive filter" : "Not in Descriptive filter"}
-              </span>
-            </label>
-          </AField>
-          <AField label="Project type" hint="Only choose Client work when it is confirmed.">
-            <select className={aInput} value={p.kind ?? "unverified"} onChange={(e) => setP({ ...p, kind: e.target.value as ProjectKind })}>
-              <option value="unverified">Not confirmed (no label)</option>
-              <option value="client">Client work</option>
-              <option value="concept">Concept</option>
-              <option value="demo">Demo</option>
-            </select>
-          </AField>
-          <AField label="Also show under">
-            <div className="flex flex-wrap gap-2">
-              {db.categories
-                .filter((c) => c.id !== p.categoryId && c.slug !== "descriptive" && c.id !== "c-descriptive")
-                .map((c) => {
-                  const on = (p.extraCategoryIds ?? []).includes(c.id);
-                  return (
-                    <button key={c.id} type="button" aria-pressed={on} onClick={() => setP({ ...p, extraCategoryIds: on ? (p.extraCategoryIds ?? []).filter((x) => x !== c.id) : [...(p.extraCategoryIds ?? []), c.id] })} className={cn("rounded-full border px-3 py-1 text-xs", on ? "border-gold text-gold" : "border-ivory/15 text-grey")}>
-                      {c.name}
-                    </button>
-                  );
-                })}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={isNew ? "New project" : "Edit project"}
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="flex h-full w-full max-w-2xl flex-col border-l border-slate-200 bg-white text-slate-900 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="border-b border-slate-200 px-6 py-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="font-display truncate text-2xl font-semibold text-slate-900">
+                {isNew ? "Add new project" : p.title || "Edit project"}
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Fill in Essentials to publish quickly. Photos & Details can be updated anytime.
+              </p>
             </div>
-          </AField>
-          <AField label="Short summary" className="md:col-span-2"><input className={aInput} {...t("summary")} /></AField>
-          <AField label="Overview" className="md:col-span-2"><textarea rows={3} className={aInput} {...t("overview")} /></AField>
-          <AField label="Business context"><textarea rows={3} className={aInput} {...t("context")} /></AField>
-          <AField label="Goals"><textarea rows={3} className={aInput} {...t("goals")} /></AField>
-          <AField label="Design approach" className="md:col-span-2"><textarea rows={2} className={aInput} {...t("approach")} /></AField>
-          <AField label="Capabilities (comma separated)"><input className={aInput} {...list("capabilities")} /></AField>
-          <AField label="Delivered (comma separated)"><input className={aInput} {...list("deliverables")} /></AField>
-          <AField label="Tags (comma separated)"><input className={aInput} {...list("tags")} /></AField>
-          <AField label="Live website URL"><input className={aInput} {...t("liveUrl")} placeholder="https://" /></AField>
-          <AField label="Placeholder style" hint="Used only when no screenshot is uploaded.">
-            <select className={aInput} value={p.layout} onChange={(e) => setP({ ...p, layout: e.target.value as MockLayout })}>
-              {["editorial", "shop", "studio", "app", "catalogue", "landing"].map((l) => <option key={l}>{l}</option>)}
-            </select>
-          </AField>
-          <AField label="Accent colours">
-            <div className="flex gap-2">
-              {(["bg", "surface", "fg", "accent"] as const).map((k) => (
-                <input key={k} type="color" aria-label={`${k} colour`} value={p.palette[k]} onChange={(e) => setP({ ...p, palette: { ...p.palette, [k]: e.target.value } })} className="h-9 w-12 cursor-pointer rounded border border-ivory/15 bg-transparent" />
-              ))}
-            </div>
-          </AField>
-          <AField label="Ambient glow" hint="Soft light behind this project on the homepage. Leave as is to use the accent colour.">
-            <div className="flex items-center gap-3">
-              <input type="color" aria-label="Ambient glow colour" value={p.ambient ?? p.palette.accent} onChange={(e) => setP({ ...p, ambient: e.target.value })} className="h-9 w-12 cursor-pointer rounded border border-ivory/15 bg-transparent" />
-              {p.ambient && <button type="button" onClick={() => setP({ ...p, ambient: undefined })} className="text-xs text-grey underline">Use accent</button>}
-            </div>
-          </AField>
-        </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Close"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
-        <div className="mt-8 space-y-5 border-t border-ivory/10 pt-6">
-          <AField label="Cover image">
-            <div className="flex items-center gap-3">
-              {p.coverImage && <img src={p.coverImage} alt="" className="h-16 w-24 rounded object-cover" />}
-              <UploadButton accept="image/*" label={p.coverImage ? "Replace" : "Upload"} onDone={(ms) => ms[0] && setP((s) => ({ ...s, coverImage: ms[0]!.url }))} />
-              {p.coverImage && <button type="button" className="text-xs text-coral" onClick={() => setP({ ...p, coverImage: undefined })}>Remove</button>}
-            </div>
-          </AField>
-          <AField label="Desktop screenshots"><Thumbs k="screenshots" /></AField>
-          <AField label="Mobile screenshots"><Thumbs k="mobileScreenshots" /></AField>
-          <AField label="Preview video (MP4/WebM)">
-            <div className="flex items-center gap-3">
-              <UploadButton accept="video/mp4,video/webm" label={p.videoUrl ? "Replace" : "Upload"} onDone={(ms) => ms[0] && setP((s) => ({ ...s, videoUrl: ms[0]!.url }))} />
-              {p.videoUrl && <button type="button" className="text-xs text-coral" onClick={() => setP({ ...p, videoUrl: undefined })}>Remove video</button>}
-            </div>
-          </AField>
-          <div className="flex gap-6">
-            <label className="flex items-center gap-2 text-sm">Published <Toggle label="Published" checked={p.published} onChange={(v) => setP({ ...p, published: v })} /></label>
-            <label className="flex items-center gap-2 text-sm">Featured <Toggle label="Featured" checked={p.featured} onChange={(v) => setP({ ...p, featured: v })} /></label>
+          <div className="mt-4">
+            <SegmentedTabs
+              value={tab}
+              onChange={setTab}
+              items={[
+                { id: "essentials", label: "1. Essentials" },
+                {
+                  id: "media",
+                  label: "2. Photos & Video",
+                  count:
+                    (p.coverImage ? 1 : 0) +
+                    p.screenshots.length +
+                    p.mobileScreenshots.length +
+                    (p.videoUrl ? 1 : 0),
+                },
+                { id: "story", label: "3. Details & Style" },
+              ]}
+            />
           </div>
         </div>
-        <div className="sticky bottom-0 -mx-6 mt-8 flex justify-end gap-2 border-t border-ivory/10 bg-background px-6 py-4 md:-mx-8 md:px-8">
-          <button onClick={onClose} className={aBtnGhost}>Cancel</button>
-          <button onClick={save} className={aBtn}>Save project</button>
+
+        {/* Body */}
+        <div className="flex-1 space-y-5 overflow-y-auto p-6">
+          {tab === "essentials" && (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <AField label="Project name *" className="sm:col-span-2">
+                  <input
+                    className={aInput}
+                    placeholder="e.g. Velvet Roasters Coffee Shop"
+                    {...textField("title")}
+                  />
+                </AField>
+
+                <AField label="Primary category">
+                  <select className={aInput} {...textField("categoryId")}>
+                    {db.categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </AField>
+
+                <AField label="Client name (optional)">
+                  <input
+                    className={aInput}
+                    placeholder="e.g. Velvet Roasters"
+                    {...textField("client")}
+                  />
+                </AField>
+
+                <AField
+                  label="One-line summary"
+                  className="sm:col-span-2"
+                  hint="Short description visitors see on your portfolio card."
+                >
+                  <input
+                    className={aInput}
+                    placeholder="e.g. Luxury specialty coffee store with custom brew subscriptions"
+                    {...textField("summary")}
+                  />
+                </AField>
+
+                <AField label="Live website link (optional)">
+                  <input
+                    className={aInput}
+                    placeholder="https://example.com"
+                    {...textField("liveUrl")}
+                  />
+                </AField>
+
+                <AField label="Project badge">
+                  <select
+                    className={aInput}
+                    value={p.kind ?? "unverified"}
+                    onChange={(e) => setP({ ...p, kind: e.target.value as ProjectKind })}
+                  >
+                    <option value="unverified">No label</option>
+                    <option value="client">Client work</option>
+                    <option value="concept">Concept</option>
+                  </select>
+                </AField>
+              </div>
+
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm font-semibold text-slate-900">Visibility on website</p>
+                <div className="flex flex-wrap gap-6 pt-1">
+                  <label className="flex items-center gap-3 text-sm text-slate-700">
+                    <Toggle
+                      label="Published"
+                      checked={p.published}
+                      onChange={(v) => setP({ ...p, published: v })}
+                    />
+                    Show on website
+                  </label>
+                  <label className="flex items-center gap-3 text-sm text-slate-700">
+                    <Toggle
+                      label="Featured"
+                      checked={p.featured}
+                      onChange={(v) => setP({ ...p, featured: v })}
+                    />
+                    Feature on homepage
+                  </label>
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === "media" && (
+            <div className="space-y-6">
+              <AField
+                label="Main cover photo"
+                hint="Shown as the main thumbnail on the portfolio grid."
+              >
+                <div className="flex flex-wrap items-center gap-4">
+                  {p.coverImage && (
+                    <img
+                      src={p.coverImage}
+                      alt=""
+                      className="h-24 w-36 rounded-lg border border-slate-200 object-cover"
+                    />
+                  )}
+                  <UploadButton
+                    accept="image/*"
+                    label={p.coverImage ? "Replace cover" : "Upload cover"}
+                    onDone={(ms) => ms[0] && setP((s) => ({ ...s, coverImage: ms[0]!.url }))}
+                  />
+                  {p.coverImage && (
+                    <button
+                      type="button"
+                      className="cursor-pointer text-xs font-medium text-rose-600 hover:underline"
+                      onClick={() => setP({ ...p, coverImage: undefined })}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </AField>
+
+              <AField label="Desktop screenshots" hint="Shown inside the desktop browser showcase.">
+                <ScreenshotGrid k="screenshots" />
+              </AField>
+
+              <AField label="Mobile screenshots" hint="Shown in the phone preview frame.">
+                <ScreenshotGrid k="mobileScreenshots" />
+              </AField>
+
+              <AField label="Walkthrough video (MP4 / WebM)">
+                <div className="flex flex-wrap items-center gap-3">
+                  <UploadButton
+                    accept="video/mp4,video/webm"
+                    label={p.videoUrl ? "Replace video" : "Upload video"}
+                    onDone={(ms) => ms[0] && setP((s) => ({ ...s, videoUrl: ms[0]!.url }))}
+                  />
+                  {p.videoUrl && (
+                    <>
+                      <span className="text-xs font-medium text-emerald-700">Video attached</span>
+                      <button
+                        type="button"
+                        className="cursor-pointer text-xs font-medium text-rose-600 hover:underline"
+                        onClick={() => setP({ ...p, videoUrl: undefined })}
+                      >
+                        Remove video
+                      </button>
+                    </>
+                  )}
+                </div>
+              </AField>
+            </div>
+          )}
+
+          {tab === "story" && (
+            <div className="space-y-5">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <AField label="Overview" className="sm:col-span-2">
+                  <textarea
+                    rows={3}
+                    className={aInput}
+                    placeholder="What did you build and why does it matter?"
+                    {...textField("overview")}
+                  />
+                </AField>
+                <AField label="Business context">
+                  <textarea rows={3} className={aInput} {...textField("context")} />
+                </AField>
+                <AField label="Goals">
+                  <textarea rows={3} className={aInput} {...textField("goals")} />
+                </AField>
+                <AField label="Design approach" className="sm:col-span-2">
+                  <textarea rows={2} className={aInput} {...textField("approach")} />
+                </AField>
+                <AField label="What you did (comma separated)">
+                  <input
+                    className={aInput}
+                    placeholder="UI Design, React, Motion"
+                    {...listField("capabilities")}
+                  />
+                </AField>
+                <AField label="Deliverables (comma separated)">
+                  <input
+                    className={aInput}
+                    placeholder="Custom Website, Booking Flow"
+                    {...listField("deliverables")}
+                  />
+                </AField>
+                <AField label="Search tags (comma separated)" className="sm:col-span-2">
+                  <input
+                    className={aInput}
+                    placeholder="luxury, ecommerce, booking"
+                    {...listField("tags")}
+                  />
+                </AField>
+              </div>
+
+              <AField label="Also show in these categories">
+                <div className="flex flex-wrap gap-2">
+                  {db.categories
+                    .filter((c) => c.id !== p.categoryId)
+                    .map((c) => {
+                      const on = (p.extraCategoryIds ?? []).includes(c.id);
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() =>
+                            setP({
+                              ...p,
+                              extraCategoryIds: on
+                                ? (p.extraCategoryIds ?? []).filter((x) => x !== c.id)
+                                : [...(p.extraCategoryIds ?? []), c.id],
+                            })
+                          }
+                          className={cn(
+                            "cursor-pointer rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                            on
+                              ? "border-amber-400 bg-amber-50 text-amber-900"
+                              : "border-slate-200 bg-white text-slate-600 hover:text-slate-900",
+                          )}
+                        >
+                          {c.name}
+                        </button>
+                      );
+                    })}
+                </div>
+              </AField>
+
+              <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+                <AField label="Fallback preview layout" hint="Used only if no photos are uploaded.">
+                  <select
+                    className={aInput}
+                    value={p.layout}
+                    onChange={(e) => setP({ ...p, layout: e.target.value as MockLayout })}
+                  >
+                    {["editorial", "shop", "studio", "app", "catalogue", "landing"].map((l) => (
+                      <option key={l}>{l}</option>
+                    ))}
+                  </select>
+                </AField>
+                <AField label="Page link (slug)" hint={`/work/${slugify(p.slug || p.title)}`}>
+                  <input className={aInput} {...textField("slug")} placeholder="auto-generated" />
+                </AField>
+                <AField label="Theme colours" className="sm:col-span-2">
+                  <div className="flex flex-wrap items-center gap-4">
+                    {(
+                      [
+                        ["bg", "Background"],
+                        ["surface", "Surface"],
+                        ["fg", "Text"],
+                        ["accent", "Accent"],
+                      ] as const
+                    ).map(([k, label]) => (
+                      <label key={k} className="flex items-center gap-2 text-xs text-slate-700">
+                        <input
+                          type="color"
+                          aria-label={`${label} colour`}
+                          value={p.palette[k]}
+                          onChange={(e) =>
+                            setP({ ...p, palette: { ...p.palette, [k]: e.target.value } })
+                          }
+                          className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-white"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                    <label className="flex items-center gap-2 text-xs text-slate-700">
+                      <input
+                        type="color"
+                        aria-label="Glow colour"
+                        value={p.ambient ?? p.palette.accent}
+                        onChange={(e) => setP({ ...p, ambient: e.target.value })}
+                        className="h-8 w-10 cursor-pointer rounded border border-slate-300 bg-white"
+                      />
+                      Glow
+                    </label>
+                  </div>
+                </AField>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+          <div className="text-xs">
+            {tab === "essentials" && (
+              <button
+                type="button"
+                onClick={() => setTab("media")}
+                className="cursor-pointer font-semibold text-amber-800 hover:underline"
+              >
+                Next: Photos & Video →
+              </button>
+            )}
+            {tab === "media" && (
+              <button
+                type="button"
+                onClick={() => setTab("story")}
+                className="cursor-pointer font-semibold text-amber-800 hover:underline"
+              >
+                Next: Details & Style →
+              </button>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <button type="button" onClick={onClose} className={aBtnGhost}>
+              Cancel
+            </button>
+            <button type="button" onClick={save} className={aBtn}>
+              Save project
+            </button>
+          </div>
         </div>
       </div>
     </div>

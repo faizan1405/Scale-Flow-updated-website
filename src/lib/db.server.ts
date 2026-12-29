@@ -1,14 +1,29 @@
 import mysql, { type Pool, type RowDataPacket } from "mysql2/promise";
 import { seed } from "@/data/seed";
-import type { BlogPost } from "@/data/types";
+import type { BlogPost, DB } from "@/data/types";
+
+export type CmsData = Omit<DB, "posts">;
+export type CmsSectionKey = keyof CmsData;
+
+const CMS_KEYS: CmsSectionKey[] = [
+  "categories",
+  "projects",
+  "videos",
+  "packages",
+  "features",
+  "settings",
+  "media",
+];
 
 let pool: Pool | null = null;
 let poolUrl: string | null = null;
-let initialized = false;
-let initPromise: Promise<void> | null = null;
+let blogInitialized = false;
+let blogInitPromise: Promise<void> | null = null;
+let cmsInitialized = false;
+let cmsInitPromise: Promise<void> | null = null;
 
 function getDatabaseUrl(): string | null {
-  const raw = process.env.DATABASE_URL;
+  const raw = process.env["DATABASE_URL"];
   if (typeof raw === "string" && raw.trim().length > 0) {
     return raw.trim();
   }
@@ -31,17 +46,122 @@ function getPool(): Pool | null {
       charset: "utf8mb4",
     });
     poolUrl = url;
-    initialized = false;
-    initPromise = null;
+    blogInitialized = false;
+    blogInitPromise = null;
+    cmsInitialized = false;
+    cmsInitPromise = null;
   }
   return pool;
 }
 
-async function ensureBlogTable(db: Pool): Promise<void> {
-  if (initialized) return;
-  if (initPromise) return initPromise;
+async function ensureCmsTables(db: Pool): Promise<void> {
+  if (cmsInitialized) return;
+  if (cmsInitPromise) return cmsInitPromise;
 
-  initPromise = (async () => {
+  cmsInitPromise = (async () => {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS cms_sections (
+        section_key VARCHAR(64) PRIMARY KEY,
+        payload LONGTEXT NOT NULL,
+        updated_at VARCHAR(40) NOT NULL
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+
+    const now = new Date().toISOString();
+    for (const key of CMS_KEYS) {
+      await db.query(
+        `INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)`,
+        [key, JSON.stringify(seed[key]), now],
+      );
+    }
+    cmsInitialized = true;
+  })().catch((err) => {
+    cmsInitPromise = null;
+    throw err;
+  });
+
+  return cmsInitPromise;
+}
+
+interface CmsRow extends RowDataPacket {
+  section_key: string;
+  payload: string;
+  updated_at: string;
+}
+
+function fallbackCmsData(includeMedia: boolean): CmsData {
+  return {
+    categories: seed.categories,
+    projects: seed.projects,
+    videos: seed.videos,
+    packages: seed.packages,
+    features: seed.features,
+    settings: seed.settings,
+    media: includeMedia ? seed.media : [],
+  };
+}
+
+export async function getCmsData(
+  includeMedia = false,
+): Promise<{ data: CmsData; source: "mysql" | "seed" }> {
+  const db = getPool();
+  if (!db) {
+    return { data: fallbackCmsData(includeMedia), source: "seed" };
+  }
+
+  await ensureCmsTables(db);
+  const keysToFetch = includeMedia ? CMS_KEYS : CMS_KEYS.filter((k) => k !== "media");
+  const placeholders = keysToFetch.map(() => "?").join(",");
+  const [rows] = await db.query<CmsRow[]>(
+    `SELECT section_key, payload FROM cms_sections WHERE section_key IN (${placeholders})`,
+    keysToFetch,
+  );
+
+  const out: CmsData = fallbackCmsData(includeMedia);
+  for (const row of rows) {
+    const key = row.section_key as CmsSectionKey;
+    if (!CMS_KEYS.includes(key)) continue;
+    try {
+      const parsed = JSON.parse(row.payload);
+      (out as Record<CmsSectionKey, unknown>)[key] = parsed;
+    } catch {
+      // keep seed fallback for corrupted JSON row
+    }
+  }
+  return { data: out, source: "mysql" };
+}
+
+export async function saveCmsSections(
+  sections: Partial<CmsData>,
+): Promise<{ ok: true; source: "mysql" }> {
+  const db = getPool();
+  if (!db) {
+    throw new Error("Hostinger MySQL DATABASE_URL is not configured on this server.");
+  }
+
+  await ensureCmsTables(db);
+  const now = new Date().toISOString();
+
+  for (const key of CMS_KEYS) {
+    if (sections[key] === undefined) continue;
+    await db.query(
+      `INSERT INTO cms_sections (section_key, payload, updated_at)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         payload = VALUES(payload),
+         updated_at = VALUES(updated_at)`,
+      [key, JSON.stringify(sections[key]), now],
+    );
+  }
+
+  return { ok: true, source: "mysql" };
+}
+
+async function ensureBlogTable(db: Pool): Promise<void> {
+  if (blogInitialized) return;
+  if (blogInitPromise) return blogInitPromise;
+
+  blogInitPromise = (async () => {
     await db.query(`
       CREATE TABLE IF NOT EXISTS blog_posts (
         id VARCHAR(64) PRIMARY KEY,
@@ -95,13 +215,13 @@ async function ensureBlogTable(db: Pool): Promise<void> {
         );
       }
     }
-    initialized = true;
+    blogInitialized = true;
   })().catch((err) => {
-    initPromise = null;
+    blogInitPromise = null;
     throw err;
   });
 
-  return initPromise;
+  return blogInitPromise;
 }
 
 interface BlogRow extends RowDataPacket {
