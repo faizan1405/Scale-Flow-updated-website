@@ -1,5 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, FileText, Film, FolderKanban, Receipt, Settings, Tags } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  Film,
+  FolderKanban,
+  MessageSquareQuote,
+  Receipt,
+  Settings,
+  Tags,
+} from "lucide-react";
 import { useDB } from "@/data/store";
 import { ACard, PageHead, StatusPill } from "@/components/admin/kit";
 
@@ -11,6 +20,7 @@ function Dashboard() {
   const publishedProjects = db.projects.filter((p) => p.published).length;
   const featuredProjects = db.projects.filter((p) => p.featured).length;
   const liveVideos = db.videos.filter((v) => v.published && v.src).length;
+  const liveTestimonials = (db.testimonials ?? []).filter((t) => t.published).length;
   const activePackages = db.packages.filter((p) => p.enabled).length;
 
   const quickActions = [
@@ -27,6 +37,13 @@ function Dashboard() {
       to: "/admin/blog" as const,
       icon: FileText,
       badge: "Blog CMS",
+    },
+    {
+      title: "Testimonials",
+      desc: "Add, feature, and publish verified client reviews.",
+      to: "/admin/testimonials" as const,
+      icon: MessageSquareQuote,
+      badge: `${liveTestimonials} live`,
     },
     {
       title: "Videos & Media",

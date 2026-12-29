@@ -755,4 +755,5 @@ Based in Connaught Place, New Delhi, Scale Flow combines studio-grade visual cra
       updatedAt: "2026-12-22T10:00:00.000Z",
     },
   ],
+  testimonials: [],
 };

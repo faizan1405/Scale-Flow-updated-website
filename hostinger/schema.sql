@@ -201,3 +201,22 @@ CREATE TABLE IF NOT EXISTS blog_posts (
   updated_at VARCHAR(40) NOT NULL,
   INDEX idx_blog_published_order (published, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS testimonials (
+  id VARCHAR(64) PRIMARY KEY,
+  client_name VARCHAR(160) NOT NULL,
+  role VARCHAR(160) NOT NULL DEFAULT '',
+  company VARCHAR(160) NOT NULL DEFAULT '',
+  quote TEXT NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL DEFAULT 5,
+  project_id VARCHAR(64) NULL,
+  project_title VARCHAR(200) NULL,
+  website_url VARCHAR(500) NULL,
+  category_label VARCHAR(120) NULL,
+  avatar_url LONGTEXT NULL,
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  published TINYINT(1) NOT NULL DEFAULT 1,
+  sort_order INT NOT NULL DEFAULT 0,
+  updated_at VARCHAR(40) NOT NULL,
+  INDEX idx_testimonials_published_order (published, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

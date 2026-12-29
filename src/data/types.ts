@@ -6,7 +6,12 @@ export type MockLayout = "editorial" | "shop" | "studio" | "app" | "catalogue" |
 
 export type ProjectKind = "client" | "concept" | "demo" | "unverified";
 
-export const KIND_LABEL: Record<ProjectKind, string> = { client: "Client work", concept: "Concept", demo: "Demo", unverified: "" };
+export const KIND_LABEL: Record<ProjectKind, string> = {
+  client: "Client work",
+  concept: "Concept",
+  demo: "Demo",
+  unverified: "",
+};
 
 export interface Category {
   id: string;
@@ -131,6 +136,24 @@ export interface BlogPost {
   updatedAt: string;
 }
 
+export interface Testimonial {
+  id: string;
+  clientName: string;
+  role: string;
+  company: string;
+  quote: string;
+  rating: number;
+  projectId?: string | undefined;
+  projectTitle?: string | undefined;
+  websiteUrl?: string | undefined;
+  categoryLabel?: string | undefined;
+  avatarUrl?: string | undefined;
+  featured: boolean;
+  published: boolean;
+  order: number;
+  updatedAt: string;
+}
+
 export interface DB {
   categories: Category[];
   projects: Project[];
@@ -140,4 +163,5 @@ export interface DB {
   settings: Settings;
   media: MediaItem[];
   posts: BlogPost[];
+  testimonials: Testimonial[];
 }

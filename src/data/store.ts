@@ -146,7 +146,10 @@ function load() {
         migratedAt: new Date().toISOString(),
       };
     }
-    state = envelope.data;
+    state = {
+      ...envelope.data,
+      testimonials: envelope.data.testimonials ?? [],
+    };
   } catch {
     envelope = null;
     state = seed;
@@ -161,6 +164,7 @@ export function hydrateFromServer(payload: CmsPayload, source: DbSource) {
     loaded = true;
     state = {
       ...payload,
+      testimonials: payload.testimonials ?? [],
       posts: state.posts ?? seed.posts,
     };
     envelope = {
@@ -201,6 +205,7 @@ const SYNC_KEYS: (keyof CmsPayload)[] = [
   "features",
   "settings",
   "media",
+  "testimonials",
 ];
 
 let pendingSave: Promise<boolean> | null = null;

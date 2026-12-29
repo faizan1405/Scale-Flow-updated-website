@@ -13,6 +13,7 @@ const CMS_KEYS: CmsSectionKey[] = [
   "features",
   "settings",
   "media",
+  "testimonials",
 ];
 
 let pool: Pool | null = null;
@@ -210,6 +211,7 @@ function fallbackCmsData(includeMedia: boolean): CmsData {
     features: seed.features,
     settings: seed.settings,
     media: includeMedia ? seed.media : [],
+    testimonials: seed.testimonials,
   };
 }
 

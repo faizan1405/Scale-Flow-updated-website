@@ -15,6 +15,7 @@ import {
   FolderKanban,
   Home,
   LogOut,
+  MessageSquareQuote,
   Receipt,
   Settings,
   Tags,
@@ -82,6 +83,12 @@ function AdminLayout() {
     { to: "/admin", label: "Home", icon: Home, exact: true as const },
     { to: "/admin/projects", label: "Projects", icon: FolderKanban, count: db.projects.length },
     { to: "/admin/blog", label: "Blog", icon: FileText },
+    {
+      to: "/admin/testimonials",
+      label: "Testimonials",
+      icon: MessageSquareQuote,
+      count: db.testimonials.length,
+    },
     { to: "/admin/media", label: "Videos & Files", icon: Film, count: db.videos.length },
     { to: "/admin/categories", label: "Categories", icon: Tags, count: db.categories.length },
     {

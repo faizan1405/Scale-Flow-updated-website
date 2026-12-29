@@ -8,9 +8,10 @@ const links = [
   { to: "/work", label: "Work", n: "01" },
   { to: "/videos", label: "Videos", n: "02" },
   { to: "/blog", label: "Blog", n: "03" },
-  { to: "/build-your-website", label: "Build Your Website", n: "04" },
-  { to: "/about", label: "About", n: "05" },
-  { to: "/contact", label: "Contact", n: "06" },
+  { to: "/testimonials", label: "Testimonials", n: "04" },
+  { to: "/build-your-website", label: "Build Your Website", n: "05" },
+  { to: "/about", label: "About", n: "06" },
+  { to: "/contact", label: "Contact", n: "07" },
 ] as const;
 
 export interface LogoProps {
@@ -173,7 +174,7 @@ export function Nav() {
         )}
       >
         <Logo theme={light && !open ? "light" : "dark"} />
-        <ul className="hidden items-center gap-8 lg:flex">
+        <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
           {links.map((l) => (
             <li key={l.to}>
               <Link
