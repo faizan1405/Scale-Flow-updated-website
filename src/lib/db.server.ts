@@ -287,6 +287,45 @@ async function ensureCmsTables(db: Pool): Promise<void> {
       );
     }
 
+    const MIGRATION_KEY_6 = "migration_verified_founder_names_2026_12_30_v6";
+    const [mig6Rows] = await db.query<RowDataPacket[]>(
+      "SELECT section_key FROM cms_sections WHERE section_key = ? LIMIT 1",
+      [MIGRATION_KEY_6],
+    );
+    if (mig6Rows.length === 0) {
+      const [testRows] = await db.query<CmsRow[]>(
+        "SELECT payload FROM cms_sections WHERE section_key = 'testimonials' LIMIT 1",
+      );
+      if (testRows[0]?.payload) {
+        try {
+          const currentTests = JSON.parse(testRows[0].payload) as DB["testimonials"];
+          const seedTestMap = new Map(seed.testimonials.map((t) => [t.id, t]));
+          const updatedTests = currentTests.map((t) => {
+            const st = seedTestMap.get(t.id);
+            return st
+              ? {
+                  ...t,
+                  clientName: st.clientName,
+                  role: st.role,
+                  company: st.company,
+                  updatedAt: now,
+                }
+              : t;
+          });
+          await db.query(
+            "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'testimonials'",
+            [JSON.stringify(updatedTests), now],
+          );
+        } catch {
+          // Keep existing testimonials payload if unparseable
+        }
+      }
+      await db.query(
+        "INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)",
+        [MIGRATION_KEY_6, JSON.stringify({ applied: true, at: now }), now],
+      );
+    }
+
     cmsInitialized = true;
   })().catch((err) => {
     cmsInitPromise = null;

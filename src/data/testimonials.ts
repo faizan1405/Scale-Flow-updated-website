@@ -1,13 +1,13 @@
 import type { Testimonial } from "./types";
 
-const now = "2026-12-30T02:35:00.000Z";
+const now = "2026-12-30T02:52:00.000Z";
 
 export const initialTestimonials: Testimonial[] = [
   {
     id: "test-silver-circle-travel",
-    clientName: "Arvind Mehta",
-    role: "Founder",
-    company: "Silver Circle Travel",
+    clientName: "Silver Circle Travel Team",
+    role: "Senior-Friendly International Tours",
+    company: "Gurugram · silvercircletravel.com",
     quote:
       "Most travel sites feel rushed and confusing, especially for senior travellers. Scale Flow kept everything calm, readable, and clear so families can go through itineraries comfortably and reach us directly on WhatsApp.",
     rating: 5,
@@ -24,7 +24,7 @@ export const initialTestimonials: Testimonial[] = [
   {
     id: "test-swayam-goyal",
     clientName: "CA Swayam Goyal",
-    role: "Managing Partner",
+    role: "Founder & Managing Partner",
     company: "Swayam Goyal & Associates",
     quote:
       "Earlier people used to call just to figure out whether we handle industrial subsidies or GST audits. Now every service vertical is laid out clearly, and incoming enquiries arrive much better informed.",
@@ -41,9 +41,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-porville",
-    clientName: "Rohan Verma",
-    role: "Co-founder",
-    company: "Porville",
+    clientName: "Porville Team",
+    role: "Fresh Meats & Express Delivery",
+    company: "New Delhi · porville.com",
     quote:
       "Ordering fresh chicken and mutton on the phone needed to be dead simple. Scale Flow got the mobile browsing and category flow right on point, and repeat orders from phones have been smooth since launch.",
     rating: 5,
@@ -59,9 +59,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-ezymiles",
-    clientName: "Nikhil Kapoor",
-    role: "Director",
-    company: "eZyMiles",
+    clientName: "Charanjit Singh",
+    role: "Founder",
+    company: "eZyMiles · Chandigarh",
     quote:
       "We needed flights, holiday packages, hotels, and visa help under one site without it looking cluttered like a typical ticket portal. The team handled all our iterations patiently and delivered on schedule.",
     rating: 5,
@@ -77,9 +77,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-wristind",
-    clientName: "Kabir Anand",
-    role: "Founder",
-    company: "Wristind",
+    clientName: "Wristind Team",
+    role: "Curated Timepieces Storefront",
+    company: "wristind.in",
     quote:
       "With watches, the whole impression depends on how clean the dials and finishes look on screen. Scale Flow got the spacing, product framing, and mobile responsiveness spot on.",
     rating: 5,
@@ -95,9 +95,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-seamless-socials",
-    clientName: "Ananya Sharma",
-    role: "Co-founder",
-    company: "Seamless Socials",
+    clientName: "Seamless Socials Team",
+    role: "Cafes, Meetups & Events Platform",
+    company: "New Delhi · seamlesssocials.in",
     quote:
       "Because our platform mixes curated cafes, meetups, open mics, and cashback rewards, explaining everything in one flow was tricky. They turned it into a crisp page people actually scroll through and use.",
     rating: 5,
@@ -113,9 +113,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-mehek-fragrances",
-    clientName: "Zoya Khan",
+    clientName: "Jigna Chheda",
     role: "Founder",
-    company: "Mehek Fragrances",
+    company: "Mehek Fragrances, Mumbai",
     quote:
       "I wasn't sure a perfume store would feel personal online, especially for gifting sets and B2B orders. Customers now browse fragrance collections easily and send gift box enquiries directly from mobile.",
     rating: 5,
@@ -131,9 +131,9 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-being-you-always",
-    clientName: "Meera Nair",
-    role: "Founder",
-    company: "Being You – Always",
+    clientName: "Priyanka & Anirudhh Rajput",
+    role: "Co-Founders",
+    company: "Being You – Always, Ahmedabad",
     quote:
       "We sell skincare, haircare, de-tan kits, and combo offers, and our earlier storefront felt sluggish on mobile data. After switching to this build, pages load quickly and shoppers find combos without getting lost.",
     rating: 5,
