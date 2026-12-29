@@ -84,14 +84,23 @@ function Home() {
     () => db.projects.filter((p) => p.published).sort(byOrder),
     [db.projects],
   );
-  const featured = projects.filter((p) => p.featured);
+  const featured = useMemo(() => projects.filter((p) => p.featured), [projects]);
+  const heroProjects = useMemo(() => {
+    const customIds = db.settings.heroProjectIds?.filter(Boolean) ?? [];
+    if (customIds.length > 0) {
+      const byId = new Map(projects.map((p) => [p.id, p]));
+      const picked = customIds.map((id) => byId.get(id)).filter((p): p is Project => !!p);
+      if (picked.length > 0) return picked;
+    }
+    return featured.length ? featured : projects;
+  }, [db.settings.heroProjectIds, projects, featured]);
   return (
     <main id="main">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(HOMEPAGE_FAQ_SCHEMA) }}
       />
-      <Hero projects={featured.length ? featured : projects} />
+      <Hero projects={heroProjects} />
       <Intro />
       <SelectedWork projects={featured.length ? featured : projects.slice(0, 3)} />
       <Capabilities projects={projects} />

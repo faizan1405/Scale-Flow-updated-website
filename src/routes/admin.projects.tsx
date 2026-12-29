@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ExternalLink, Pencil, Plus, Star, Trash2, X } from "lucide-react";
+import { ExternalLink, Layers, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { byOrder, moveItem, uid, update, useDB } from "@/data/store";
 import type { MockLayout, Project, ProjectKind } from "@/data/types";
@@ -95,12 +95,17 @@ function Projects() {
         title="Projects"
         desc="Add client work, upload screenshots, and choose which projects are live or featured on the homepage."
         action={
-          <button
-            className={aBtn}
-            onClick={() => setEditing(blankProject(db.projects.length + 1, defaultCatId))}
-          >
-            <Plus className="h-4 w-4" /> New project
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to="/admin/settings" search={{ tab: "homepage" }} className={aBtnGhost}>
+              <Layers className="h-4 w-4" /> Edit Hero Websites
+            </Link>
+            <button
+              className={aBtn}
+              onClick={() => setEditing(blankProject(db.projects.length + 1, defaultCatId))}
+            >
+              <Plus className="h-4 w-4" /> New project
+            </button>
+          </div>
         }
       />
 

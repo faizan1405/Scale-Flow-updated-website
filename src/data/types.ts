@@ -100,6 +100,7 @@ export interface Settings {
   location: string;
   heroHeadline: string;
   heroSub: string;
+  heroProjectIds?: string[] | undefined;
   showreelUrl: string;
   seoTitle: string;
   seoDescription: string;

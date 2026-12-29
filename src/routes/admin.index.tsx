@@ -67,8 +67,8 @@ function Dashboard() {
       badge: `${db.categories.length} total`,
     },
     {
-      title: "WhatsApp & Site Settings",
-      desc: "Update contact number, homepage text, and SEO.",
+      title: "Homepage Hero & Settings",
+      desc: "Pick Hero websites, update contact number, text, and SEO.",
       to: "/admin/settings" as const,
       icon: Settings,
       badge: db.settings.brandName || "Settings",
