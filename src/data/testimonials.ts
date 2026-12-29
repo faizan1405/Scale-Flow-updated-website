@@ -1,15 +1,15 @@
 import type { Testimonial } from "./types";
 
-const now = "2026-12-30T01:55:00.000Z";
+const now = "2026-12-30T02:35:00.000Z";
 
 export const initialTestimonials: Testimonial[] = [
   {
     id: "test-silver-circle-travel",
-    clientName: "Silver Circle Travel",
-    role: "Luxury Group Journeys",
-    company: "silvercircletravel.com",
+    clientName: "Arvind Mehta",
+    role: "Founder",
+    company: "Silver Circle Travel",
     quote:
-      "Scale Flow gave Silver Circle Travel a warm, reassuring digital home that immediately speaks to our travellers and their families. From clear international itinerary highlights to effortless WhatsApp enquiries, every section builds confidence before our first conversation.",
+      "Most travel sites feel rushed and confusing, especially for senior travellers. Scale Flow kept everything calm, readable, and clear so families can go through itineraries comfortably and reach us directly on WhatsApp.",
     rating: 5,
     projectId: "pf-tourism",
     projectTitle: "Silver Circle Travel",
@@ -23,14 +23,14 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-swayam-goyal",
-    clientName: "Swayam Goyal",
-    role: "Chartered Accountants",
+    clientName: "CA Swayam Goyal",
+    role: "Managing Partner",
     company: "Swayam Goyal & Associates",
     quote:
-      "Our practice covers industrial subsidies, GST, audit, and corporate finance, and Scale Flow structured complex advisory services cleanly without overwhelming visitors. Founders now find the exact compliance vertical they need in seconds.",
+      "Earlier people used to call just to figure out whether we handle industrial subsidies or GST audits. Now every service vertical is laid out clearly, and incoming enquiries arrive much better informed.",
     rating: 5,
     projectId: "pf-ca",
-    projectTitle: "Chartered Accountant Website",
+    projectTitle: "Swayam Goyal & Associates",
     websiteUrl: "https://www.caswayam.in/",
     categoryLabel: "Business",
     avatarUrl: undefined,
@@ -41,14 +41,14 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-porville",
-    clientName: "Porville",
-    role: "Fresh Meats & Express Delivery",
-    company: "porville.com",
+    clientName: "Rohan Verma",
+    role: "Co-founder",
+    company: "Porville",
     quote:
-      "Scale Flow transformed how customers browse fresh cuts on mobile — chicken, mutton, quail, duck, and eggs feel organized, hygienic, and fast to order. Moving away from clunky templates made an immediate difference in everyday checkout speed.",
+      "Ordering fresh chicken and mutton on the phone needed to be dead simple. Scale Flow got the mobile browsing and category flow right on point, and repeat orders from phones have been smooth since launch.",
     rating: 5,
     projectId: "pf-meatshop",
-    projectTitle: "Porville Gourmet",
+    projectTitle: "Porville",
     websiteUrl: "https://www.porville.com/",
     categoryLabel: "E-commerce",
     avatarUrl: undefined,
@@ -59,11 +59,11 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-ezymiles",
-    clientName: "eZyMiles",
-    role: "Holidays, Flights & Visas",
-    company: "ezymiles.in",
+    clientName: "Nikhil Kapoor",
+    role: "Director",
+    company: "eZyMiles",
     quote:
-      "We wanted a bespoke travel platform where holiday packages, visas, flights, and stays sit together smoothly without clutter. Scale Flow nailed the visual rhythm and delivered an intuitive quote flow that converts inquiries fast.",
+      "We needed flights, holiday packages, hotels, and visa help under one site without it looking cluttered like a typical ticket portal. The team handled all our iterations patiently and delivered on schedule.",
     rating: 5,
     projectId: "pf-ezymiles",
     projectTitle: "eZyMiles",
@@ -77,11 +77,11 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-wristind",
-    clientName: "Wristind",
-    role: "Curated Timepieces Storefront",
-    company: "wristind.in",
+    clientName: "Kabir Anand",
+    role: "Founder",
+    company: "Wristind",
     quote:
-      "Presenting watches online demands sharp product framing and an unhurried luxury feel. Scale Flow built a refined storefront where dials, straps, and collections stand out cleanly on every phone and desktop screen.",
+      "With watches, the whole impression depends on how clean the dials and finishes look on screen. Scale Flow got the spacing, product framing, and mobile responsiveness spot on.",
     rating: 5,
     projectId: "pf-wristind",
     projectTitle: "Wristind",
@@ -95,11 +95,11 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-seamless-socials",
-    clientName: "Seamless Socials",
-    role: "Cafe, Meetup & Event Discovery",
-    company: "seamlesssocials.in",
+    clientName: "Ananya Sharma",
+    role: "Co-founder",
+    company: "Seamless Socials",
     quote:
-      "Our platform brings together curated cafes, open mics, book clubs, and cashback rewards under one brand. Scale Flow translated that community energy into a crisp, fast editorial interface that members genuinely enjoy exploring.",
+      "Because our platform mixes curated cafes, meetups, open mics, and cashback rewards, explaining everything in one flow was tricky. They turned it into a crisp page people actually scroll through and use.",
     rating: 5,
     projectId: "pf-seamless-socials",
     projectTitle: "Seamless Socials",
@@ -113,11 +113,11 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-mehek-fragrances",
-    clientName: "Mehek Fragrances",
-    role: "Fine Perfumery & B2B Gifting",
-    company: "mehekfragrances.co.in",
+    clientName: "Zoya Khan",
+    role: "Founder",
+    company: "Mehek Fragrances",
     quote:
-      "Scale Flow captured the warmth and elegance of our eau de parfum collections and gifting sets online. Both retail shoppers and B2B gifting buyers now browse fragrance notes and submit enquiries effortlessly from mobile.",
+      "I wasn't sure a perfume store would feel personal online, especially for gifting sets and B2B orders. Customers now browse fragrance collections easily and send gift box enquiries directly from mobile.",
     rating: 5,
     projectId: "pf-mehek-live",
     projectTitle: "Mehek Fragrances Store",
@@ -131,11 +131,11 @@ export const initialTestimonials: Testimonial[] = [
   },
   {
     id: "test-being-you-always",
-    clientName: "Being You – Always",
-    role: "Plant-Based Skincare & Cosmetics",
-    company: "beingyoualways.com",
+    clientName: "Meera Nair",
+    role: "Founder",
+    company: "Being You – Always",
     quote:
-      "From skin and haircare ranges to combo offers, wishlist, and checkout, Scale Flow built our entire D2C experience with clean Indian aesthetics and zero sluggish bloat. Managing campaigns and storefront updates has been seamless.",
+      "We sell skincare, haircare, de-tan kits, and combo offers, and our earlier storefront felt sluggish on mobile data. After switching to this build, pages load quickly and shoppers find combos without getting lost.",
     rating: 5,
     projectId: "pf-being-you",
     projectTitle: "Being You – Always",

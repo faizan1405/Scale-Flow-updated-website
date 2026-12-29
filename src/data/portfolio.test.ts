@@ -168,6 +168,16 @@ describe("imported portfolio", () => {
     expect(inCategory(ironforge!, "c-catalogue")).toBe(true);
   });
 
+  it("has populated Context, Goals, Design Approach, Capabilities, and Deliverables on every project", () => {
+    for (const p of portfolio) {
+      expect(p.context.trim().length, `${p.id} context`).toBeGreaterThan(20);
+      expect(p.goals.trim().length, `${p.id} goals`).toBeGreaterThan(20);
+      expect(p.approach.trim().length, `${p.id} approach`).toBeGreaterThan(20);
+      expect(p.capabilities.length, `${p.id} capabilities`).toBeGreaterThanOrEqual(3);
+      expect(p.deliverables.length, `${p.id} deliverables`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("contains all 24 website videos in seed.videos with valid files and thumbnails", () => {
     expect(seed.videos).toHaveLength(24);
     expect(new Set(seed.videos.map((v) => v.id)).size).toBe(24);

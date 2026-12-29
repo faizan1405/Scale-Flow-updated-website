@@ -1,9 +1,10 @@
 // Generated from the owner-supplied list of live websites. Screenshots were captured from each live site on 25 Oct 2026.
+import { CASE_STUDY_DETAILS } from "./case-studies";
 import type { Project } from "./types";
 
 const now = "2026-10-25T00:00:00.000Z";
 
-export const portfolio: Project[] = [
+const rawPortfolio: Project[] = [
   {
     id: "pf-bmw",
     ambient: "#4F7BFF",
@@ -1157,3 +1158,16 @@ export const portfolio: Project[] = [
     updatedAt: now,
   },
 ];
+
+export const portfolio: Project[] = rawPortfolio.map((p) => {
+  const cs = CASE_STUDY_DETAILS[p.id];
+  if (!cs) return p;
+  return {
+    ...p,
+    context: p.context || cs.context,
+    goals: p.goals || cs.goals,
+    approach: p.approach || cs.approach,
+    capabilities: p.capabilities.length ? p.capabilities : (cs.capabilities ?? p.capabilities),
+    deliverables: p.deliverables.length ? p.deliverables : (cs.deliverables ?? p.deliverables),
+  };
+});
