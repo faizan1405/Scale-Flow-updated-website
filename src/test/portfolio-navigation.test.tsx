@@ -8,8 +8,8 @@ import type { Project } from "@/data/types";
 
 describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("maintains all portfolio projects intact with valid live URLs", () => {
-    expect(portfolio).toHaveLength(35);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(35);
+    expect(portfolio).toHaveLength(34);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(34);
     expect(portfolio.every((p) => p.liveUrl && p.liveUrl.startsWith("https://"))).toBe(true);
   });
 
@@ -24,19 +24,15 @@ describe("SCALE FLOW — Portfolio Navigation & Descriptive Category", () => {
   it("automatically assigns live projects to Live while preserving their industry categories", () => {
     const descId = "c-descriptive";
     const assigned = portfolio.filter((p) => inCategory(p, descId));
-    expect(assigned).toHaveLength(14);
+    expect(assigned).toHaveLength(10);
     expect(assigned.map((p) => p.slug).sort()).toEqual([
       "being-you-always",
       "ezymiles",
-      "kakaku-boutique-hotel",
       "mainika",
       "mehek-fragrances-store",
-      "platinum-gym-shahadra",
       "porville",
-      "scale-flow-agency",
       "seamless-socials",
       "silver-circle-travel",
-      "sterilines",
       "swayam-goyal-associates",
       "teen-and-tees",
       "wristind",

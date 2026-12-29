@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 35 unique projects", () => {
-    expect(portfolio).toHaveLength(35);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(35);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(35);
+  it("has exactly 34 unique projects", () => {
+    expect(portfolio).toHaveLength(34);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(34);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(34);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -20,16 +20,35 @@ describe("imported portfolio", () => {
   });
   it("features the six chosen projects", () => {
     expect(portfolio.filter((p) => p.featured).map((p) => p.title)).toEqual([
-      "BMW Interactive Experience", "VELORA Serum", "A & I Realty", "Noctra Mattress", "Ananta Ayurveda", "Afforda Technologies",
+      "BMW Interactive Experience",
+      "VELORA Serum",
+      "A & I Realty",
+      "Noctra Mattress",
+      "Ananta Ayurveda",
+      "Afforda Technologies",
     ]);
   });
   it("never claims client work until confirmed", () => {
-    const confirmed = new Set(["pf-ezymiles", "pf-wristind", "pf-kakaku", "pf-sterilines", "pf-platinum-gym"]);
-    expect(portfolio.every((p) => p.kind === "unverified" || (confirmed.has(p.id) && p.kind === "client"))).toBe(true);
+    const confirmed = new Set([
+      "pf-ezymiles",
+      "pf-wristind",
+      "pf-kakaku",
+      "pf-sterilines",
+      "pf-platinum-gym",
+    ]);
+    expect(
+      portfolio.every(
+        (p) => p.kind === "unverified" || (confirmed.has(p.id) && p.kind === "client"),
+      ),
+    ).toBe(true);
   });
   it("every project points to a real category", () => {
     const ids = new Set(seed.categories.map((c) => c.id));
-    expect(portfolio.every((p) => ids.has(p.categoryId) && (p.extraCategoryIds ?? []).every((c) => ids.has(c)))).toBe(true);
+    expect(
+      portfolio.every(
+        (p) => ids.has(p.categoryId) && (p.extraCategoryIds ?? []).every((c) => ids.has(c)),
+      ),
+    ).toBe(true);
   });
   it("secondary categories count for filters", () => {
     const lehenga = portfolio.find((p) => p.slug === "kalavruti-lehenga")!;
@@ -38,7 +57,10 @@ describe("imported portfolio", () => {
     expect(inCategory(lehenga, "c-travel")).toBe(false);
   });
   it("search matches by name", () => {
-    expect(portfolio.filter((p) => matchesQuery(p, "velora")).map((p) => p.slug)).toEqual(["velora-serum", "velora-skin-and-beauty"]);
+    expect(portfolio.filter((p) => matchesQuery(p, "velora")).map((p) => p.slug)).toEqual([
+      "velora-serum",
+      "velora-skin-and-beauty",
+    ]);
   });
   it("includes the Live category (c-descriptive) right after 3D Interactive", () => {
     const desc = seed.categories.find((c) => c.slug === "live");
@@ -50,12 +72,7 @@ describe("imported portfolio", () => {
   });
   it("assigns selected projects (including .com, Black Pearl, Teenntees, Silver Circle, and eZyMiles) to Descriptive", () => {
     const descId = "c-descriptive";
-    const targetSlugs = [
-      "mainika",
-      "silver-circle-travel",
-      "ezymiles",
-      "teen-and-tees",
-    ];
+    const targetSlugs = ["mainika", "silver-circle-travel", "ezymiles", "teen-and-tees"];
 
     for (const slug of targetSlugs) {
       const p = portfolio.find((item) => item.slug === slug);
@@ -68,7 +85,6 @@ describe("imported portfolio", () => {
     expect(silverCircle.liveUrl).toBe("https://silvercircletravel.com/");
     expect(silverCircle.categoryId).toBe("c-travel");
     expect(silverCircle.extraCategoryIds).toContain("c-descriptive");
-
 
     // Teenntees keeps c-fashion + c-ecommerce while in Descriptive
     const teenntees = portfolio.find((p) => p.slug === "teen-and-tees")!;

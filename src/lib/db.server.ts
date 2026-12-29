@@ -112,6 +112,46 @@ async function ensureCmsTables(db: Pool): Promise<void> {
       );
     }
 
+    const MIGRATION_KEY_2 = "migration_portfolio_cleanup_2026_12_30_v2";
+    const [mig2Rows] = await db.query<RowDataPacket[]>(
+      "SELECT section_key FROM cms_sections WHERE section_key = ? LIMIT 1",
+      [MIGRATION_KEY_2],
+    );
+    if (mig2Rows.length === 0) {
+      const [projRows] = await db.query<CmsRow[]>(
+        "SELECT payload FROM cms_sections WHERE section_key = 'projects' LIMIT 1",
+      );
+      if (projRows[0]?.payload) {
+        try {
+          const currentProjects = JSON.parse(projRows[0].payload) as DB["projects"];
+          const seedMap = new Map(seed.projects.map((sp) => [sp.id, sp]));
+          const updatedProjects = currentProjects
+            .filter((p) => p.id !== "pf-scaleflow")
+            .map((p) => {
+              const sp = seedMap.get(p.id);
+              if (!sp) return p;
+              return {
+                ...p,
+                categoryId: sp.categoryId,
+                extraCategoryIds: sp.extraCategoryIds ?? [],
+                tags: sp.tags,
+                order: sp.order,
+              };
+            });
+          await db.query(
+            "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'projects'",
+            [JSON.stringify(updatedProjects), now],
+          );
+        } catch {
+          // Keep existing projects payload if unparseable
+        }
+      }
+      await db.query(
+        "INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)",
+        [MIGRATION_KEY_2, JSON.stringify({ applied: true, at: now }), now],
+      );
+    }
+
     cmsInitialized = true;
   })().catch((err) => {
     cmsInitPromise = null;
