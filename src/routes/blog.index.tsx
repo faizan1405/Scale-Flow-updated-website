@@ -25,7 +25,10 @@ export const Route = createFileRoute("/blog/")({
       },
       { property: "og:url", content: "https://www.joinscaleflow.in/blog" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png" },
+      {
+        property: "og:image",
+        content: "https://www.joinscaleflow.in/brand/scaleflow-social-card.png",
+      },
     ],
     links: [{ rel: "canonical", href: "https://www.joinscaleflow.in/blog" }],
   }),
@@ -150,9 +153,7 @@ function BlogIndex() {
         {filtered.length === 0 ? (
           <div className="py-24 text-center">
             <p className="font-display text-3xl text-ivory">No matching articles</p>
-            <p className="mt-2 text-sm text-grey">
-              Try clearing your filter or search query.
-            </p>
+            <p className="mt-2 text-sm text-grey">Try clearing your filter or search query.</p>
           </div>
         ) : (
           <div className="mt-14 space-y-14">
@@ -222,9 +223,19 @@ function BlogIndex() {
                     key={post.id}
                     to="/blog/$slug"
                     params={{ slug: post.slug }}
-                    className="group flex flex-col justify-between rounded-2xl border border-ivory/10 bg-charcoal/35 p-6 transition-all duration-300 hover:border-gold/45 hover:bg-charcoal/65 md:p-8"
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-ivory/10 bg-charcoal/35 p-6 transition-all duration-300 hover:border-gold/45 hover:bg-charcoal/65 md:p-8"
                   >
                     <div>
+                      {post.coverImage && (
+                        <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-ivory/10 bg-midnight/80">
+                          <img
+                            src={post.coverImage}
+                            alt={post.title}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                      )}
                       <div className="flex flex-wrap items-center gap-3 text-xs">
                         <span className="label-mono text-gold">{post.category}</span>
                         <span className="text-grey">·</span>

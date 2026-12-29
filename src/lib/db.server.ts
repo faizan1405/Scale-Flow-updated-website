@@ -172,7 +172,7 @@ async function ensureBlogTable(db: Pool): Promise<void> {
         category VARCHAR(120) NOT NULL DEFAULT 'General',
         tags JSON NOT NULL,
         author VARCHAR(160) NOT NULL DEFAULT 'Scale Flow Studio',
-        cover_image VARCHAR(500) NULL,
+        cover_image LONGTEXT NULL,
         read_time VARCHAR(40) NOT NULL DEFAULT '4 min read',
         seo_title VARCHAR(255) NULL,
         seo_description TEXT NULL,
@@ -184,6 +184,12 @@ async function ensureBlogTable(db: Pool): Promise<void> {
         INDEX idx_blog_published_order (published, sort_order)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
     `);
+
+    try {
+      await db.query("ALTER TABLE blog_posts MODIFY COLUMN cover_image LONGTEXT NULL");
+    } catch {
+      // Ignore if already LONGTEXT or insufficient DDL privileges
+    }
 
     const [rows] = await db.query<RowDataPacket[]>("SELECT COUNT(*) AS cnt FROM blog_posts");
     const count = Number(rows[0]?.cnt ?? 0);
@@ -212,6 +218,14 @@ async function ensureBlogTable(db: Pool): Promise<void> {
             p.order,
             p.updatedAt,
           ],
+        );
+      }
+    } else if (seed.posts.length > 0) {
+      for (const p of seed.posts) {
+        if (!p.coverImage) continue;
+        await db.query(
+          "UPDATE blog_posts SET cover_image = ? WHERE id = ? AND (cover_image IS NULL OR cover_image = '')",
+          [p.coverImage, p.id],
         );
       }
     }

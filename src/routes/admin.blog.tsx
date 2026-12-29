@@ -174,15 +174,21 @@ function AdminBlog() {
                 busyId === p.id && "opacity-60",
               )}
             >
-              <div className="flex min-w-0 flex-1 items-start gap-3.5 md:min-w-[260px]">
+              <div className="flex min-w-0 flex-1 items-center gap-3.5 md:min-w-[260px]">
                 {canReorder && (
-                  <div className="pt-0.5">
-                    <OrderButtons
-                      first={i === 0}
-                      last={i === filtered.length - 1}
-                      onMove={(dir) => handleMove(p.id, dir)}
-                    />
-                  </div>
+                  <OrderButtons
+                    first={i === 0}
+                    last={i === filtered.length - 1}
+                    onMove={(dir) => handleMove(p.id, dir)}
+                  />
+                )}
+
+                {p.coverImage && (
+                  <img
+                    src={p.coverImage}
+                    alt={p.title}
+                    className="h-14 w-24 shrink-0 rounded-lg border border-slate-200 object-cover"
+                  />
                 )}
 
                 <div className="min-w-0 flex-1">
@@ -417,6 +423,42 @@ function BlogEditor({
             </AField>
           </div>
 
+          <AField label="Cover Photo" hint="Shown at the top of the article and on the Blog card.">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              {post.coverImage && (
+                <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white">
+                  <img
+                    src={post.coverImage}
+                    alt={post.title || "Cover preview"}
+                    className="max-h-48 w-full object-cover"
+                  />
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <UploadButton
+                  accept="image/*"
+                  label={post.coverImage ? "Replace photo" : "Upload photo"}
+                  onDone={(ms) => ms[0] && set("coverImage", ms[0].url)}
+                />
+                {post.coverImage && (
+                  <button
+                    type="button"
+                    onClick={() => set("coverImage", undefined)}
+                    className="cursor-pointer rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                  >
+                    Remove photo
+                  </button>
+                )}
+                <input
+                  className={cn(aInput, "min-w-[180px] flex-1")}
+                  value={post.coverImage ?? ""}
+                  onChange={(e) => set("coverImage", e.target.value || undefined)}
+                  placeholder="Or paste image URL (e.g. /blog/...)"
+                />
+              </div>
+            </div>
+          </AField>
+
           <AField label="Short summary (Excerpt)">
             <textarea
               className={cn(aInput, "min-h-20")}
@@ -426,14 +468,33 @@ function BlogEditor({
             />
           </AField>
 
-          <AField label="Article Content (Use ## for headings, - for bullets)">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm font-medium text-slate-800">
+                Article Content (Use ## for headings, - for bullets)
+              </span>
+              <UploadButton
+                accept="image/*"
+                label="+ Insert photo in article"
+                onDone={(ms) => {
+                  const img = ms[0];
+                  if (!img) return;
+                  const alt = img.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+                  setPost((prev) => ({
+                    ...prev,
+                    content: `${prev.content.trim()}\n\n![${alt}](${img.url})\n`,
+                  }));
+                  toast.success("Photo inserted into article");
+                }}
+              />
+            </div>
             <textarea
               className={cn(aInput, "min-h-60 font-mono text-xs leading-relaxed")}
               value={post.content}
               onChange={(e) => set("content", e.target.value)}
               required
             />
-          </AField>
+          </div>
 
           <AField label="Tags (comma separated)">
             <input
@@ -442,22 +503,6 @@ function BlogEditor({
               onChange={(e) => setTagsRaw(e.target.value)}
               placeholder="Web Design, India, Startups"
             />
-          </AField>
-
-          <AField label="Cover image (optional)">
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                className={cn(aInput, "min-w-[200px] flex-1")}
-                value={post.coverImage ?? ""}
-                onChange={(e) => set("coverImage", e.target.value || undefined)}
-                placeholder="/brand/scaleflow-social-card.png"
-              />
-              <UploadButton
-                accept="image/*"
-                label="Upload"
-                onDone={(ms) => ms[0] && set("coverImage", ms[0].url)}
-              />
-            </div>
           </AField>
 
           <div className="grid gap-4 sm:grid-cols-2">

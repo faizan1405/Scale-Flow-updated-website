@@ -13,7 +13,8 @@ export const Route = createFileRoute("/blog/$slug")({
       post,
       related,
       title: post?.seoTitle || post?.title || "Scale Flow Blog",
-      description: post?.seoDescription || post?.excerpt || "Insights on web design and digital growth.",
+      description:
+        post?.seoDescription || post?.excerpt || "Insights on web design and digital growth.",
       slug: params.slug,
       coverImage: post?.coverImage,
     };
@@ -82,6 +83,25 @@ function ArticleBody({ content }: { content: string }) {
             </h3>
           );
         }
+        const imgMatch = block.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+        if (imgMatch) {
+          return (
+            <figure
+              key={idx}
+              className="my-4 overflow-hidden rounded-xl border border-ivory/10 bg-charcoal/40"
+            >
+              <img
+                src={imgMatch[2]}
+                alt={imgMatch[1] || "Blog illustration"}
+                loading="lazy"
+                className="w-full object-cover"
+              />
+              {imgMatch[1] && (
+                <figcaption className="px-4 py-2.5 text-xs text-grey">{imgMatch[1]}</figcaption>
+              )}
+            </figure>
+          );
+        }
         const lines = block.split("\n").map((l) => l.trim());
         if (lines.every((l) => l.startsWith("- ") || l.startsWith("* "))) {
           return (
@@ -109,9 +129,14 @@ function BlogArticlePage() {
 
   if (!post) {
     return (
-      <main id="main" className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <main
+        id="main"
+        className="flex min-h-screen flex-col items-center justify-center px-6 text-center"
+      >
         <p className="label-mono text-gold">404 — Article</p>
-        <h1 className="font-display mt-4 text-5xl text-ivory">This article isn&apos;t published.</h1>
+        <h1 className="font-display mt-4 text-5xl text-ivory">
+          This article isn&apos;t published.
+        </h1>
         <Link to="/blog" className={cn(btnPrimary, "mt-10")}>
           Back to blog
         </Link>
