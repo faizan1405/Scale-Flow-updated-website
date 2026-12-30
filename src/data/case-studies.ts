@@ -688,4 +688,20 @@ export const CASE_STUDY_DETAILS: Record<string, CaseStudyCopy> = {
       "Responsive Web Experience",
     ],
   },
+  "pf-zariya": {
+    context:
+      "Zariya — Fine Jewels wanted an online boutique that presents bridal, polki, temple, and everyday diamond collections with the poise of a private jewellery salon.",
+    goals:
+      "Guide shoppers smoothly across distinct jewellery traditions, highlight craftsmanship provenance, and enable effortless product discovery on mobile and desktop.",
+    approach:
+      "Designed a warm ivory-and-gold storefront with curated collection pathways, tactile imagery, and a responsive shopping flow tailored for high-consideration jewellery.",
+  },
+  "pf-marmoza": {
+    context:
+      "MARMOZA operates as an architectural natural stone and marble sourcing house serving architects, interior studios, and luxury residential developments.",
+    goals:
+      "Showcase six stone collections alongside sourcing advisory, material studies, and Experience Centre visits without overwhelming specifiers.",
+    approach:
+      "Built a restrained gallery layout on crisp off-white surfaces with architectural line-drawing to stone-photo toggles, origin essays, and a direct project enquiry path.",
+  },
 };

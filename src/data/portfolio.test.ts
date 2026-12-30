@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 34 unique projects", () => {
-    expect(portfolio).toHaveLength(34);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(34);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(34);
+  it("has exactly 36 unique projects", () => {
+    expect(portfolio).toHaveLength(36);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(36);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(36);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -17,6 +17,8 @@ describe("imported portfolio", () => {
     expect(url("jsb-stonex-marble")).toBe("https://marble.joinscaleflow.in/");
     expect(url("forme-fine-jewelry")).toBe("https://jewelry.joinscaleflow.in/");
     expect(url("seamless-socials")).toBe("https://seamlesssocials.in/");
+    expect(url("zariya-fine-jewels")).toBe("https://zariya.joinscaleflow.in/");
+    expect(url("marmoza")).toBe("https://marmoza.joinscaleflow.in/");
   });
   it("features the six chosen projects", () => {
     expect(portfolio.filter((p) => p.featured).map((p) => p.title)).toEqual([
@@ -213,5 +215,23 @@ describe("imported portfolio", () => {
     expect(liveMehek?.mobileScreenshots).toContain("/projects/sf-mehek-live-m.jpg");
     expect(inCategory(liveMehek!, "c-ecommerce")).toBe(true);
     expect(inCategory(liveMehek!, "c-creative")).toBe(true);
+  });
+
+  it("includes Zariya Fine Jewels and MARMOZA with valid metadata and assets", () => {
+    const zariya = portfolio.find((p) => p.slug === "zariya-fine-jewels");
+    expect(zariya).toBeDefined();
+    expect(zariya?.liveUrl).toBe("https://zariya.joinscaleflow.in/");
+    expect(inCategory(zariya!, "c-ecommerce")).toBe(true);
+    expect(inCategory(zariya!, "c-creative")).toBe(true);
+
+    const marmoza = portfolio.find((p) => p.slug === "marmoza");
+    expect(marmoza).toBeDefined();
+    expect(marmoza?.liveUrl).toBe("https://marmoza.joinscaleflow.in/");
+    expect(marmoza?.coverImage).toBe("/projects/sf-marmoza-d.jpg");
+    expect(marmoza?.screenshots).toContain("/projects/sf-marmoza-d.jpg");
+    expect(marmoza?.mobileScreenshots).toContain("/projects/sf-marmoza-m.jpg");
+    expect(inCategory(marmoza!, "c-realestate")).toBe(true);
+    expect(inCategory(marmoza!, "c-catalogue")).toBe(true);
+    expect(inCategory(marmoza!, "c-business")).toBe(true);
   });
 });
