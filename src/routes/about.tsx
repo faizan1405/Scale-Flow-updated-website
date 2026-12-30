@@ -2,12 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { useDB } from "@/data/store";
 import { Words } from "@/components/site/Words";
+import { ProcessStack } from "@/components/site/ProcessStack";
 import { btnGhost } from "@/components/site/Magnetic";
 import { WhatsAppIcon } from "@/components/site/WhatsApp";
 import { whatsappLink } from "@/lib/quote";
-import { useEffect, useRef, useState } from "react";
-import { useGsapEffect, useReveal } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { useReveal } from "@/lib/motion";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
 
 export const Route = createFileRoute("/about")({
@@ -51,139 +50,6 @@ export const Route = createFileRoute("/about")({
   }),
   component: About,
 });
-
-const PROCESS = [
-  {
-    t: "Conversation",
-    d: "We start by listening: your business, your customers and what a good result looks like for you.",
-    out: "A clear brief and an estimate",
-  },
-  {
-    t: "Direction",
-    d: "We agree the structure of the site and its look before building, so there are no surprises later.",
-    out: "Page plan and visual direction",
-  },
-  {
-    t: "Craft",
-    d: "Design and development happen together. You review real pages at each milestone and tell us what to change.",
-    out: "Working pages to review",
-  },
-  {
-    t: "Launch",
-    d: "We test on phones, tablets and computers, put the site live and stay available as your business grows.",
-    out: "A live website and ongoing support",
-  },
-];
-
-/** Vertical journey: a gold line draws as you scroll and each stage lights up when it reaches the centre. */
-function ProcessJourney() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (es) =>
-        es.forEach(
-          (e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset["step"])),
-        ),
-      { rootMargin: "-48% 0px -48% 0px" },
-    );
-    el.querySelectorAll("[data-step]").forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, []);
-  useGsapEffect(({ gsap }) => {
-    const el = ref.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-line]",
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 60%", end: "bottom 60%", scrub: true },
-        },
-      );
-      el.querySelectorAll<HTMLElement>("[data-step]").forEach((n) => {
-        gsap.fromTo(
-          n.querySelectorAll("[data-step-in]"),
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.1,
-            ease: "expo.out",
-            stagger: 0.08,
-            scrollTrigger: { trigger: n, start: "top 80%", once: true },
-          },
-        );
-      });
-    }, el);
-    return () => ctx.revert();
-  }, []);
-  return (
-    <div ref={ref} className="relative">
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0 left-[1.15rem] top-0 w-px bg-ivory/15 md:left-[calc(25%-0.5px)]"
-      />
-      <span
-        aria-hidden="true"
-        data-line
-        className="absolute bottom-0 left-[1.15rem] top-0 w-px origin-top bg-gold md:left-[calc(25%-0.5px)]"
-      />
-      <ol className="m-0 list-none p-0">
-        {PROCESS.map((p, i) => {
-          const on = i <= active;
-          return (
-            <li
-              key={p.t}
-              data-step={i}
-              className="relative grid gap-4 pb-12 pl-12 last:pb-0 md:grid-cols-4 md:gap-10 md:pb-14 md:pl-0"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute left-[1.15rem] top-3 h-3 w-3 -translate-x-1/2 rounded-full border transition-all duration-700 md:left-1/4",
-                  on
-                    ? "scale-125 border-gold bg-gold shadow-[0_0_0_6px_color-mix(in_oklab,var(--gold)_18%,transparent)]"
-                    : "border-ivory/30 bg-midnight",
-                )}
-              />
-              <p
-                data-step-in
-                className={cn(
-                  "font-display text-[clamp(4rem,9vw,8rem)] leading-[0.8] transition-colors duration-700 md:pr-10 md:text-right",
-                  on ? "text-gold" : "text-outline text-ivory/30",
-                )}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <div className="md:col-span-3 md:pl-12">
-                <h3 data-step-in className="font-display text-4xl md:text-5xl">
-                  {p.t}
-                </h3>
-                <p data-step-in className="mt-4 max-w-xl text-lg leading-relaxed text-ivory/70">
-                  {p.d}
-                </p>
-                <p
-                  data-step-in
-                  className={cn(
-                    "mt-6 inline-flex items-center gap-3 rounded-full border px-4 py-2 text-sm transition-colors duration-700",
-                    on ? "border-gold/50 bg-card text-ivory" : "border-ivory/10 text-ivory/50",
-                  )}
-                >
-                  <span className="label-mono text-gold">You get</span> {p.out}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
 
 function About() {
   const { settings } = useDB();
@@ -278,33 +144,7 @@ function About() {
           </dl>
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-12">
-          <figure data-reveal className="md:col-span-5">
-            <Photo
-              src="/brand/founder.jpg"
-              alt="Faizan, founder of Scale Flow"
-              label="Founder photo"
-              ratio="aspect-[4/5]"
-            />
-            <figcaption className="mt-3 text-sm">
-              <span className="font-semibold">Faizan</span>
-              <span className="text-ivory/55"> · Founder, Scale Flow</span>
-            </figcaption>
-          </figure>
-          <figure data-reveal className="md:col-span-7">
-            <Photo
-              src="/brand/studio.jpg"
-              alt="Scale Flow studio in Connaught Place, New Delhi"
-              label="Studio photo"
-              ratio="aspect-[4/3] md:aspect-auto md:h-[calc(100%-2rem)]"
-            />
-            <figcaption className="mt-3 text-sm text-ivory/55">
-              Our studio · Connaught Place, New Delhi
-            </figcaption>
-          </figure>
-        </div>
-
-        <section className="mt-16 md:mt-20" aria-label="How we work">
+        <section className="mx-auto mt-20 max-w-5xl md:mt-28" aria-label="How we work">
           <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
               <p data-reveal className="label-mono mb-4 text-grey">
@@ -321,7 +161,7 @@ function About() {
               You always know where your project is and what comes next.
             </p>
           </div>
-          <ProcessJourney />
+          <ProcessStack />
         </section>
 
         <section className="mt-16 md:mt-20" aria-labelledby="contact">
@@ -369,43 +209,5 @@ function About() {
         </section>
       </div>
     </main>
-  );
-}
-
-/** Real photo once the file exists in /public; a quiet coded placeholder until the owner adds it. */
-function Photo({
-  src,
-  alt,
-  label,
-  ratio,
-}: {
-  src: string;
-  alt: string;
-  label: string;
-  ratio: string;
-}) {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => setOk(true);
-    img.src = src;
-  }, [src]);
-  return (
-    <div className={`relative overflow-hidden rounded-2xl border border-ivory/10 bg-navy ${ratio}`}>
-      {ok ? (
-        <img src={src} alt={alt} decoding="async" className="h-full w-full object-cover" />
-      ) : (
-        <div className="flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 text-ivory/40">
-          <img
-            src="/brand/scaleflow-mark-light.png"
-            alt=""
-            className="h-10 w-auto opacity-40"
-            width="48"
-            height="28"
-          />
-          <span className="label-mono">{label}</span>
-        </div>
-      )}
-    </div>
   );
 }

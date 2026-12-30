@@ -38,18 +38,15 @@ export function Footer() {
             className="mesh-bronze pointer-events-none absolute inset-0 opacity-90"
           />
           <div className="relative md:col-span-7">
-            <p data-reveal className="label-mono mb-5 flex items-center gap-3 text-gold">
+            <p className="label-mono mb-5 flex items-center gap-3 text-gold">
               <span className="h-px w-8 bg-gold" /> 250+ websites · 7–14 day delivery
             </p>
-            <h2
-              data-reveal
-              className="font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.98]"
-            >
+            <h2 className="font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.98]">
               Have a website in mind?{" "}
               <span className="font-serif-accent text-[1.06em] text-gold">Let's build it.</span>
             </h2>
           </div>
-          <div data-reveal className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
+          <div className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <Link
               to="/build-your-website"
               className="group inline-flex items-center gap-3 rounded-full bg-ivory px-7 py-4 text-sm font-semibold text-midnight transition-colors duration-300 hover:bg-gold hover:text-white"
