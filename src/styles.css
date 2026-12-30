@@ -219,6 +219,10 @@
     linear-gradient(var(--midnight), var(--navy));
 }
 @keyframes btn-sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
 
 /* ── Button interaction system (V5). Fixed in place: no magnetic or cursor-following movement. ── */
 @layer components {
@@ -290,6 +294,30 @@
   /* Selectable cards in the quote builder. */
   .select-card { transition: border-color 300ms ease, background-color 300ms ease, box-shadow 300ms ease, transform 120ms ease; }
   .select-card:active { transform: scale(0.99); }
+
+  /* Visible editorial skeleton shimmer for dark graphite/navy surfaces. */
+  .skeleton-surface {
+    position: relative;
+    overflow: hidden;
+    background-color: oklch(0.32 0.018 255);
+  }
+  .skeleton-surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 18%,
+      oklch(0.96 0.01 85 / 14%) 42%,
+      oklch(0.82 0.09 74 / 22%) 50%,
+      oklch(0.96 0.01 85 / 14%) 58%,
+      transparent 82%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    will-change: transform;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn::before, .btn > svg, .btn-label > span { transition: none !important; }

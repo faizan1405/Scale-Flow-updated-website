@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import type { Project } from "@/data/types";
 import { cn } from "@/lib/utils";
 
@@ -25,8 +25,25 @@ export function SiteMock({
   eager?: boolean;
   sizes?: string;
 }) {
-  const [failed, setFailed] = useState(false);
   const src = image ?? (variant === "desktop" ? project.coverImage : project.mobileScreenshots[0]);
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(priority);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    setFailed(false);
+    if (priority) {
+      setLoaded(true);
+      return;
+    }
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+    } else {
+      setLoaded(false);
+    }
+  }, [src, priority]);
+
   const { bg, surface, fg } = project.palette;
   const mobile = variant === "mobile";
   const hasResponsiveWebp = Boolean(
@@ -64,34 +81,52 @@ export function SiteMock({
         </div>
       )}
       {src && !failed ? (
-        <picture className="contents">
-          {webpBase && (
-            <source
-              type="image/webp"
-              srcSet={
-                mobile
-                  ? `${webpBase}-sm.webp 300w, ${webpBase}.webp 600w`
-                  : `${webpBase}-sm.webp 640w, ${webpBase}.webp 1280w`
-              }
-              sizes={computedSizes}
+        <>
+          {!priority && (
+            <div
+              aria-hidden="true"
+              data-image-skeleton
+              className={cn(
+                "skeleton-surface pointer-events-none absolute inset-0 z-[2] transition-opacity duration-300 ease-out motion-reduce:transition-none",
+                loaded ? "opacity-0" : "opacity-100",
+                chrome && !mobile && "top-[6%]",
+              )}
             />
           )}
-          <img
-            src={src}
-            alt={`${project.title} ${variant} screenshot`}
-            width={mobile ? 600 : 1280}
-            height={mobile ? 1300 : 800}
-            loading={priority || eager ? "eager" : "lazy"}
-            {...(priority ? { fetchPriority: "high" as const } : {})}
-            decoding={priority ? "sync" : "async"}
-            onError={() => setFailed(true)}
-            className={cn(
-              "absolute inset-0 h-full w-full object-cover object-top transition-[object-position] duration-[2.4s] ease-out motion-reduce:transition-none",
-              !mobile && "group-hover:object-[50%_35%]",
-              chrome && !mobile && "top-[6%] h-[94%]",
+          <picture className="contents">
+            {webpBase && (
+              <source
+                type="image/webp"
+                srcSet={
+                  mobile
+                    ? `${webpBase}-sm.webp 300w, ${webpBase}.webp 600w`
+                    : `${webpBase}-sm.webp 640w, ${webpBase}.webp 1280w`
+                }
+                sizes={computedSizes}
+              />
             )}
-          />
-        </picture>
+            <img
+              ref={imgRef}
+              src={src}
+              alt={`${project.title} ${variant} screenshot`}
+              width={mobile ? 600 : 1280}
+              height={mobile ? 1300 : 800}
+              loading={priority || eager ? "eager" : "lazy"}
+              {...(priority ? { fetchPriority: "high" as const } : {})}
+              decoding={priority ? "sync" : "async"}
+              onLoad={() => setLoaded(true)}
+              onError={() => {
+                setFailed(true);
+                setLoaded(true);
+              }}
+              className={cn(
+                "absolute inset-0 h-full w-full object-cover object-top transition-[object-position] duration-[2.4s] ease-out motion-reduce:transition-none",
+                !mobile && "group-hover:object-[50%_35%]",
+                chrome && !mobile && "top-[6%] h-[94%]",
+              )}
+            />
+          </picture>
+        </>
       ) : (
         <div
           className={cn("absolute inset-0 flex flex-col", chrome && !mobile && "top-[6%]")}

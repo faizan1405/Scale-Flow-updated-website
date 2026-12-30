@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowUpRight, Loader2, Search, X } from "lucide-react";
 import { byOrder, useDB } from "@/data/store";
 import { inCategory, kindLabel, matchesQuery } from "@/data/portfolio-utils";
+import { ProjectCardSkeleton } from "@/components/site/ProjectCardSkeleton";
 import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
 import { prefersReducedMotion, useGsapEffect, useReveal } from "@/lib/motion";
@@ -87,21 +88,81 @@ function Work() {
   );
   const PAGE = 12;
   const [limit, setLimit] = useState(PAGE);
-  useEffect(() => setLimit(PAGE), [category, q]);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const prevLimitRef = useRef(0);
+  const loadTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (loadTimerRef.current !== null) {
+      window.clearTimeout(loadTimerRef.current);
+      loadTimerRef.current = null;
+    }
+    setLoadingMore(false);
+    prevLimitRef.current = 0;
+    setLimit(PAGE);
+  }, [category, q]);
+
+  useEffect(
+    () => () => {
+      if (loadTimerRef.current !== null) {
+        window.clearTimeout(loadTimerRef.current);
+      }
+    },
+    [],
+  );
+
   const visible = list.slice(0, limit);
+  const remaining = Math.max(0, list.length - visible.length);
+  const skeletonCount = loadingMore ? Math.min(PAGE, remaining) : 0;
   const head = useReveal<HTMLDivElement>();
   const grid = useRef<HTMLDivElement>(null);
+
+  const handleLoadMore = () => {
+    if (loadingMore || remaining <= 0) return;
+    setLoadingMore(true);
+
+    // Pre-warm cover images for the incoming batch while skeletons display
+    const nextBatch = list.slice(limit, limit + PAGE);
+    if (typeof window !== "undefined") {
+      for (const project of nextBatch) {
+        if (project.coverImage) {
+          const img = new window.Image();
+          img.src = project.coverImage;
+        }
+      }
+    }
+
+    const delay = prefersReducedMotion() ? 0 : 650;
+    loadTimerRef.current = window.setTimeout(() => {
+      loadTimerRef.current = null;
+      prevLimitRef.current = limit;
+      setLimit((n) => n + PAGE);
+      setLoadingMore(false);
+    }, delay);
+  };
 
   const firstWork = useRef(true);
   useGsapEffect(
     ({ gsap }) => {
       if (firstWork.current) return void (firstWork.current = false);
       if (!grid.current) return;
-      const items = grid.current.querySelectorAll("[data-item]");
+      const allItems = Array.from(grid.current.querySelectorAll("[data-item]"));
+      const startIndex =
+        prevLimitRef.current > 0 && allItems.length > prevLimitRef.current
+          ? prevLimitRef.current
+          : 0;
+      const targets = startIndex > 0 ? allItems.slice(startIndex) : allItems;
+      if (targets.length === 0) return;
       gsap.fromTo(
-        items,
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: "expo.out", stagger: 0.07 },
+        targets,
+        { y: startIndex > 0 ? 16 : 50, opacity: startIndex > 0 ? 0.35 : 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: startIndex > 0 ? 0.45 : 0.9,
+          ease: startIndex > 0 ? "power2.out" : "expo.out",
+          stagger: startIndex > 0 ? 0.035 : 0.07,
+        },
       );
     },
     [category, q, list.length, limit],
@@ -226,6 +287,7 @@ function Work() {
           <div
             ref={grid}
             id="work-projects-grid"
+            aria-busy={loadingMore}
             className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-12"
           >
             {visible.map((p, i) => {
@@ -294,18 +356,30 @@ function Work() {
                 </article>
               );
             })}
+            {skeletonCount > 0 &&
+              Array.from({ length: skeletonCount }).map((_, idx) => (
+                <ProjectCardSkeleton
+                  key={`skeleton-${visible.length + idx}`}
+                  className={SPANS[(visible.length + idx) % SPANS.length]}
+                />
+              ))}
           </div>
         )}
         {list.length > limit && (
           <div className="mt-14 flex flex-col items-center gap-3">
-            <p className="label-mono text-grey">
-              Showing {visible.length} of {list.length}
+            <p className="label-mono text-grey" aria-live="polite">
+              {loadingMore
+                ? `Loading ${skeletonCount} more ${skeletonCount === 1 ? "project" : "projects"}...`
+                : `Showing ${visible.length} of ${list.length}`}
             </p>
             <button
-              onClick={() => setLimit((n) => n + PAGE)}
-              className="rounded-full border border-ivory/20 px-8 py-3 text-sm transition-colors hover:border-gold hover:text-gold"
+              onClick={handleLoadMore}
+              disabled={loadingMore}
+              aria-busy={loadingMore}
+              className="inline-flex items-center gap-2.5 rounded-full border border-ivory/20 px-8 py-3 text-sm transition-colors hover:border-gold hover:text-gold disabled:cursor-wait disabled:border-gold/40 disabled:text-gold/80"
             >
-              Show more projects
+              {loadingMore && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {loadingMore ? "Loading projects..." : "Show more projects"}
             </button>
           </div>
         )}
