@@ -402,12 +402,14 @@ export async function getCmsData(
           if (!sp) return p;
           const hasShots = Array.isArray(p.screenshots) && p.screenshots.length > 0;
           const hasMobile = Array.isArray(p.mobileScreenshots) && p.mobileScreenshots.length > 0;
-          if (!hasShots && sp.screenshots.length > 0) {
+          const needsShots = !hasShots && sp.screenshots.length > 0;
+          const needsMobile = !hasMobile && sp.mobileScreenshots.length > 0;
+          if (needsShots || needsMobile) {
             changed = true;
             return {
               ...p,
               coverImage: p.coverImage || sp.coverImage,
-              screenshots: sp.screenshots,
+              screenshots: hasShots ? p.screenshots : sp.screenshots,
               mobileScreenshots: hasMobile ? p.mobileScreenshots : sp.mobileScreenshots,
             };
           }

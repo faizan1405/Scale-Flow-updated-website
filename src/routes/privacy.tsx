@@ -86,20 +86,22 @@ function Privacy() {
             </p>
             <ul className="list-inside list-disc space-y-2 pl-2">
               <li>
-                <strong className="text-ivory">Direct Inquiries:</strong> Name, business name,
-                phone/WhatsApp number, email address, and project requirements submitted via our
-                Website Cost Calculator or contact channels.
+                <strong className="text-ivory">Direct Inquiries &amp; Lead Storage:</strong> Name,
+                business name, phone/WhatsApp number, email address, and project requirements
+                submitted via our Website Cost Calculator or Contact Inquiry Form are stored
+                securely in our private database solely so our team can respond to your brief.
               </li>
               <li>
-                <strong className="text-ivory">Technical & Analytics Data:</strong> Anonymous
-                browser telemetry (such as device type, browser version, and page load performance)
-                used exclusively to monitor site reliability, loading performance, and user
-                accessibility.
+                <strong className="text-ivory">Technical &amp; Analytics Data (GA4):</strong>{" "}
+                Anonymous usage and conversion telemetry via Google Analytics 4 (page views, device
+                category, and non-identifying interaction events such as quotation PDF downloads or
+                WhatsApp CTA clicks — never personal contact details) used exclusively to monitor
+                site reliability, loading performance, and accessibility.
               </li>
               <li>
                 <strong className="text-ivory">Zero Ad Trackers:</strong> We do not run invasive
-                third-party advertising pixels, retargeting cookies, or sell user information to
-                data brokers.
+                third-party advertising pixels (such as Meta Pixel), retargeting cookies, or sell
+                user information to data brokers.
               </li>
             </ul>
           </section>
