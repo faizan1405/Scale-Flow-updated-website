@@ -229,7 +229,7 @@ function ProofBar() {
       <div className="mx-auto max-w-7xl">
         <div
           data-reveal
-          className="card-soft grid grid-cols-2 divide-ivory/10 overflow-hidden md:grid-cols-4 md:divide-x"
+          className="card-soft grid grid-cols-2 gap-px overflow-hidden !bg-[var(--border)] md:grid-cols-4"
         >
           {PROOF.map((s, i) => {
             const body = (
@@ -240,11 +240,7 @@ function ProofBar() {
                 <span className="mt-2 block text-sm text-ivory/60">{s.label}</span>
               </>
             );
-            const cls = cn(
-              "block px-6 py-7 md:px-8 md:py-8",
-              i < 2 && "border-b border-ivory/10 md:border-b-0",
-              i % 2 === 0 && "border-r border-ivory/10 md:border-r-0",
-            );
+            const cls = "block bg-card px-6 py-7 md:px-8 md:py-8";
             return s.to ? (
               <Link
                 key={s.label}

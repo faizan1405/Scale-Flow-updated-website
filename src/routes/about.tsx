@@ -371,7 +371,7 @@ function About() {
   );
 }
 
-/** Real photo when the file exists in /public; a quiet coded placeholder until the owner adds it. */
+/** Real photo once the file exists in /public; a quiet coded placeholder until the owner adds it. */
 function Photo({
   src,
   alt,
@@ -383,18 +383,16 @@ function Photo({
   label: string;
   ratio: string;
 }) {
-  const [ok, setOk] = useState(true);
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = () => setOk(true);
+    img.src = src;
+  }, [src]);
   return (
     <div className={`relative overflow-hidden rounded-2xl border border-ivory/10 bg-navy ${ratio}`}>
       {ok ? (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onError={() => setOk(false)}
-          className="h-full w-full object-cover"
-        />
+        <img src={src} alt={alt} decoding="async" className="h-full w-full object-cover" />
       ) : (
         <div className="flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 text-ivory/40">
           <img

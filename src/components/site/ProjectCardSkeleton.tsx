@@ -6,11 +6,7 @@ import { cn } from "@/lib/utils";
  */
 export function ProjectCardSkeleton({ className }: { className?: string | undefined }) {
   return (
-    <div
-      aria-hidden="true"
-      data-skeleton-card
-      className={cn("select-none", className)}
-    >
+    <div aria-hidden="true" data-skeleton-card className={cn("select-none", className)}>
       <div className="relative rounded-xl ring-1 ring-ivory/15 shadow-deep">
         <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-navy">
           {/* Faux browser chrome bar matching SiteMock */}
