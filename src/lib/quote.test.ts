@@ -34,7 +34,16 @@ describe("quotation builder", () => {
   it("message lists the estimated amount", () => {
     const p = pkg("basic");
     const q = calculateQuote(p, seed.features, []);
-    const msg = buildQuoteMessage(p, q, { name: "Asha", business: "", phone: "1", businessType: "Cafe", description: "", timeline: "", referenceUrl: "", goals: ["Generate qualified inquiries"] });
+    const msg = buildQuoteMessage(p, q, {
+      name: "Asha",
+      business: "",
+      phone: "1",
+      businessType: "Cafe",
+      description: "",
+      timeline: "",
+      referenceUrl: "",
+      goals: ["Generate qualified inquiries"],
+    });
     expect(msg).toContain("Estimated Budget: ₹15,000");
     expect(msg).toContain("- Generate qualified inquiries");
     expect(msg).not.toContain("Pages");
@@ -51,36 +60,114 @@ describe("quotation PDF data", () => {
   const date = new Date(2026, 9, 26);
   it("names the file after the business, then the client", async () => {
     const { quotationFilename } = await import("./quote");
-    expect(quotationFilename({ name: "Riya", business: "Acme Foods / Delhi" }, date)).toBe("ScaleFlow_Website_Quotation_Acme_Foods_Delhi_2026-10-26.pdf");
-    expect(quotationFilename({ name: "Riya Sen", business: " " }, date)).toBe("ScaleFlow_Website_Quotation_Riya_Sen_2026-10-26.pdf");
+    expect(quotationFilename({ name: "Riya", business: "Acme Foods / Delhi" }, date)).toBe(
+      "ScaleFlow_Website_Quotation_Acme_Foods_Delhi_2026-10-26.pdf",
+    );
+    expect(quotationFilename({ name: "Riya Sen", business: " " }, date)).toBe(
+      "ScaleFlow_Website_Quotation_Riya_Sen_2026-10-26.pdf",
+    );
   });
   it("shows the same total as the estimate and never charges included features", async () => {
     const { buildQuotation, calculateQuote } = await import("./quote");
-    const pkg = { id: "p", name: "Business", tagline: "", price: 30000, includedFeatureIds: ["inc"], enabled: true, order: 1 };
+    const pkg = {
+      id: "p",
+      name: "Business",
+      tagline: "",
+      price: 30000,
+      includedFeatureIds: ["inc"],
+      enabled: true,
+      order: 1,
+    };
     const feats = [
-      { id: "inc", name: "Contact form", description: "", price: 5000, availableFor: [], enabled: true, order: 1 },
-      { id: "a", name: "Blog", description: "", price: 8000, availableFor: [], enabled: true, order: 2 },
+      {
+        id: "inc",
+        name: "Contact form",
+        description: "",
+        price: 5000,
+        availableFor: [],
+        enabled: true,
+        order: 1,
+      },
+      {
+        id: "a",
+        name: "Blog",
+        description: "",
+        price: 8000,
+        availableFor: [],
+        enabled: true,
+        order: 2,
+      },
     ];
     const q = calculateQuote(pkg, feats, ["inc", "a"]);
-    const doc = buildQuotation(pkg, q, { name: "R", business: "B", phone: "9", businessType: "", description: "", timeline: "", referenceUrl: "", goals: [] }, date);
+    const doc = buildQuotation(
+      pkg,
+      q,
+      {
+        name: "R",
+        business: "B",
+        phone: "9",
+        businessType: "",
+        description: "",
+        timeline: "",
+        referenceUrl: "",
+        goals: [],
+      },
+      date,
+    );
     expect(doc.total).toBe("INR 38,000");
     expect(doc.lines.find((l) => l.label === "Contact form")?.amount).toBe("Included");
   });
   it("says price to be confirmed for custom-priced quotes", async () => {
     const { buildQuotation, calculateQuote } = await import("./quote");
-    const pkg = { id: "p", name: "Custom", tagline: "", price: null, includedFeatureIds: [], enabled: true, order: 1 };
-    const doc = buildQuotation(pkg, calculateQuote(pkg, [], []), { name: "R", business: "", phone: "9", businessType: "", description: "", timeline: "", referenceUrl: "", goals: [] }, date);
+    const pkg = {
+      id: "p",
+      name: "Custom",
+      tagline: "",
+      price: null,
+      includedFeatureIds: [],
+      enabled: true,
+      order: 1,
+    };
+    const doc = buildQuotation(
+      pkg,
+      calculateQuote(pkg, [], []),
+      {
+        name: "R",
+        business: "",
+        phone: "9",
+        businessType: "",
+        description: "",
+        timeline: "",
+        referenceUrl: "",
+        goals: [],
+      },
+      date,
+    );
     expect(doc.total).toBe("Price to be confirmed");
   });
   it("long names never leave a dangling underscore before the date", async () => {
     const { quotationFilename } = await import("./quote");
-    expect(quotationFilename({ name: "", business: "Qureshi Healthcare Diagnostics & Wellness Network" }, date)).toBe("ScaleFlow_Website_Quotation_Qureshi_Healthcare_Diagnostics_Wellness_2026-10-26.pdf");
+    expect(
+      quotationFilename(
+        { name: "", business: "Qureshi Healthcare Diagnostics & Wellness Network" },
+        date,
+      ),
+    ).toBe("ScaleFlow_Website_Quotation_Qureshi_Healthcare_Diagnostics_Wellness_2026-10-26.pdf");
   });
   it("WhatsApp and PDF use the same words for custom-priced quotes", async () => {
     const { buildQuotation, calculateQuote } = await import("./quote");
     const p = pkg("app");
     const q = calculateQuote(p, seed.features, []);
-    const d = { name: "R", business: "", phone: "9", businessType: "", description: "", timeline: "", referenceUrl: "", goals: [] };
+    const d = {
+      name: "R",
+      business: "",
+      phone: "9",
+      businessType: "",
+      description: "",
+      timeline: "",
+      referenceUrl: "",
+      goals: [],
+    };
     expect(buildQuoteMessage(p, q, d)).toContain("Estimated Budget: Price to be confirmed");
     expect(buildQuotation(p, q, d, date).total).toBe("Price to be confirmed");
   });
@@ -89,8 +176,26 @@ describe("quotation PDF data", () => {
     const { renderQuotationPdf } = await import("./quote-pdf");
     const p = pkg("basic")!;
     const q = calculateQuote(p, seed.features, []);
-    const doc = buildQuotation(p, q, { name: "Faizan", business: "ScaleFlow", phone: "+91 9999999999", businessType: "Digital", description: "", timeline: "", referenceUrl: "", goals: [] }, date);
-    const blob = renderQuotationPdf(doc, { email: "business@joinscaleflow.in", phone: "+91 98737 21207", office: "New Delhi" });
+    const doc = buildQuotation(
+      p,
+      q,
+      {
+        name: "Faizan",
+        business: "ScaleFlow",
+        phone: "+91 9999999999",
+        businessType: "Digital",
+        description: "",
+        timeline: "",
+        referenceUrl: "",
+        goals: [],
+      },
+      date,
+    );
+    const blob = renderQuotationPdf(doc, {
+      email: "business@joinscaleflow.in",
+      phone: "+91 98737 21207",
+      office: "New Delhi",
+    });
     expect(blob).toBeInstanceOf(Blob);
     expect(blob.size).toBeGreaterThan(10000);
   });

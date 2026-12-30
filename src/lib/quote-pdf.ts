@@ -20,7 +20,11 @@ export interface PdfContact {
 
 export function renderQuotationPdf(doc: QuotationDoc, contact: PdfContact): Blob {
   const pdf = new jsPDF({ unit: "mm", format: "a4" });
-  pdf.setProperties({ title: "Your Website Quotation — Scale Flow", author: "Scale Flow", subject: "Website quotation" });
+  pdf.setProperties({
+    title: "Your Website Quotation — Scale Flow",
+    author: "Scale Flow",
+    subject: "Website quotation",
+  });
   const W = 210;
   const H = 297;
   const M = 18;

@@ -16,11 +16,8 @@ import {
   type QuoteDetails,
 } from "@/lib/quote";
 import { loadGsap, prefersReducedMotion, useGsapEffect } from "@/lib/motion";
-import {
-  trackCalculatorLead,
-  trackQuotePdfDownload,
-  trackWhatsAppClick,
-} from "@/lib/analytics";
+import { trackCalculatorLead, trackQuotePdfDownload, trackWhatsAppClick } from "@/lib/analytics";
+import { submitLeadFn } from "@/lib/leads";
 import { cn } from "@/lib/utils";
 import { CALCULATOR_SCHEMA, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schema";
 
@@ -208,6 +205,25 @@ function Builder() {
     if (pdf === "ok") trackQuotePdfDownload(eventParams);
     if (wa === "ok") trackWhatsAppClick("calculator_submit", pkg?.name);
     trackCalculatorLead({ ...eventParams, pdfStatus: pdf, whatsappStatus: wa });
+    void submitLeadFn({
+      data: {
+        source: "calculator",
+        name: d.name.trim(),
+        business: d.business.trim(),
+        phone: d.phone.trim(),
+        packageName: pkg?.name ?? "",
+        estimatedBudget: quote.total !== null ? formatINR(quote.total) : "Custom quotation",
+        goals,
+        features: [
+          ...quote.included.map((f) => `${f.name} (included)`),
+          ...quote.addons.map((a) => a.name),
+        ],
+        message: d.extra.trim(),
+        referenceProject: details.referenceProject,
+      },
+    }).catch(() => {
+      // Never block user PDF download or WhatsApp handoff if lead persistence fails
+    });
     setHandoff({ pdf, wa, url: made.url, file: made.file, sig });
   };
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildExport, validateExport } from "./export";
 import { seed } from "./seed";
 
-const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 
 describe("export validation", () => {
   it("accepts the current content: 36 projects, 6 featured, 9 categories", () => {

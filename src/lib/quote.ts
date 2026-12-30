@@ -20,15 +20,28 @@ export interface QuoteResult {
   isCustom: boolean;
 }
 
-export function calculateQuote(pkg: QuotePackage | undefined, features: QuoteFeature[], selectedIds: string[]): QuoteResult {
+export function calculateQuote(
+  pkg: QuotePackage | undefined,
+  features: QuoteFeature[],
+  selectedIds: string[],
+): QuoteResult {
   const avail = featuresFor(pkg, features);
   const included = avail.filter((f) => f.included).map((f) => ({ id: f.id, name: f.name }));
   // Included features are never charged, even if selected.
-  const addons = avail.filter((f) => !f.included && selectedIds.includes(f.id)).map((f) => ({ id: f.id, name: f.name, price: f.price }));
+  const addons = avail
+    .filter((f) => !f.included && selectedIds.includes(f.id))
+    .map((f) => ({ id: f.id, name: f.name, price: f.price }));
   const addonsTotal = addons.reduce((s, a) => s + (a.price ?? 0), 0);
   const packagePrice = pkg?.price ?? null;
   const isCustom = !pkg || packagePrice === null || addons.some((a) => a.price === null);
-  return { packagePrice, addons, included, addonsTotal, total: isCustom ? null : (packagePrice ?? 0) + addonsTotal, isCustom };
+  return {
+    packagePrice,
+    addons,
+    included,
+    addonsTotal,
+    total: isCustom ? null : (packagePrice ?? 0) + addonsTotal,
+    isCustom,
+  };
 }
 
 export const normalizePhone = (n: string) => n.replace(/\D/g, "");
@@ -51,7 +64,10 @@ export interface QuoteDetails {
 }
 
 export function buildQuoteMessage(pkg: QuotePackage | undefined, q: QuoteResult, d: QuoteDetails) {
-  const features = [...q.included.map((f) => `- ${f.name} (included)`), ...q.addons.map((a) => `- ${a.name}`)];
+  const features = [
+    ...q.included.map((f) => `- ${f.name} (included)`),
+    ...q.addons.map((a) => `- ${a.name}`),
+  ];
   const lines = [
     "Hi Scale Flow,",
     "",
@@ -74,7 +90,13 @@ export function buildQuoteMessage(pkg: QuotePackage | undefined, q: QuoteResult,
   if (d.timeline) lines.push(`Preferred Timeline: ${d.timeline}`);
   if (d.referenceProject) lines.push(`Reference Project: ${d.referenceProject}`);
   if (d.referenceUrl) lines.push(`Reference Website: ${d.referenceUrl}`);
-  lines.push("", "Additional Requirements:", d.description || "-", "", "Please contact me to discuss my project.");
+  lines.push(
+    "",
+    "Additional Requirements:",
+    d.description || "-",
+    "",
+    "Please contact me to discuss my project.",
+  );
   return lines.join("\n");
 }
 
@@ -84,7 +106,8 @@ export const formatINRText = (n: number) => "INR " + n.toLocaleString("en-IN");
 export const QUOTE_NOTE =
   "This quotation is an initial estimate based on your selected requirements. Final scope, pricing and delivery terms will be confirmed after project discussion.";
 
-const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const isoDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** e.g. ScaleFlow_Website_Quotation_Acme_Foods_2026-10-26.pdf — business name first, then client name. */
 export function quotationFilename(d: Pick<QuoteDetails, "name" | "business">, date: Date) {
@@ -113,7 +136,12 @@ export interface QuotationDoc {
 }
 
 /** Everything the PDF prints, derived from the same quote the WhatsApp message uses. */
-export function buildQuotation(pkg: QuotePackage | undefined, q: QuoteResult, d: QuoteDetails, date: Date): QuotationDoc {
+export function buildQuotation(
+  pkg: QuotePackage | undefined,
+  q: QuoteResult,
+  d: QuoteDetails,
+  date: Date,
+): QuotationDoc {
   const price = (n: number | null) => (n === null ? "Price to be confirmed" : formatINRText(n));
   return {
     date: isoDate(date),

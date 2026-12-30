@@ -5,7 +5,14 @@ import { cn } from "@/lib/utils";
  * Kept for compatibility only: buttons never move toward the cursor (owner rejected magnetic behaviour).
  * Renders children unchanged.
  */
-export function Magnetic({ children, className }: { children: ReactNode; className?: string; strength?: number }) {
+export function Magnetic({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+  strength?: number;
+}) {
   return <span className={cn("inline-block", className)}>{children}</span>;
 }
 

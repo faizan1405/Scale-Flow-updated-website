@@ -8,8 +8,12 @@ export default defineConfig({
       "/assets/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
       "/fonts/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
       "/__l5e/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
-      "/brand/**": { headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" } },
-      "/videos/**": { headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" } },
+      "/brand/**": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
+      "/videos/**": {
+        headers: { "cache-control": "public, max-age=604800, stale-while-revalidate=86400" },
+      },
       "/favicon*": { headers: { "cache-control": "public, max-age=604800" } },
       "/apple-touch-icon.png": { headers: { "cache-control": "public, max-age=604800" } },
     },

@@ -4,7 +4,7 @@ import { seed } from "./seed";
 import baseV2 from "./legacy/base-v2.json";
 import type { DB } from "./types";
 
-const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const proj = (db: DB, id: string) => db.projects.find((p) => p.id === id)!;
 
 describe("non-destructive content merge", () => {
@@ -53,7 +53,15 @@ describe("non-destructive content merge", () => {
   it("adds new default projects without duplicates and keeps owner-added ones and media", () => {
     const mine = clone(seed);
     mine.projects.push({ ...clone(proj(seed, "pf-bmw")), id: "own-1", slug: "own" });
-    mine.media.push({ id: "m1", name: "a.jpg", type: "image", size: 1, url: "data:x", persisted: true, createdAt: "x" });
+    mine.media.push({
+      id: "m1",
+      name: "a.jpg",
+      type: "image",
+      size: 1,
+      url: "data:x",
+      persisted: true,
+      createdAt: "x",
+    });
     const theirs = clone(seed);
     theirs.projects.push({ ...clone(proj(seed, "pf-bmw")), id: "new-1", slug: "new" });
     const { db } = mergeDB(seed, mine, theirs, "t");

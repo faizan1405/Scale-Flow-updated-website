@@ -48,7 +48,11 @@ export function Chatbot() {
     actions: [
       { label: "View Packages & Pricing", quickTopic: "pricing" },
       { label: "Interactive 3D Portfolio", quickTopic: "3d" },
-      { label: "Talk on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I have a question about web development." },
+      {
+        label: "Talk on WhatsApp",
+        isWhatsApp: true,
+        prefill: "Hi Scale Flow, I have a question about web development.",
+      },
     ],
     timestamp: new Date(),
   };
@@ -81,79 +85,166 @@ export function Chatbot() {
     const q = query.toLowerCase().trim();
 
     // 1. Pricing & Packages
-    if (q.includes("price") || q.includes("cost") || q.includes("pack") || q.includes("charge") || q.includes("rate") || q.includes("how much") || q.includes("budget") || q.includes("pricing")) {
+    if (
+      q.includes("price") ||
+      q.includes("cost") ||
+      q.includes("pack") ||
+      q.includes("charge") ||
+      q.includes("rate") ||
+      q.includes("how much") ||
+      q.includes("budget") ||
+      q.includes("pricing")
+    ) {
       return {
         text: `Here is our transparent pricing across the website:\n\n• Basic Website, Business Pro, or Portfolio Website: starts from ₹15,000\n• E-commerce Website: starts from ₹30,000\n• 3D Interactive Website: starts from ₹40,000\n• Custom Code / Custom Website: You can talk to us on WhatsApp and share your requirements.\n\nAll pricing is transparent with zero hidden fees. You can also calculate your custom estimate in our online quotation tool!`,
         actions: [
           { label: "Calculate Instant Quotation", href: "/build-your-website" },
-          { label: "Talk to Us on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I want to discuss a website project and get a quote." },
+          {
+            label: "Talk to Us on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I want to discuss a website project and get a quote.",
+          },
         ],
       };
     }
 
     // 2. 3D Interactive
-    if (q.includes("3d") || q.includes("three") || q.includes("spline") || q.includes("webgl") || q.includes("interactive") || q.includes("animation")) {
+    if (
+      q.includes("3d") ||
+      q.includes("three") ||
+      q.includes("spline") ||
+      q.includes("webgl") ||
+      q.includes("interactive") ||
+      q.includes("animation")
+    ) {
       return {
         text: "We specialize in cinematic, browser-based 3D storytelling using Three.js, Spline, and GSAP scroll physics. We've built interactive experiences for BMW, luxury skincare (VELORA), and real estate developers with zero-drift performance and 60 FPS fluidity.",
         actions: [
           { label: "Explore 3D Projects", href: "/work" },
-          { label: "Discuss 3D Vision on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I'm interested in building an interactive 3D website." },
+          {
+            label: "Discuss 3D Vision on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I'm interested in building an interactive 3D website.",
+          },
         ],
       };
     }
 
     // 3. Services & Tech Stack
-    if (q.includes("service") || q.includes("build") || q.includes("tech") || q.includes("stack") || q.includes("react") || q.includes("vite") || q.includes("seo") || q.includes("speed")) {
+    if (
+      q.includes("service") ||
+      q.includes("build") ||
+      q.includes("tech") ||
+      q.includes("stack") ||
+      q.includes("react") ||
+      q.includes("vite") ||
+      q.includes("seo") ||
+      q.includes("speed")
+    ) {
       return {
         text: "Our core services & tech stack:\n\n• High-Converting React / Vite Websites\n• 3D Product Showcases & Interactive Storytelling\n• Custom E-Commerce & Catalogue Stores\n• Admin CMS & Client Portals\n• Guaranteed 100/100 Google Core Web Vitals & Technical SEO\n\nEvery project is built clean without heavy bloat.",
         actions: [
           { label: "Browse Portfolio", href: "/work" },
           { label: "Build Your Website", href: "/build-your-website" },
-          { label: "Chat on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, tell me more about your web development services." },
+          {
+            label: "Chat on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, tell me more about your web development services.",
+          },
         ],
       };
     }
 
     // 4. Delivery Timelines
-    if (q.includes("time") || q.includes("timeline") || q.includes("duration") || q.includes("days") || q.includes("weeks") || q.includes("how long") || q.includes("fast")) {
+    if (
+      q.includes("time") ||
+      q.includes("timeline") ||
+      q.includes("duration") ||
+      q.includes("days") ||
+      q.includes("weeks") ||
+      q.includes("how long") ||
+      q.includes("fast")
+    ) {
       return {
         text: "Our typical delivery timelines:\n\n• Basic / Landing Sites: 7 to 10 days\n• Multi-Page Business Websites: 2 to 3 weeks\n• Custom 3D & E-Commerce Platforms: 3 to 4 weeks\n\nWe work with clear sprint milestones so you can review live staging previews every step of the way.",
         actions: [
-          { label: "Plan Your Project Timeline", isWhatsApp: true, prefill: "Hi Scale Flow, I have a specific project deadline I'd like to discuss." },
+          {
+            label: "Plan Your Project Timeline",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I have a specific project deadline I'd like to discuss.",
+          },
           { label: "View Pricing & Scope", href: "/build-your-website" },
         ],
       };
     }
 
     // 5. Portfolio & Featured Work
-    if (q.includes("work") || q.includes("portfolio") || q.includes("project") || q.includes("client") || q.includes("example") || q.includes("case")) {
+    if (
+      q.includes("work") ||
+      q.includes("portfolio") ||
+      q.includes("project") ||
+      q.includes("client") ||
+      q.includes("example") ||
+      q.includes("case")
+    ) {
       return {
         text: "We have shipped over 25+ production websites across Automotive, Skincare, Architecture, Real Estate, Fashion, and Chartered Accountancy.\n\nFeatured showcases include BMW M4 Interactive Experience, VELORA Radiance Serum, and A&I Realty.",
         actions: [
           { label: "View Full Portfolio", href: "/work" },
-          { label: "Book a Demo on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I want to see relevant portfolio samples for my industry." },
+          {
+            label: "Book a Demo on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I want to see relevant portfolio samples for my industry.",
+          },
         ],
       };
     }
 
     // 6. Location / Office
-    if (q.includes("location") || q.includes("office") || q.includes("address") || q.includes("delhi") || q.includes("visit") || q.includes("where")) {
+    if (
+      q.includes("location") ||
+      q.includes("office") ||
+      q.includes("address") ||
+      q.includes("delhi") ||
+      q.includes("visit") ||
+      q.includes("where")
+    ) {
       return {
         text: `Our studio is located at:\n\n📍 ${settings.location || "3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi, Delhi 110001"}\n\nWe serve clients across India and globally.`,
         actions: [
           { label: "View Contact Page", href: "/contact" },
-          { label: "Schedule a Meeting on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I would like to schedule a call/meeting with your team." },
+          {
+            label: "Schedule a Meeting on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I would like to schedule a call/meeting with your team.",
+          },
         ],
       };
     }
 
     // 7. Contact / Phone / Email / WhatsApp
-    if (q.includes("contact") || q.includes("phone") || q.includes("email") || q.includes("call") || q.includes("whatsapp") || q.includes("number") || q.includes("talk")) {
+    if (
+      q.includes("contact") ||
+      q.includes("phone") ||
+      q.includes("email") ||
+      q.includes("call") ||
+      q.includes("whatsapp") ||
+      q.includes("number") ||
+      q.includes("talk")
+    ) {
       return {
         text: `You can reach our team directly via:\n\n• WhatsApp / Phone: ${settings.whatsapp || "+91 98737 21207"}\n• Email: ${settings.email || "business@joinscaleflow.in"}\n• Address: Connaught Place, New Delhi`,
         actions: [
-          { label: "Chat on WhatsApp", isWhatsApp: true, prefill: "Hi Scale Flow, I want to discuss a project with your team." },
-          { label: "Send an Email", href: `mailto:${settings.email || "business@joinscaleflow.in"}`, isExternal: true },
+          {
+            label: "Chat on WhatsApp",
+            isWhatsApp: true,
+            prefill: "Hi Scale Flow, I want to discuss a project with your team.",
+          },
+          {
+            label: "Send an Email",
+            href: `mailto:${settings.email || "business@joinscaleflow.in"}`,
+            isExternal: true,
+          },
         ],
       };
     }
@@ -162,7 +253,11 @@ export function Chatbot() {
     return {
       text: `Thanks for asking! I'd love to connect you directly with our lead web architect to discuss this in detail.\n\nYou can chat with us instantly on WhatsApp or check out our interactive quotation estimator:`,
       actions: [
-        { label: "Chat with Us on WhatsApp", isWhatsApp: true, prefill: `Hi Scale Flow, I have a question: "${query}"` },
+        {
+          label: "Chat with Us on WhatsApp",
+          isWhatsApp: true,
+          prefill: `Hi Scale Flow, I have a question: "${query}"`,
+        },
         { label: "Instant Price Estimator", href: "/build-your-website" },
       ],
     };
@@ -431,7 +526,10 @@ export function Chatbot() {
           <div className="border-t border-ivory/5 bg-ivory/[0.02] px-3 py-2 flex items-center justify-between text-xs text-grey">
             <span className="truncate">Need human assistance?</span>
             <a
-              href={whatsappLink(settings.whatsapp, "Hi Scale Flow, I would like to speak directly with your team.")}
+              href={whatsappLink(
+                settings.whatsapp,
+                "Hi Scale Flow, I would like to speak directly with your team.",
+              )}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"

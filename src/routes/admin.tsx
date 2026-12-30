@@ -14,6 +14,7 @@ import {
   Film,
   FolderKanban,
   Home,
+  Inbox,
   LogOut,
   MessageSquareQuote,
   Receipt,
@@ -81,6 +82,7 @@ function AdminLayout() {
 
   const navItems = [
     { to: "/admin", label: "Home", icon: Home, exact: true as const },
+    { to: "/admin/leads", label: "Leads", icon: Inbox },
     { to: "/admin/projects", label: "Projects", icon: FolderKanban, count: db.projects.length },
     { to: "/admin/blog", label: "Blog", icon: FileText },
     {

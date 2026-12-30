@@ -220,3 +220,23 @@ CREATE TABLE IF NOT EXISTS testimonials (
   updated_at VARCHAR(40) NOT NULL,
   INDEX idx_testimonials_published_order (published, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS leads (
+  id VARCHAR(64) PRIMARY KEY,
+  source VARCHAR(32) NOT NULL DEFAULT 'contact',
+  name VARCHAR(120) NOT NULL,
+  business VARCHAR(160) NOT NULL DEFAULT '',
+  phone VARCHAR(40) NOT NULL,
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  package_name VARCHAR(160) NOT NULL DEFAULT '',
+  estimated_budget VARCHAR(80) NOT NULL DEFAULT '',
+  goals_json JSON NULL,
+  features_json JSON NULL,
+  message TEXT NOT NULL,
+  reference_project VARCHAR(240) NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'new',
+  notes TEXT NULL,
+  created_at VARCHAR(40) NOT NULL,
+  updated_at VARCHAR(40) NOT NULL,
+  INDEX idx_leads_status_created (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

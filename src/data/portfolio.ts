@@ -1195,7 +1195,7 @@ const rawPortfolio: Project[] = [
     published: true,
     order: 35,
     sample: false,
-    updatedAt: now,
+    updatedAt: "2026-12-30T10:00:00.000Z",
   },
   {
     id: "pf-marmoza",
@@ -1237,7 +1237,7 @@ const rawPortfolio: Project[] = [
     published: true,
     order: 36,
     sample: false,
-    updatedAt: now,
+    updatedAt: "2026-12-30T10:00:00.000Z",
   },
 ];
 

@@ -16,7 +16,14 @@ function waitForInteractionOrIdle(): Promise<void> {
   if (cached) return Promise.resolve();
   if (!readyPromise) {
     readyPromise = new Promise<void>((resolve) => {
-      const events = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+      const events = [
+        "scroll",
+        "pointermove",
+        "pointerdown",
+        "touchstart",
+        "keydown",
+        "wheel",
+      ] as const;
       const done = () => {
         for (const ev of events) {
           window.removeEventListener(ev, done);
@@ -121,9 +128,19 @@ export function useReveal<T extends HTMLElement>(deps: unknown[] = []): RefObjec
                 : { y: 0, opacity: 1 };
         const trigger = { trigger: node, start: "top 85%", once: true };
         if (kind === "words") {
-          gsap.fromTo(node.querySelectorAll("[data-word]"), { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.06, scrollTrigger: trigger });
+          gsap.fromTo(
+            node.querySelectorAll("[data-word]"),
+            { yPercent: 110 },
+            { yPercent: 0, duration: 1.1, ease: "expo.out", stagger: 0.06, scrollTrigger: trigger },
+          );
         } else {
-          gsap.fromTo(node, from, { ...to, duration: kind === "fade" || !kind ? 1 : 1.4, ease: "expo.out", delay: Number(node.dataset["delay"] ?? 0), scrollTrigger: trigger });
+          gsap.fromTo(node, from, {
+            ...to,
+            duration: kind === "fade" || !kind ? 1 : 1.4,
+            ease: "expo.out",
+            delay: Number(node.dataset["delay"] ?? 0),
+            scrollTrigger: trigger,
+          });
         }
       });
     }, el);

@@ -55,7 +55,8 @@ export const AGENCY_SCHEMA = {
   ],
   address: {
     "@type": "PostalAddress",
-    streetAddress: "3rd Floor, 44, Regal Building, 69, Connaught Cir, Hanuman Road Area, Connaught Place",
+    streetAddress:
+      "3rd Floor, 44, Regal Building, 69, Connaught Cir, Hanuman Road Area, Connaught Place",
     addressLocality: "New Delhi",
     addressRegion: "Delhi",
     postalCode: "110001",
@@ -105,7 +106,8 @@ export const AGENCY_SCHEMA = {
         itemOffered: {
           "@type": "Service",
           name: "Startup & Basic Website Package",
-          description: "Fast-loading, high-converting digital presence designed for startups and businesses.",
+          description:
+            "Fast-loading, high-converting digital presence designed for startups and businesses.",
         },
         price: "15000",
         priceCurrency: "INR",
@@ -115,7 +117,8 @@ export const AGENCY_SCHEMA = {
         itemOffered: {
           "@type": "Service",
           name: "Business Pro & Portfolio Website",
-          description: "Multi-page website engineered to showcase work and drive qualified customer inquiries via WhatsApp and forms.",
+          description:
+            "Multi-page website engineered to showcase work and drive qualified customer inquiries via WhatsApp and forms.",
         },
         price: "15000",
         priceCurrency: "INR",
@@ -125,7 +128,8 @@ export const AGENCY_SCHEMA = {
         itemOffered: {
           "@type": "Service",
           name: "E-Commerce Website Development",
-          description: "Custom online storefronts with Indian payment gateway integrations (Razorpay/Stripe), product catalog, and WhatsApp order flow.",
+          description:
+            "Custom online storefronts with Indian payment gateway integrations (Razorpay/Stripe), product catalog, and WhatsApp order flow.",
         },
         price: "30000",
         priceCurrency: "INR",
@@ -135,7 +139,8 @@ export const AGENCY_SCHEMA = {
         itemOffered: {
           "@type": "Service",
           name: "3D Interactive Web Experiences",
-          description: "Art-directed bespoke design with real-time 3D, WebGL, smooth GSAP motion, and high-end brand perception.",
+          description:
+            "Art-directed bespoke design with real-time 3D, WebGL, smooth GSAP motion, and high-end brand perception.",
         },
         price: "40000",
         priceCurrency: "INR",

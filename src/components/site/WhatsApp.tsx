@@ -55,7 +55,9 @@ export function WhatsAppFab() {
       )}
     >
       <WhatsAppIcon className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />
-      <span className="ml-2 hidden whitespace-nowrap text-sm font-semibold [@media(hover:hover)]:group-hover:inline">Chat on WhatsApp</span>
+      <span className="ml-2 hidden whitespace-nowrap text-sm font-semibold [@media(hover:hover)]:group-hover:inline">
+        Chat on WhatsApp
+      </span>
       <span className="sr-only">Chat with Scale Flow on WhatsApp</span>
     </WhatsAppLink>
   );

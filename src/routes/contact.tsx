@@ -1,11 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Clock, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowUpRight, Check, Clock, MapPin, Phone, Send } from "lucide-react";
 import { useDB } from "@/data/store";
 import { Words } from "@/components/site/Words";
 import { btnLarge, btnLargeGhost, btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { useReveal } from "@/lib/motion";
 import { CONTACT_PAGE_SCHEMA, getBreadcrumbSchema } from "@/lib/seo-schema";
+import { submitLeadFn } from "@/lib/leads";
+import { trackEvent } from "@/lib/analytics";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -55,6 +58,58 @@ function Contact() {
   const digits = settings.whatsapp.replace(/\D/g, "");
   const display = "+" + digits.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
   const email = settings.email || "business@joinscaleflow.in";
+
+  const [form, setForm] = useState({
+    name: "",
+    business: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleInquirySubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (form.name.trim().length < 2) {
+      setFormError("Please enter your name.");
+      return;
+    }
+    if (!/^\+?[\d\s-]{8,18}$/.test(form.phone.trim())) {
+      setFormError("Please enter a valid phone / WhatsApp number.");
+      return;
+    }
+    if (form.message.trim().length < 5) {
+      setFormError("Please share a short summary of what you want to build.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await submitLeadFn({
+        data: {
+          source: "contact",
+          name: form.name.trim(),
+          business: form.business.trim(),
+          phone: form.phone.trim(),
+          email: form.email.trim(),
+          message: form.message.trim(),
+        },
+      });
+      trackEvent("generate_lead", {
+        event_category: "lead",
+        lead_source: "contact_form",
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : "Could not send inquiry. Please try WhatsApp.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -139,6 +194,125 @@ function Contact() {
                   Fast 7 to 14-day production turnaround
                 </li>
               </ul>
+            </div>
+
+            {/* Direct Project Inquiry Form (saved to MySQL leads table) */}
+            <div className="mt-10 border-t border-ivory/10 pt-8">
+              <span className="label-mono text-xs text-gold">Prefer a quick form?</span>
+              <h3 className="font-display mt-2 text-2xl text-ivory">Send Your Project Brief</h3>
+              {submitted ? (
+                <div
+                  role="status"
+                  className="mt-5 rounded-2xl border border-gold/30 bg-gold/10 p-6 text-sm text-ivory"
+                >
+                  <p className="flex items-center gap-2 font-semibold text-gold">
+                    <Check className="h-4 w-4" /> Brief received — we&apos;ll reach out shortly.
+                  </p>
+                  <p className="mt-2 text-ivory/75">
+                    Want an even faster reply? Continue directly on WhatsApp with your summary
+                    prefilled.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <WhatsAppLink
+                      source="contact_form_followup"
+                      message={`Hi Scale Flow, I'm ${form.name}${form.business ? ` from ${form.business}` : ""}. ${form.message}`}
+                      className={btnPrimary}
+                    >
+                      <WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp
+                    </WhatsAppLink>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setForm({ name: "", business: "", phone: "", email: "", message: "" });
+                      }}
+                      className="rounded-full border border-ivory/20 px-4 py-2 text-xs text-ivory/80 hover:border-gold hover:text-gold"
+                    >
+                      Send another inquiry
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleInquirySubmit}
+                  className="mt-5 grid gap-4 sm:grid-cols-2"
+                  noValidate
+                >
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs text-ivory/70">Your name *</span>
+                    <input
+                      type="text"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Full name"
+                      autoComplete="name"
+                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs text-ivory/70">Business / Brand</span>
+                    <input
+                      type="text"
+                      value={form.business}
+                      onChange={(e) => setForm({ ...form, business: e.target.value })}
+                      placeholder="Company or brand name"
+                      autoComplete="organization"
+                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs text-ivory/70">Phone / WhatsApp *</span>
+                    <input
+                      type="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="+91 98765 43210"
+                      autoComplete="tel"
+                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-xs text-ivory/70">Email (optional)</span>
+                    <input
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => setForm({ ...form, email: e.target.value })}
+                      placeholder="you@company.com"
+                      autoComplete="email"
+                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1.5 block text-xs text-ivory/70">Project details *</span>
+                    <textarea
+                      rows={3}
+                      required
+                      maxLength={1500}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      placeholder="Tell us what kind of website you need, timeline, or any reference links..."
+                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                    />
+                  </label>
+                  {formError && (
+                    <p role="alert" className="text-xs text-coral sm:col-span-2">
+                      {formError}
+                    </p>
+                  )}
+                  <div className="sm:col-span-2">
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className={btnPrimary + " w-full sm:w-auto disabled:opacity-50"}
+                    >
+                      <Send className="h-4 w-4" />
+                      {submitting ? "Sending..." : "Submit Inquiry"}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
 

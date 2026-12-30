@@ -22,6 +22,8 @@ let blogInitialized = false;
 let blogInitPromise: Promise<void> | null = null;
 let cmsInitialized = false;
 let cmsInitPromise: Promise<void> | null = null;
+let leadsInitialized = false;
+let leadsInitPromise: Promise<void> | null = null;
 
 function getDatabaseUrl(): string | null {
   const raw = process.env["DATABASE_URL"];
@@ -51,6 +53,8 @@ function getPool(): Pool | null {
     blogInitPromise = null;
     cmsInitialized = false;
     cmsInitPromise = null;
+    leadsInitialized = false;
+    leadsInitPromise = null;
   }
   return pool;
 }
@@ -366,7 +370,7 @@ export async function getCmsData(
   const keysToFetch = includeMedia ? CMS_KEYS : CMS_KEYS.filter((k) => k !== "media");
   const placeholders = keysToFetch.map(() => "?").join(",");
   const [rows] = await db.query<CmsRow[]>(
-    `SELECT section_key, payload FROM cms_sections WHERE section_key IN (${placeholders})`,
+    `SELECT section_key, payload, updated_at FROM cms_sections WHERE section_key IN (${placeholders})`,
     keysToFetch,
   );
 
@@ -376,26 +380,40 @@ export async function getCmsData(
     if (!CMS_KEYS.includes(key)) continue;
     try {
       const parsed = JSON.parse(row.payload);
-      if (
-        key === "projects" &&
-        Array.isArray(parsed) &&
-        parsed.length > 0 &&
-        parsed.every(
-          (p: { published?: boolean; featured?: boolean }) => !p?.published && !p?.featured,
-        )
-      ) {
-        const seedMap = new Map(seed.projects.map((sp) => [sp.id, sp]));
-        const healed = parsed.map((p: Record<string, unknown>) => {
-          const sp = seedMap.get(String(p["id"] ?? ""));
-          return sp
-            ? { ...p, published: sp.published, featured: sp.featured }
-            : { ...p, published: true };
-        });
-        out.projects = healed as DB["projects"];
-        await db.query(
-          "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'projects'",
-          [JSON.stringify(healed), new Date().toISOString()],
+      if (key === "projects" && Array.isArray(parsed)) {
+        let projectList = parsed as DB["projects"];
+        let changed = false;
+
+        if (projectList.length > 0 && projectList.every((p) => !p?.published && !p?.featured)) {
+          const seedMap = new Map(seed.projects.map((sp) => [sp.id, sp]));
+          projectList = projectList.map((p) => {
+            const sp = seedMap.get(String(p?.id ?? ""));
+            return sp
+              ? { ...p, published: sp.published, featured: sp.featured }
+              : { ...p, published: true };
+          });
+          changed = true;
+        }
+
+        // Safely append newly shipped seed projects that are newer than the saved MySQL row
+        // (respects owner deletions because any Admin edit advances row.updated_at).
+        const existingIds = new Set(projectList.map((p) => p?.id));
+        const rowUpdatedAt = String(row.updated_at ?? "");
+        const newSeedProjects = seed.projects.filter(
+          (sp) => !existingIds.has(sp.id) && sp.updatedAt > rowUpdatedAt,
         );
+        if (newSeedProjects.length > 0) {
+          projectList = [...projectList, ...newSeedProjects];
+          changed = true;
+        }
+
+        out.projects = projectList;
+        if (changed) {
+          await db.query(
+            "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'projects'",
+            [JSON.stringify(projectList), new Date().toISOString()],
+          );
+        }
       } else {
         (out as Record<CmsSectionKey, unknown>)[key] = parsed;
       }
@@ -683,4 +701,220 @@ export async function reorderBlogPosts(id: string, dir: -1 | 1): Promise<BlogPos
     await db.query("UPDATE blog_posts SET sort_order = ? WHERE id = ?", [p.order, p.id]);
   }
   return reordered;
+}
+
+export type LeadSource = "calculator" | "contact";
+export type LeadStatus = "new" | "contacted" | "converted" | "archived";
+
+export interface LeadRecord {
+  id: string;
+  source: LeadSource;
+  name: string;
+  business: string;
+  phone: string;
+  email: string;
+  packageName: string;
+  estimatedBudget: string;
+  goals: string[];
+  features: string[];
+  message: string;
+  referenceProject?: string | undefined;
+  status: LeadStatus;
+  notes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LeadInput {
+  source: LeadSource;
+  name: string;
+  business?: string | undefined;
+  phone: string;
+  email?: string | undefined;
+  packageName?: string | undefined;
+  estimatedBudget?: string | undefined;
+  goals?: string[] | undefined;
+  features?: string[] | undefined;
+  message?: string | undefined;
+  referenceProject?: string | undefined;
+}
+
+interface LeadRow extends RowDataPacket {
+  id: string;
+  source: string;
+  name: string;
+  business: string;
+  phone: string;
+  email: string;
+  package_name: string;
+  estimated_budget: string;
+  goals_json: string | string[] | null;
+  features_json: string | string[] | null;
+  message: string;
+  reference_project: string | null;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+function parseStringArray(val: string | string[] | null): string[] {
+  if (Array.isArray(val)) return val.map(String);
+  if (typeof val === "string") {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) return parsed.map(String);
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function rowToLead(row: LeadRow): LeadRecord {
+  const src: LeadSource = row.source === "calculator" ? "calculator" : "contact";
+  const st: LeadStatus =
+    row.status === "contacted" || row.status === "converted" || row.status === "archived"
+      ? row.status
+      : "new";
+  return {
+    id: row.id,
+    source: src,
+    name: row.name,
+    business: row.business || "",
+    phone: row.phone,
+    email: row.email || "",
+    packageName: row.package_name || "",
+    estimatedBudget: row.estimated_budget || "",
+    goals: parseStringArray(row.goals_json),
+    features: parseStringArray(row.features_json),
+    message: row.message || "",
+    referenceProject: row.reference_project ?? undefined,
+    status: st,
+    notes: row.notes || "",
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+async function ensureLeadsTable(db: Pool): Promise<void> {
+  if (leadsInitialized) return;
+  if (leadsInitPromise) return leadsInitPromise;
+
+  leadsInitPromise = (async () => {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS leads (
+        id VARCHAR(64) PRIMARY KEY,
+        source VARCHAR(32) NOT NULL DEFAULT 'contact',
+        name VARCHAR(120) NOT NULL,
+        business VARCHAR(160) NOT NULL DEFAULT '',
+        phone VARCHAR(40) NOT NULL,
+        email VARCHAR(190) NOT NULL DEFAULT '',
+        package_name VARCHAR(160) NOT NULL DEFAULT '',
+        estimated_budget VARCHAR(80) NOT NULL DEFAULT '',
+        goals_json JSON NULL,
+        features_json JSON NULL,
+        message TEXT NOT NULL,
+        reference_project VARCHAR(240) NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'new',
+        notes TEXT NULL,
+        created_at VARCHAR(40) NOT NULL,
+        updated_at VARCHAR(40) NOT NULL,
+        INDEX idx_leads_status_created (status, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+    `);
+    leadsInitialized = true;
+  })().catch((err) => {
+    leadsInitPromise = null;
+    throw err;
+  });
+
+  return leadsInitPromise;
+}
+
+export async function createLead(
+  input: LeadInput,
+): Promise<{ saved: boolean; id: string; source: "mysql" | "none" }> {
+  const id = `lead_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const db = getPool();
+  if (!db) {
+    return { saved: false, id, source: "none" };
+  }
+  await ensureLeadsTable(db);
+  const now = new Date().toISOString();
+  await db.query(
+    `INSERT INTO leads
+     (id, source, name, business, phone, email, package_name, estimated_budget, goals_json, features_json, message, reference_project, status, notes, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'new', '', ?, ?)`,
+    [
+      id,
+      input.source,
+      input.name.trim().slice(0, 120),
+      (input.business ?? "").trim().slice(0, 160),
+      input.phone.trim().slice(0, 40),
+      (input.email ?? "").trim().slice(0, 190),
+      (input.packageName ?? "").trim().slice(0, 160),
+      (input.estimatedBudget ?? "").trim().slice(0, 80),
+      JSON.stringify(input.goals ?? []),
+      JSON.stringify(input.features ?? []),
+      (input.message ?? "").trim().slice(0, 2000),
+      input.referenceProject ? input.referenceProject.trim().slice(0, 240) : null,
+      now,
+      now,
+    ],
+  );
+  return { saved: true, id, source: "mysql" };
+}
+
+export async function listLeads(): Promise<{ leads: LeadRecord[]; source: "mysql" | "none" }> {
+  const db = getPool();
+  if (!db) {
+    return { leads: [], source: "none" };
+  }
+  await ensureLeadsTable(db);
+  const [rows] = await db.query<LeadRow[]>(
+    "SELECT * FROM leads ORDER BY created_at DESC LIMIT 500",
+  );
+  return { leads: rows.map(rowToLead), source: "mysql" };
+}
+
+export async function updateLead(
+  id: string,
+  patch: { status?: LeadStatus | undefined; notes?: string | undefined },
+): Promise<void> {
+  const db = getPool();
+  if (!db) {
+    throw new Error("Hostinger MySQL DATABASE_URL is not configured on this server.");
+  }
+  await ensureLeadsTable(db);
+  const now = new Date().toISOString();
+  if (patch.status !== undefined && patch.notes !== undefined) {
+    await db.query("UPDATE leads SET status = ?, notes = ?, updated_at = ? WHERE id = ?", [
+      patch.status,
+      patch.notes.slice(0, 2000),
+      now,
+      id,
+    ]);
+  } else if (patch.status !== undefined) {
+    await db.query("UPDATE leads SET status = ?, updated_at = ? WHERE id = ?", [
+      patch.status,
+      now,
+      id,
+    ]);
+  } else if (patch.notes !== undefined) {
+    await db.query("UPDATE leads SET notes = ?, updated_at = ? WHERE id = ?", [
+      patch.notes.slice(0, 2000),
+      now,
+      id,
+    ]);
+  }
+}
+
+export async function deleteLead(id: string): Promise<void> {
+  const db = getPool();
+  if (!db) {
+    throw new Error("Hostinger MySQL DATABASE_URL is not configured on this server.");
+  }
+  await ensureLeadsTable(db);
+  await db.query("DELETE FROM leads WHERE id = ?", [id]);
 }
