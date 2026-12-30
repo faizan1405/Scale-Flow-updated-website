@@ -19,7 +19,7 @@ interface Message {
   id: string;
   sender: "bot" | "user";
   text: string;
-  actions?: ActionButton[];
+  actions?: ActionButton[] | undefined;
   timestamp: Date;
 }
 

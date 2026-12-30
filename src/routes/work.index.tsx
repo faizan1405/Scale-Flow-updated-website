@@ -5,15 +5,17 @@ import { byOrder, useDB } from "@/data/store";
 import { inCategory, kindLabel, matchesQuery } from "@/data/portfolio-utils";
 import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
-import { useGsapEffect, useReveal } from "@/lib/motion";
+import { prefersReducedMotion, useGsapEffect, useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
 
 export const Route = createFileRoute("/work/")({
-  validateSearch: (search: Record<string, unknown>): { category?: string; q?: string } => ({
-    category: typeof search.category === "string" ? search.category : undefined,
-    q: typeof search.q === "string" ? search.q : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { category?: string; q?: string } => {
+    const out: { category?: string; q?: string } = {};
+    if (typeof search["category"] === "string") out.category = search["category"];
+    if (typeof search["q"] === "string") out.q = search["q"];
+    return out;
+  },
   head: () => ({
     meta: [
       { title: "Website Design Portfolio & Client Case Studies | Scale Flow India" },
@@ -106,7 +108,22 @@ function Work() {
   );
 
   const setSearch = (next: { category?: string | undefined; q?: string | undefined }) =>
-    navigate({ search: (s) => ({ ...s, ...next }), replace: true, resetScroll: false });
+    navigate({
+      search: (s) => {
+        const merged: { category?: string; q?: string } = { ...s };
+        if ("category" in next) {
+          if (next.category === undefined) delete merged.category;
+          else merged.category = next.category;
+        }
+        if ("q" in next) {
+          if (next.q === undefined) delete merged.q;
+          else merged.q = next.q;
+        }
+        return merged;
+      },
+      replace: true,
+      resetScroll: false,
+    });
 
   const breadcrumb = [
     { name: "Home", path: "/" },

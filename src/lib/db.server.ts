@@ -467,7 +467,7 @@ async function ensureBlogTable(db: Pool): Promise<void> {
     }
 
     const [rows] = await db.query<RowDataPacket[]>("SELECT COUNT(*) AS cnt FROM blog_posts");
-    const count = Number(rows[0]?.cnt ?? 0);
+    const count = Number(rows[0]?.["cnt"] ?? 0);
     if (count === 0 && seed.posts.length > 0) {
       for (const p of seed.posts) {
         await db.query(

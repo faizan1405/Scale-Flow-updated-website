@@ -306,7 +306,11 @@ export function useContentMeta(): ContentMeta {
   return useSyncExternalStore(subscribe, getMeta, () => emptyMeta);
 }
 
-let cachedStatus = { source: dbSource, syncState, syncError };
+let cachedStatus: { source: DbSource; syncState: SyncState; syncError: string | null } = {
+  source: dbSource,
+  syncState,
+  syncError,
+};
 function getSyncSnapshot() {
   if (
     cachedStatus.source !== dbSource ||

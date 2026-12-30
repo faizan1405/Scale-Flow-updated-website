@@ -21,9 +21,8 @@ import { normalizePhone } from "@/lib/quote";
 type SettingsTab = "general" | "homepage";
 
 export const Route = createFileRoute("/admin/settings")({
-  validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab } => ({
-    tab: search["tab"] === "homepage" ? "homepage" : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { tab?: SettingsTab } =>
+    search["tab"] === "homepage" ? { tab: "homepage" } : {},
   component: Settings,
 });
 

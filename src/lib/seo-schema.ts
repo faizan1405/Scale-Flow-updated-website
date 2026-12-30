@@ -266,7 +266,7 @@ export function getProjectSchema(project: {
   title: string;
   summary: string;
   slug: string;
-  coverImage?: string;
+  coverImage?: string | undefined;
 }) {
   return {
     "@context": "https://schema.org",

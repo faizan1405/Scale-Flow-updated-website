@@ -1,8 +1,8 @@
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig, type LovableViteTanstackOptions } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   nitro: {
-    preset: process.env["NITRO_PRESET"] || (process.env.VERCEL ? "vercel" : "node-server"),
+    preset: process.env["NITRO_PRESET"] || (process.env["VERCEL"] ? "vercel" : "node-server"),
     compressPublicAssets: true,
     routeRules: {
       "/assets/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
@@ -13,7 +13,7 @@ export default defineConfig({
       "/favicon*": { headers: { "cache-control": "public, max-age=604800" } },
       "/apple-touch-icon.png": { headers: { "cache-control": "public, max-age=604800" } },
     },
-  },
+  } as NonNullable<LovableViteTanstackOptions["nitro"]>,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

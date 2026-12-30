@@ -20,9 +20,8 @@ import { cn } from "@/lib/utils";
 import { CALCULATOR_SCHEMA, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schema";
 
 export const Route = createFileRoute("/build-your-website")({
-  validateSearch: (search: Record<string, unknown>): { ref?: string } => ({
-    ref: typeof search.ref === "string" ? search.ref : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { ref?: string } =>
+    typeof search["ref"] === "string" ? { ref: search["ref"] } : {},
   head: () => ({
     meta: [
       { title: "Website Cost Calculator India | Instant Website Price Estimate in ₹ — Scale Flow" },
