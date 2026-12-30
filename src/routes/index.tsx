@@ -248,7 +248,7 @@ function SelectedWork({ projects }: { projects: Project[] }) {
     );
     el.querySelectorAll("[data-idx]").forEach((n) => io.observe(n));
     return () => io.disconnect();
-  }, [projects.length]);
+  }, [projects.length, ref]);
   const glow = (p?: Project) => (p ? (p.ambient ?? p.palette.accent) : "transparent");
   const current = projects[lit];
   return (

@@ -237,6 +237,13 @@ describe("imported portfolio", () => {
     expect(veloraEcom?.screenshots).toContain("/projects/sf-velora-ecom-d.jpg");
     expect(veloraEcom?.mobileScreenshots).toContain("/projects/sf-velora-ecom-m.jpg");
 
+    const platinum = portfolio.find((p) => p.slug === "platinum-gym-shahadra");
+    expect(platinum?.coverImage).toBe("/projects/sf-platinum-gym-d.jpg");
+    expect(platinum?.screenshots).toContain("/projects/sf-platinum-gym-d.jpg");
+    expect(platinum?.mobileScreenshots).toContain("/projects/sf-platinum-gym-m.jpg");
+
+    expect(portfolio.every((p) => p.screenshots.length > 0)).toBe(true);
+
     const marmoza = portfolio.find((p) => p.slug === "marmoza");
     expect(marmoza).toBeDefined();
     expect(marmoza?.liveUrl).toBe("https://marmoza.joinscaleflow.in/");
