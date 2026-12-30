@@ -1,6 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FileDown, Info, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Box,
+  Briefcase,
+  Check,
+  Code2,
+  FileDown,
+  Image as ImageIcon,
+  Info,
+  LayoutTemplate,
+  ShoppingBag,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { byOrder, useDB } from "@/data/store";
 import { Words } from "@/components/site/Words";
 import { WhatsAppIcon } from "@/components/site/WhatsApp";
@@ -69,7 +83,15 @@ export const Route = createFileRoute("/build-your-website")({
   component: Builder,
 });
 
-const STEPS = ["Website type", "Goals", "Functionality", "Estimate", "Send"];
+const STEPS = ["Type", "Goals", "Features", "Estimate", "Send"];
+const PKG_ICONS: Record<string, LucideIcon> = {
+  basic: LayoutTemplate,
+  business: Briefcase,
+  portfolio: ImageIcon,
+  ecommerce: ShoppingBag,
+  "3d": Box,
+  app: Code2,
+};
 
 /** Goals guide which features are highlighted as recommended. They never select anything automatically. */
 const GOALS: { label: string; suggests: string[] }[] = [
@@ -273,16 +295,28 @@ function Builder() {
       className="surface-light min-h-screen px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32"
     >
       <div className="mx-auto max-w-7xl">
-        <p className="label-mono mb-6 text-grey">Quotation studio</p>
-        <Words
-          as="h1"
-          text="Shape The Website Your Business Needs."
-          italicLast
-          className="font-display block max-w-5xl t-display"
-        />
-        <p className="mt-6 max-w-lg text-lg text-ivory/65">
-          Start with what you want to achieve. We'll shape the right functionality around it.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <p className="label-mono mb-4 text-gold">Free estimate · takes 2 minutes</p>
+            <Words
+              as="h1"
+              text="Get your website price in 2 minutes."
+              italicLast
+              className="font-display block t-display"
+            />
+            <p className="mt-4 text-base text-ivory/65">
+              Pick a type, tick what you need, and see your price instantly. Download it as a PDF or
+              send it to us on WhatsApp.
+            </p>
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {["No obligation", "Instant PDF quote", "Reply on WhatsApp"].map((t) => (
+              <li key={t} className="chip">
+                <Check className="h-3.5 w-3.5 text-gold" /> {t}
+              </li>
+            ))}
+          </ul>
+        </div>
         {refProject && (
           <p className="mt-6 inline-flex rounded-full border border-gold/40 px-4 py-2 text-sm text-gold">
             Reference project: {refProject.title}
@@ -290,47 +324,55 @@ function Builder() {
         )}
 
         <div ref={top} className="scroll-mt-28" />
-        <ol className="mt-10 grid grid-cols-5 gap-2" aria-label="Progress">
+        <ol
+          className="card-soft mt-8 flex items-center gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="Progress"
+        >
           {STEPS.map((s, i) => (
-            <li key={s}>
+            <li key={s} className="flex flex-1 items-center">
               <button
                 type="button"
                 disabled={i > step}
                 onClick={() => go(i)}
                 aria-label={`Step ${i + 1}: ${s}`}
-                className="w-full text-left disabled:cursor-not-allowed"
                 aria-current={i === step ? "step" : undefined}
+                className={cn(
+                  "flex w-full items-center justify-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed",
+                  i === step
+                    ? "bg-ivory text-midnight"
+                    : i < step
+                      ? "text-ivory hover:bg-navy"
+                      : "text-ivory/40",
+                )}
               >
-                <span className="block h-0.5 w-full overflow-hidden bg-ivory/12">
-                  <span
-                    className={cn(
-                      "block h-full bg-gold transition-transform duration-700 ease-out origin-left",
-                      i <= step ? "scale-x-100" : "scale-x-0",
-                    )}
-                  />
-                </span>
                 <span
                   className={cn(
-                    "label-mono mt-3 hidden md:block",
-                    i === step ? "text-ivory" : "text-grey",
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    i === step
+                      ? "bg-gold text-white"
+                      : i < step
+                        ? "bg-gold/15 text-gold"
+                        : "bg-navy text-ivory/40",
                   )}
                 >
-                  {String(i + 1).padStart(2, "0")} {s}
+                  {i < step ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                </span>
+                <span
+                  className={cn("whitespace-nowrap", i === step ? "inline" : "hidden md:inline")}
+                >
+                  {s}
                 </span>
               </button>
             </li>
           ))}
         </ol>
-        <p className="label-mono mt-3 text-ivory md:hidden">
-          Step {step + 1} / 5 — {STEPS[step]}
-        </p>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-12">
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-8">
             <div ref={panel} key={step}>
               {step === 0 && (
                 <fieldset>
-                  <legend className="font-display mb-8 t-h3">What are you trying to build?</legend>
+                  <legend className="font-display mb-5 t-h3">What are you trying to build?</legend>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {packages.map((p, i) => {
                       const on = p.id === pkgId;
@@ -344,14 +386,22 @@ function Builder() {
                           }}
                           aria-pressed={on}
                           className={cn(
-                            "select-card group relative overflow-hidden rounded-2xl border p-6 text-left transition-all duration-500 md:p-7",
+                            "select-card group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 md:p-6",
                             on
                               ? "border-gold bg-card shadow-deep"
                               : "border-ivory/10 bg-card shadow-[var(--shadow-soft)] hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep",
                           )}
                         >
-                          <span className="label-mono text-grey">
-                            {String(i + 1).padStart(2, "0")}
+                          <span
+                            className={cn(
+                              "flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
+                              on ? "bg-gold text-white" : "bg-gold/10 text-gold",
+                            )}
+                          >
+                            {(() => {
+                              const I = PKG_ICONS[p.id] ?? LayoutTemplate;
+                              return <I className="h-5 w-5" />;
+                            })()}
                           </span>
                           <span
                             className={cn(
@@ -363,11 +413,11 @@ function Builder() {
                           >
                             {on && <Check className="h-4 w-4" />}
                           </span>
-                          <span className="font-display mt-8 block text-2xl md:text-3xl">
+                          <span className="font-display mt-5 block text-xl md:text-2xl">
                             {p.name}
                           </span>
                           <span className="mt-2 block text-sm text-ivory/60">{p.tagline}</span>
-                          <span className="mt-6 block text-sm font-semibold text-gold">
+                          <span className="mt-4 inline-flex rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
                             {p.price !== null ? `From ${formatINR(p.price)}` : "Custom quotation"}
                           </span>
                         </button>
@@ -713,14 +763,22 @@ function Builder() {
               )}
             </div>
 
-            <div className="mt-12 flex justify-between gap-3">
+            <div className="sticky bottom-3 z-30 mr-16 mt-10 flex items-center justify-between gap-3 rounded-full border border-ivory/10 bg-white/90 p-2 shadow-deep backdrop-blur-xl md:static md:mr-0 md:mt-12 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
               <button
                 onClick={() => go(step - 1)}
                 disabled={step === 0}
-                className={cn(btnGhost, "disabled:invisible")}
+                className={cn(btnGhost, "!px-4 disabled:invisible md:!px-6")}
               >
-                <ArrowLeft className="h-4 w-4" /> Back
+                <ArrowLeft className="h-4 w-4" /> <span className="hidden sm:inline">Back</span>
               </button>
+              {pkg && (
+                <span className="text-center text-xs leading-tight text-ivory/60 md:hidden">
+                  Estimate
+                  <span className="block text-sm font-bold text-ivory">
+                    {quote.total !== null ? formatINR(quote.total) : "Custom"}
+                  </span>
+                </span>
+              )}
               {step < 4 && (
                 <button
                   onClick={() => go(step + 1)}
@@ -734,59 +792,66 @@ function Builder() {
             </div>
           </div>
 
-          <aside className="lg:col-span-4" aria-label="Live estimate">
-            <div className="card-soft p-6 shadow-deep lg:sticky lg:top-28">
-              <p className="label-mono text-grey">Live estimate</p>
-              {pkg ? (
-                <>
-                  <ul className="mt-5 space-y-3 text-sm">
-                    <li className="flex justify-between gap-4 font-semibold">
-                      <span>{pkg.name}</span>
-                      <span className="font-mono">
-                        {pkg.price !== null ? formatINR(pkg.price) : "Custom"}
-                      </span>
-                    </li>
-                    {quote.included.map((f) => (
-                      <li key={f.id} className="flex justify-between gap-4 text-ivory/50">
-                        <span>{f.name}</span>
-                        <span className="font-mono text-xs">Included</span>
-                      </li>
-                    ))}
-                    {quote.addons.map((a) => (
-                      <li key={a.id} className="flex justify-between gap-4">
-                        <span>{a.name}</span>
-                        <span className="font-mono text-ivory/70">
-                          {a.price !== null ? `+ ${formatINR(a.price)}` : "Custom"}
+          <aside className="hidden lg:col-span-4 lg:block" aria-label="Live estimate">
+            <div className="card-soft overflow-hidden p-0 shadow-deep lg:sticky lg:top-28">
+              <div className="relative overflow-hidden bg-[linear-gradient(135deg,oklch(0.95_0.035_75),oklch(0.985_0.01_85))] px-6 py-5">
+                <p className="flex items-center gap-2 text-sm font-semibold">
+                  <Sparkles className="h-4 w-4 text-gold" /> Live estimate
+                </p>
+                <p className="mt-0.5 text-xs text-ivory/55">Updates as you choose</p>
+              </div>
+              <div className="p-6 pt-5">
+                {pkg ? (
+                  <>
+                    <ul className="mt-5 space-y-3 text-sm">
+                      <li className="flex justify-between gap-4 font-semibold">
+                        <span>{pkg.name}</span>
+                        <span className="font-mono">
+                          {pkg.price !== null ? formatINR(pkg.price) : "Custom"}
                         </span>
                       </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 border-t border-ivory/10 pt-5">
-                    {quote.addonsTotal > 0 && (
-                      <p className="flex justify-between text-sm text-ivory/60">
-                        <span>Add-ons</span>
-                        <span className="font-mono">{formatINR(quote.addonsTotal)}</span>
+                      {quote.included.map((f) => (
+                        <li key={f.id} className="flex justify-between gap-4 text-ivory/50">
+                          <span>{f.name}</span>
+                          <span className="font-mono text-xs">Included</span>
+                        </li>
+                      ))}
+                      {quote.addons.map((a) => (
+                        <li key={a.id} className="flex justify-between gap-4">
+                          <span>{a.name}</span>
+                          <span className="font-mono text-ivory/70">
+                            {a.price !== null ? `+ ${formatINR(a.price)}` : "Custom"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 border-t border-ivory/10 pt-5">
+                      {quote.addonsTotal > 0 && (
+                        <p className="flex justify-between text-sm text-ivory/60">
+                          <span>Add-ons</span>
+                          <span className="font-mono">{formatINR(quote.addonsTotal)}</span>
+                        </p>
+                      )}
+                      <p className="label-mono mt-4 text-grey">
+                        {quote.total !== null ? "Estimated total" : "Estimate"}
                       </p>
-                    )}
-                    <p className="label-mono mt-4 text-grey">
-                      {quote.total !== null ? "Estimated total" : "Estimate"}
-                    </p>
-                    {quote.total !== null ? (
-                      <AnimatedPrice value={quote.total} />
-                    ) : (
-                      <p className="font-display mt-1 text-3xl text-gold">Custom quotation</p>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <p className="mt-4 text-sm text-ivory/80">
-                  Choose a website type to start your estimate.
+                      {quote.total !== null ? (
+                        <AnimatedPrice value={quote.total} />
+                      ) : (
+                        <p className="font-display mt-1 text-3xl text-gold">Custom quotation</p>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <p className="mt-4 text-sm text-ivory/80">
+                    Choose a website type to start your estimate.
+                  </p>
+                )}
+                <p className="mt-6 flex gap-2 text-xs text-grey">
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> This is an initial estimate.
+                  Final pricing is confirmed after discussing your project requirements.
                 </p>
-              )}
-              <p className="mt-6 flex gap-2 text-xs text-grey">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" /> This is an initial estimate. Final
-                pricing is confirmed after discussing your project requirements.
-              </p>
+              </div>
             </div>
           </aside>
         </div>

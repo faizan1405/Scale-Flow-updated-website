@@ -90,29 +90,35 @@ export function Footer() {
               </span>
               Taking new projects
             </span>
-            <div className="mt-6 flex gap-2">
+            <div className="mt-6 flex gap-3">
               <a
                 href="https://www.instagram.com/scaleflow07"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Scale Flow on Instagram"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-gold hover:text-gold"
+                className="flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-[0_10px_24px_-10px_rgba(214,41,118,0.7)] transition-transform hover:-translate-y-0.5"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+                }}
               >
-                <Instagram className="h-4 w-4" />
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
+                  <path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
+                </svg>
               </a>
               <WhatsAppLink
                 message="Hi Scale Flow, I want a website developed."
                 aria-label="Chat with Scale Flow on WhatsApp"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-whatsapp hover:text-whatsapp"
+                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#25D366] text-white shadow-[0_10px_24px_-10px_rgba(37,211,102,0.8)] transition-transform hover:-translate-y-0.5"
               >
-                <WhatsAppIcon className="h-4 w-4" />
+                <WhatsAppIcon className="h-5 w-5" />
               </WhatsAppLink>
               <a
                 href={`mailto:${email}`}
                 aria-label="Email Scale Flow"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-gold hover:text-gold"
+                className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EA4335] text-white shadow-[0_10px_24px_-10px_rgba(234,67,53,0.7)] transition-transform hover:-translate-y-0.5"
               >
-                <Mail className="h-4 w-4" />
+                <Mail className="h-5 w-5" />
               </a>
             </div>
           </div>
@@ -192,6 +198,12 @@ export function Footer() {
               )}
             </ul>
           </div>
+        </div>
+
+        <div aria-hidden className="relative select-none overflow-hidden pb-2">
+          <p className="footer-wordmark font-display text-center leading-[0.8] tracking-[-0.06em]">
+            SCALE FLOW
+          </p>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-ivory/10 py-6 pr-16 text-xs text-grey md:flex-row md:items-center md:justify-between">

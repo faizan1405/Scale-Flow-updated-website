@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type React from "react";
 import {
   ArrowDown,
@@ -13,6 +13,7 @@ import {
   ChevronDown,
   MapPin,
   Quote,
+  Repeat,
   Rocket,
   Sparkles,
   Star,
@@ -25,7 +26,7 @@ import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
 import { SlideLabel, btnGhost, btnLarge, btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppLink } from "@/components/site/WhatsApp";
-import { useReveal } from "@/lib/motion";
+import { prefersReducedMotion, useReveal } from "@/lib/motion";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 import { HOMEPAGE_FAQS, HOMEPAGE_FAQ_SCHEMA } from "@/lib/seo-schema";
@@ -165,13 +166,23 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <p data-hero-label className="chip mb-7">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60" />
-              <span className="relative h-2 w-2 rounded-full bg-whatsapp" />
+          <div
+            data-hero-label
+            className="mb-7 inline-flex flex-wrap items-center gap-1 rounded-full border border-ivory/10 bg-white/80 p-1 pr-4 text-xs font-medium text-ivory/70 shadow-[var(--shadow-soft)] backdrop-blur"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full bg-whatsapp/12 px-3 py-1.5 font-semibold text-[oklch(0.42_0.12_150)]">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60" />
+                <span className="relative h-2 w-2 rounded-full bg-whatsapp" />
+              </span>
+              Taking new projects
             </span>
-            5+ years · Connaught Place, New Delhi · Taking new projects
-          </p>
+            <span className="px-2 font-semibold text-ivory">5+ years</span>
+            <span className="hidden h-3 w-px bg-ivory/15 sm:block" />
+            <span className="hidden items-center gap-1 px-2 sm:inline-flex">
+              <MapPin className="h-3.5 w-3.5 text-gold" /> Connaught Place, New Delhi
+            </span>
+          </div>
           <Words
             id="hero-title"
             as="h1"
@@ -207,24 +218,45 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
           <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
           <div
             aria-hidden
-            className="chip animate-float absolute -left-3 top-[6%] z-20 hidden !py-2 shadow-deep sm:inline-flex"
+            className="animate-float absolute -left-4 top-[4%] z-20 hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/85 py-2.5 pl-2.5 pr-4 shadow-deep backdrop-blur-xl sm:flex"
           >
-            <span className="flex text-gold">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-current" />
+            <span className="flex -space-x-2">
+              {[
+                ["SG", "oklch(0.62 0.12 65)"],
+                ["PA", "oklch(0.58 0.1 30)"],
+                ["CS", "oklch(0.55 0.08 200)"],
+              ].map(([t, c]) => (
+                <span
+                  key={t}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-[10px] font-bold text-white"
+                  style={{ background: c }}
+                >
+                  {t}
+                </span>
               ))}
             </span>
-            <span className="font-semibold text-ivory">5.0</span> client rating
+            <span>
+              <span className="flex items-center gap-1.5">
+                <span className="flex text-[#F5A623]">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-3.5 w-3.5 fill-current" />
+                  ))}
+                </span>
+                <span className="text-sm font-bold text-ivory">5.0</span>
+              </span>
+              <span className="block text-[11px] text-ivory/60">50+ clients came back to us</span>
+            </span>
           </div>
           <div
             aria-hidden
-            className="chip animate-float absolute -left-6 bottom-[22%] z-20 hidden !py-2 shadow-deep [animation-delay:-3s] md:inline-flex"
+            className="animate-float absolute -left-6 bottom-[20%] z-20 hidden items-center gap-3 rounded-2xl border border-white/70 bg-white/85 py-2.5 pl-2.5 pr-4 shadow-deep backdrop-blur-xl [animation-delay:-3s] md:flex"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-whatsapp/15 text-whatsapp">
-              <Rocket className="h-3.5 w-3.5" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[linear-gradient(135deg,oklch(0.75_0.12_70),oklch(0.55_0.1_55))] text-white">
+              <Rocket className="h-4 w-4" />
             </span>
             <span>
-              Live in <span className="font-semibold text-ivory">7–14 days</span>
+              <span className="block text-[11px] text-ivory/55">Average delivery</span>
+              <span className="block text-sm font-bold text-ivory">7–14 days</span>
             </span>
           </div>
         </div>
@@ -233,13 +265,50 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
   );
 }
 
-/* 01.5 — PROOF BAR */
-const PROOF: { value: string; label: string; to?: "/testimonials" }[] = [
-  { value: "250+", label: "Websites delivered" },
-  { value: "50+", label: "Repeat clients" },
-  { value: "7–14", label: "Days average delivery" },
-  { value: "5.0★", label: "Client rating", to: "/testimonials" },
-];
+/* 01.5 — PROOF BAR: four stat cards with count-up */
+function CountUp({
+  to,
+  suffix = "",
+  decimals = 0,
+}: {
+  to: number;
+  suffix?: string;
+  decimals?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [val, setVal] = useState(to);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) return;
+    setVal(0);
+    let raf = 0;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (t: number) => {
+          const k = Math.min(1, (t - start) / 1400);
+          setVal(to * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to]);
+  return (
+    <span ref={ref}>
+      {val.toFixed(decimals)}
+      {suffix}
+    </span>
+  );
+}
 const INDUSTRIES = [
   "Real Estate",
   "Healthcare",
@@ -251,58 +320,74 @@ const INDUSTRIES = [
 ];
 function ProofBar() {
   const ref = useReveal<HTMLElement>();
+  const stats = [
+    { icon: Globe, num: <CountUp to={250} suffix="+" />, label: "Websites delivered" },
+    { icon: Repeat, num: <CountUp to={50} suffix="+" />, label: "Repeat clients" },
+    {
+      icon: Rocket,
+      num: (
+        <span>
+          <CountUp to={7} />–<CountUp to={14} />
+        </span>
+      ),
+      label: "Days average delivery",
+    },
+  ];
   return (
-    <section ref={ref} className="px-6 pb-14 md:px-12 md:pb-20" aria-label="Scale Flow in numbers">
-      <div className="mx-auto max-w-7xl">
-        <div
-          data-reveal
-          className="card-soft grid grid-cols-2 gap-px overflow-hidden !bg-[var(--border)] md:grid-cols-4"
-        >
-          {PROOF.map((s, i) => {
-            const body = (
-              <>
-                <span className="font-display block text-4xl text-ivory md:text-5xl">
-                  {s.value}
-                </span>
-                <span className="mt-2 block text-sm text-ivory/60">{s.label}</span>
-              </>
-            );
-            const cls = "block bg-card px-6 py-7 md:px-8 md:py-8";
-            return s.to ? (
-              <Link
-                key={s.label}
-                to={s.to}
-                className={cn(cls, "transition-colors hover:bg-navy/60")}
-              >
-                {body}
-                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gold">
-                  Read reviews <ArrowRight className="h-3 w-3" />
-                </span>
-              </Link>
-            ) : (
-              <div key={s.label} className={cls}>
-                {body}
-              </div>
-            );
-          })}
-        </div>
-        <div data-reveal className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          <span className="mr-1 text-xs text-grey">Built for</span>
-          {INDUSTRIES.map((n) => (
-            <span
-              key={n}
-              className="rounded-full border border-ivory/10 bg-white/60 px-3 py-1 text-xs text-ivory/70"
-            >
-              {n}
+    <section ref={ref} className="px-5 pb-12 md:px-12 md:pb-16" aria-label="Scale Flow in numbers">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {stats.map(({ icon: Icon, num, label }) => (
+          <div key={label} data-reveal className="card-soft relative overflow-hidden p-5 md:p-6">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold/12 text-gold">
+              <Icon className="h-4.5 w-4.5" />
             </span>
-          ))}
-        </div>
+            <p className="font-display mt-4 text-4xl text-ivory md:text-5xl">{num}</p>
+            <p className="mt-1 text-sm text-ivory/55">{label}</p>
+          </div>
+        ))}
+        <Link
+          to="/testimonials"
+          data-reveal
+          className="group relative overflow-hidden rounded-[1.25rem] bg-[linear-gradient(145deg,oklch(0.26_0.01_260),oklch(0.17_0.005_260))] p-5 text-white shadow-deep md:p-6"
+        >
+          <span
+            aria-hidden
+            className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-gold/40 blur-3xl"
+          />
+          <span className="relative flex text-[#F5A623]">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} className="h-4 w-4 fill-current" />
+            ))}
+          </span>
+          <p className="font-display relative mt-4 text-4xl md:text-5xl">
+            <CountUp to={5} decimals={1} />
+            <span className="text-2xl text-white/50">/5</span>
+          </p>
+          <p className="relative mt-1 flex items-center justify-between text-sm text-white/70">
+            Client rating
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#F5C26B]">
+              Reviews{" "}
+              <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </p>
+        </Link>
+      </div>
+      <div
+        data-reveal
+        className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-center gap-2"
+      >
+        <span className="mr-1 text-xs text-grey">Built for</span>
+        {INDUSTRIES.map((n) => (
+          <span key={n} className="chip">
+            {n}
+          </span>
+        ))}
       </div>
     </section>
   );
 }
 
-/* 01.7 — project strip: real screenshots + names (row 1) and what we build (row 2), opposite directions */
+/* 01.7 — project strip: real screenshot tiles (row 1) and what we build (row 2), opposite directions */
 function ProjectStrip({ projects }: { projects: Project[] }) {
   const shots = projects.filter((p) => p.coverImage).slice(0, 14);
   if (shots.length < 6) return null;
@@ -315,18 +400,17 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
     "D2C brands",
     "Travel",
     "Cosmetics",
-    "Catalogues",
   ];
   return (
     <section
       aria-label="Recent projects"
-      className="relative space-y-4 overflow-hidden py-10 md:space-y-5 md:py-14"
+      className="relative space-y-6 overflow-hidden py-10 md:py-14"
     >
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-midnight to-transparent md:w-32" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-midnight to-transparent md:w-32" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-midnight to-transparent md:w-40" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-midnight to-transparent md:w-40" />
       <div
-        className="flex w-max gap-3 hover:[animation-play-state:paused] md:gap-4"
-        style={{ animation: `marquee ${shots.length * 4}s linear infinite` }}
+        className="flex w-max gap-4 hover:[animation-play-state:paused] md:gap-5"
+        style={{ animation: `marquee ${shots.length * 4.5}s linear infinite` }}
       >
         {[...shots, ...shots].map((p, i) => (
           <Link
@@ -335,19 +419,23 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
             params={{ slug: p.slug }}
             tabIndex={i >= shots.length ? -1 : undefined}
             aria-hidden={i >= shots.length || undefined}
-            className="group flex shrink-0 items-center gap-3 rounded-full border border-ivory/10 bg-white py-1.5 pl-1.5 pr-5 shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-0.5"
+            className="group relative block w-56 shrink-0 overflow-hidden rounded-2xl border border-ivory/10 bg-white p-1.5 shadow-[var(--shadow-soft)] transition-transform duration-500 hover:-translate-y-1 md:w-72"
           >
-            <img
-              src={p.coverImage}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              width="80"
-              height="48"
-              className="h-10 w-16 rounded-full object-cover object-top md:h-12 md:w-20"
-            />
-            <span className="whitespace-nowrap text-sm font-semibold md:text-base">{p.title}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-ivory/40 transition-colors group-hover:text-gold" />
+            <div className="overflow-hidden rounded-xl">
+              <img
+                src={p.coverImage}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                width="288"
+                height="180"
+                className="aspect-[16/10] w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+              />
+            </div>
+            <span className="flex items-center justify-between gap-2 px-2 pb-1 pt-2.5">
+              <span className="truncate text-sm font-semibold">{p.title}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ivory/40 transition-colors group-hover:text-gold" />
+            </span>
           </Link>
         ))}
       </div>
@@ -361,7 +449,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
             <span
               className={cn(
                 "font-display text-3xl md:text-5xl",
-                i % 2 ? "font-serif-accent text-gold/80" : "text-outline text-ivory/30",
+                i % 2 ? "font-serif-accent text-gold/80" : "text-ivory/25",
               )}
             >
               {w}

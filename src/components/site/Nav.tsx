@@ -164,7 +164,7 @@ export function Nav() {
           </Link>
           <WhatsAppLink
             message="Hi Scale Flow, I want a website developed."
-            className="btn btn-primary hidden !min-h-0 px-5 py-2.5 text-sm sm:inline-flex"
+            className="btn hidden !min-h-0 bg-[linear-gradient(135deg,#25D366,#128C7E)] px-5 py-2.5 text-sm text-white shadow-[0_10px_24px_-12px_rgba(18,140,126,0.9)] hover:brightness-105 sm:inline-flex"
           >
             <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
           </WhatsAppLink>

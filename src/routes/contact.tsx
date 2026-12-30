@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Clock, MapPin, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Check, Clock, Mail, MapPin, Phone, Send } from "lucide-react";
 import { useDB } from "@/data/store";
 import { Words } from "@/components/site/Words";
-import { btnLarge, btnLargeGhost, btnPrimary } from "@/components/site/Magnetic";
+import { btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { useReveal } from "@/lib/motion";
 import { CONTACT_PAGE_SCHEMA, getBreadcrumbSchema } from "@/lib/seo-schema";
@@ -118,8 +118,11 @@ function Contact() {
     { name: "Contact", path: "/contact" },
   ];
 
+  const field = "w-full rounded-xl border px-4 py-3 text-sm text-ivory";
+  const label = "mb-1.5 block text-xs font-medium text-ivory/65";
+
   return (
-    <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
+    <main id="main" ref={ref} className="surface-light px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(CONTACT_PAGE_SCHEMA) }}
@@ -129,276 +132,227 @@ function Contact() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumbs)) }}
       />
 
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         {/* Header */}
-        <p data-reveal className="label-mono mb-6 text-gold">
-          Get in touch — Connaught Place, New Delhi
-        </p>
-        <Words
-          as="h1"
-          text="Let's Build Something Exceptional."
-          italicLast
-          className="font-display block t-display"
-        />
-        <p data-reveal className="mt-8 max-w-2xl text-lg leading-relaxed text-ivory/70 md:text-xl">
-          Whether you're looking for the best website maker in Delhi to launch a new brand, redesign
-          an existing platform, or build a custom 3D web experience, we're ready to collaborate.
-        </p>
+        <div className="max-w-2xl">
+          <p data-reveal className="label-mono mb-4 text-gold">
+            Contact · Connaught Place, New Delhi
+          </p>
+          <Words
+            as="h1"
+            text="Let's build something exceptional."
+            italicLast
+            className="font-display block t-display"
+          />
+          <p data-reveal className="mt-5 text-base leading-relaxed text-ivory/65">
+            Tell us what you need. We usually reply within 15 minutes during business hours.
+          </p>
+        </div>
 
-        {/* Contact Grid */}
-        <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Main Action Card */}
-          <div data-reveal className="card-soft p-8 shadow-deep sm:p-12 lg:col-span-7">
-            <span className="label-mono text-gold">Direct channel</span>
-            <h2 className="font-display mt-4 t-h3 text-ivory">
-              Start on WhatsApp for an Instant Estimate
-            </h2>
-            <p className="mt-4 leading-relaxed text-ivory/65">
-              Skip back-and-forth emails. Message our lead design engineers directly with your
-              project ideas, references, or timeline. We typically reply within 15 minutes during
-              business hours.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <WhatsAppLink
-                message="Hi Scale Flow, I'd like to discuss a website project for my business."
-                className={
-                  btnLarge + " w-full sm:w-auto bg-whatsapp text-midnight hover:bg-whatsapp/90"
-                }
+        <div className="mt-10 grid gap-6 lg:grid-cols-12">
+          {/* Form */}
+          <div data-reveal className="card-soft p-6 sm:p-8 lg:col-span-7">
+            <h2 className="font-display text-2xl">Send your project brief</h2>
+            <p className="mt-1 text-sm text-ivory/55">Takes under a minute. No spam, ever.</p>
+            {submitted ? (
+              <div
+                role="status"
+                className="mt-6 rounded-2xl border border-gold/30 bg-gold/10 p-6 text-sm text-ivory"
               >
-                <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
-              </WhatsAppLink>
-              <Link to="/build-your-website" className={btnLargeGhost + " w-full sm:w-auto"}>
-                Calculate Cost in INR <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-12 border-t border-ivory/10 pt-8">
-              <p className="label-mono text-xs text-grey">What you can expect</p>
-              <ul className="mt-4 grid gap-3 text-sm text-ivory/70 sm:grid-cols-2">
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  Transparent quote in INR within 1 hour
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  Zero generic themes or template bloat
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  Direct engineer & designer communication
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  Fast 7 to 14-day production turnaround
-                </li>
-              </ul>
-            </div>
-
-            {/* Direct Project Inquiry Form (saved to MySQL leads table) */}
-            <div className="mt-10 border-t border-ivory/10 pt-8">
-              <span className="label-mono text-xs text-gold">Prefer a quick form?</span>
-              <h3 className="font-display mt-2 text-2xl text-ivory">Send Your Project Brief</h3>
-              {submitted ? (
-                <div
-                  role="status"
-                  className="mt-5 rounded-2xl border border-gold/30 bg-gold/10 p-6 text-sm text-ivory"
-                >
-                  <p className="flex items-center gap-2 font-semibold text-gold">
-                    <Check className="h-4 w-4" /> Brief received — we&apos;ll reach out shortly.
-                  </p>
-                  <p className="mt-2 text-ivory/75">
-                    Want an even faster reply? Continue directly on WhatsApp with your summary
-                    prefilled.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <WhatsAppLink
-                      source="contact_form_followup"
-                      message={`Hi Scale Flow, I'm ${form.name}${form.business ? ` from ${form.business}` : ""}. ${form.message}`}
-                      className={btnPrimary}
-                    >
-                      <WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp
-                    </WhatsAppLink>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setForm({
-                          name: "",
-                          business: "",
-                          phone: "",
-                          email: "",
-                          message: "",
-                          website: "",
-                        });
-                      }}
-                      className="rounded-full border border-ivory/20 px-4 py-2 text-xs text-ivory/80 hover:border-gold hover:text-gold"
-                    >
-                      Send another inquiry
-                    </button>
-                  </div>
+                <p className="flex items-center gap-2 font-semibold text-gold">
+                  <Check className="h-4 w-4" /> Brief received — we&apos;ll reach out shortly.
+                </p>
+                <p className="mt-2 text-ivory/75">
+                  Want an even faster reply? Continue on WhatsApp with your summary prefilled.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <WhatsAppLink
+                    source="contact_form_followup"
+                    message={`Hi Scale Flow, I'm ${form.name}${form.business ? ` from ${form.business}` : ""}. ${form.message}`}
+                    className="btn btn-md bg-whatsapp text-white"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" /> Continue on WhatsApp
+                  </WhatsAppLink>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setForm({
+                        name: "",
+                        business: "",
+                        phone: "",
+                        email: "",
+                        message: "",
+                        website: "",
+                      });
+                    }}
+                    className="rounded-full border border-ivory/20 px-4 py-2 text-xs text-ivory/80 hover:border-gold hover:text-gold"
+                  >
+                    Send another inquiry
+                  </button>
                 </div>
-              ) : (
-                <form
-                  onSubmit={handleInquirySubmit}
-                  className="mt-5 grid gap-4 sm:grid-cols-2"
-                  noValidate
-                >
+              </div>
+            ) : (
+              <form
+                onSubmit={handleInquirySubmit}
+                className="mt-6 grid gap-4 sm:grid-cols-2"
+                noValidate
+              >
+                <input
+                  type="text"
+                  name="website"
+                  value={form.website}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+                <label className="block">
+                  <span className={label}>Your name *</span>
                   <input
                     type="text"
-                    name="website"
-                    value={form.website}
-                    onChange={(e) => setForm({ ...form, website: e.target.value })}
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    className="hidden"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Full name"
+                    autoComplete="name"
+                    className={field}
                   />
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs text-ivory/70">Your name *</span>
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Full name"
-                      autoComplete="name"
-                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs text-ivory/70">Business / Brand</span>
-                    <input
-                      type="text"
-                      value={form.business}
-                      onChange={(e) => setForm({ ...form, business: e.target.value })}
-                      placeholder="Company or brand name"
-                      autoComplete="organization"
-                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs text-ivory/70">Phone / WhatsApp *</span>
-                    <input
-                      type="tel"
-                      required
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      placeholder="+91 98765 43210"
-                      autoComplete="tel"
-                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="mb-1.5 block text-xs text-ivory/70">Email (optional)</span>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="you@company.com"
-                      autoComplete="email"
-                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
-                    />
-                  </label>
-                  <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-xs text-ivory/70">Project details *</span>
-                    <textarea
-                      rows={3}
-                      required
-                      maxLength={1500}
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Tell us what kind of website you need, timeline, or any reference links..."
-                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
-                    />
-                  </label>
-                  {formError && (
-                    <p role="alert" className="text-xs text-coral sm:col-span-2">
-                      {formError}
-                    </p>
-                  )}
-                  <div className="sm:col-span-2">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className={btnPrimary + " w-full sm:w-auto disabled:opacity-50"}
-                    >
-                      <Send className="h-4 w-4" />
-                      {submitting ? "Sending..." : "Submit Inquiry"}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
+                </label>
+                <label className="block">
+                  <span className={label}>Phone / WhatsApp *</span>
+                  <input
+                    type="tel"
+                    required
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="+91 98765 43210"
+                    autoComplete="tel"
+                    className={field}
+                  />
+                </label>
+                <label className="block">
+                  <span className={label}>Business / brand</span>
+                  <input
+                    type="text"
+                    value={form.business}
+                    onChange={(e) => setForm({ ...form, business: e.target.value })}
+                    placeholder="Company name"
+                    autoComplete="organization"
+                    className={field}
+                  />
+                </label>
+                <label className="block">
+                  <span className={label}>Email (optional)</span>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="you@company.com"
+                    autoComplete="email"
+                    className={field}
+                  />
+                </label>
+                <label className="block sm:col-span-2">
+                  <span className={label}>What do you want to build? *</span>
+                  <textarea
+                    rows={3}
+                    required
+                    maxLength={1500}
+                    value={form.message}
+                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    placeholder="Type of website, timeline, reference links…"
+                    className={field}
+                  />
+                </label>
+                {formError && (
+                  <p role="alert" className="text-xs text-coral sm:col-span-2">
+                    {formError}
+                  </p>
+                )}
+                <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center">
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className={btnPrimary + " w-full sm:w-auto disabled:opacity-50"}
+                  >
+                    <Send className="h-4 w-4" />
+                    {submitting ? "Sending..." : "Send brief"}
+                  </button>
+                  <Link
+                    to="/build-your-website"
+                    className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-gold hover:underline"
+                  >
+                    Or get an instant price <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </form>
+            )}
           </div>
 
-          {/* Details & Physical Studio */}
-          <div data-reveal className="space-y-6 lg:col-span-5">
-            {/* Studio Address */}
-            <div className="rounded-2xl border border-ivory/10 bg-midnight/60 p-6 md:p-8">
-              <div className="flex items-center gap-3 text-gold">
-                <MapPin className="h-5 w-5" />
-                <span className="label-mono text-xs uppercase tracking-wider">Delhi Studio</span>
-              </div>
-              <h3 className="font-display mt-3 text-xl text-ivory">Connaught Place Studio</h3>
-              <p className="mt-3 text-sm leading-relaxed text-ivory/65">
-                3rd Floor, 44, Regal Building, 69, Connaught Cir, Hanuman Road Area, Connaught
-                Place, New Delhi, Delhi 110001
-              </p>
+          {/* Quick contact */}
+          <div data-reveal className="space-y-4 lg:col-span-5">
+            <WhatsAppLink
+              message="Hi Scale Flow, I'd like an estimate for my website."
+              source="contact_page"
+              className="group flex items-center gap-4 rounded-[1.25rem] bg-[linear-gradient(135deg,#25D366,#128C7E)] p-5 text-white shadow-[0_24px_50px_-24px_rgba(18,140,126,0.8)] transition-transform hover:-translate-y-0.5"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <WhatsAppIcon className="h-6 w-6" />
+              </span>
+              <span className="flex-1">
+                <span className="block text-xs text-white/80">Fastest reply</span>
+                <span className="block text-lg font-semibold">Chat on WhatsApp</span>
+              </span>
+              <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </WhatsAppLink>
+            <a
+              href={`tel:+${digits}`}
+              className="card-soft flex items-center gap-4 p-5 transition-colors hover:border-gold/40"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                <Phone className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-xs text-ivory/50">Call us</span>
+                <span className="block font-semibold">{display}</span>
+              </span>
+            </a>
+            <a
+              href={`mailto:${email}`}
+              className="card-soft flex items-center gap-4 p-5 transition-colors hover:border-gold/40"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                <Mail className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-xs text-ivory/50">Email</span>
+                <span className="block truncate font-semibold">{email}</span>
+              </span>
+            </a>
+            <div className="card-soft p-5">
               <a
                 href="https://maps.google.com/?q=Regal+Building+Connaught+Place+New+Delhi"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-underline mt-4 inline-flex items-center gap-1.5 text-xs text-gold"
+                className="flex items-start gap-4"
               >
-                View on Google Maps <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            {/* Direct Contacts */}
-            <div className="rounded-2xl border border-ivory/10 bg-midnight/60 p-6 md:p-8">
-              <div className="flex items-center gap-3 text-gold">
-                <Phone className="h-5 w-5" />
-                <span className="label-mono text-xs uppercase tracking-wider">Phone & Email</span>
-              </div>
-              <dl className="mt-4 space-y-4 text-sm">
-                <div>
-                  <dt className="text-xs text-grey">Direct Phone</dt>
-                  <dd className="mt-1">
-                    <a
-                      href={`tel:+${digits}`}
-                      className="font-mono text-base text-ivory hover:text-gold"
-                    >
-                      {display}
-                    </a>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-grey">Inquiries & Briefs</dt>
-                  <dd className="mt-1">
-                    <a
-                      href={`mailto:${email}`}
-                      className="font-mono text-base text-ivory hover:text-gold"
-                    >
-                      {email}
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {/* Business Hours */}
-            <div className="rounded-2xl border border-ivory/10 bg-midnight/60 p-6 md:p-8">
-              <div className="flex items-center gap-3 text-gold">
-                <Clock className="h-5 w-5" />
-                <span className="label-mono text-xs uppercase tracking-wider">
-                  Hours of Operation
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                  <MapPin className="h-5 w-5" />
                 </span>
-              </div>
-              <p className="mt-3 text-sm text-ivory">
-                Monday to Saturday: <span className="text-ivory/65">9:30 AM – 8:00 PM IST</span>
+                <span>
+                  <span className="block text-xs text-ivory/50">Studio · open in Maps</span>
+                  <span className="block text-sm leading-relaxed text-ivory/80">
+                    3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi
+                    110001
+                  </span>
+                </span>
+              </a>
+              <p className="mt-4 flex items-center gap-2 border-t border-ivory/10 pt-4 text-xs text-ivory/60">
+                <Clock className="h-4 w-4 text-gold" /> Mon–Sat, 9:30 AM – 8:00 PM IST · Sunday:
+                emergency support only
               </p>
-              <p className="mt-1 text-xs text-grey">Sunday: Emergency support & deployments only</p>
             </div>
           </div>
         </div>
