@@ -221,8 +221,21 @@ describe("imported portfolio", () => {
     const zariya = portfolio.find((p) => p.slug === "zariya-fine-jewels");
     expect(zariya).toBeDefined();
     expect(zariya?.liveUrl).toBe("https://zariya.joinscaleflow.in/");
+    expect(zariya?.coverImage).toBe("/projects/sf-zariya-d.jpg");
+    expect(zariya?.screenshots).toContain("/projects/sf-zariya-d.jpg");
+    expect(zariya?.mobileScreenshots).toContain("/projects/sf-zariya-m.jpg");
     expect(inCategory(zariya!, "c-ecommerce")).toBe(true);
     expect(inCategory(zariya!, "c-creative")).toBe(true);
+
+    const marble = portfolio.find((p) => p.slug === "jsb-stonex-marble");
+    expect(marble?.coverImage).toBe("/projects/sf-marble-d.jpg");
+    expect(marble?.screenshots).toContain("/projects/sf-marble-d.jpg");
+    expect(marble?.mobileScreenshots).toContain("/projects/sf-marble-m.jpg");
+
+    const veloraEcom = portfolio.find((p) => p.slug === "velora-skin-and-beauty");
+    expect(veloraEcom?.coverImage).toBe("/projects/sf-velora-ecom-d.jpg");
+    expect(veloraEcom?.screenshots).toContain("/projects/sf-velora-ecom-d.jpg");
+    expect(veloraEcom?.mobileScreenshots).toContain("/projects/sf-velora-ecom-m.jpg");
 
     const marmoza = portfolio.find((p) => p.slug === "marmoza");
     expect(marmoza).toBeDefined();

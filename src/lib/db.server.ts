@@ -395,6 +395,25 @@ export async function getCmsData(
           changed = true;
         }
 
+        // Backfill missing screenshots on existing MySQL projects when seed now ships real captures
+        const seedById = new Map(seed.projects.map((sp) => [sp.id, sp]));
+        projectList = projectList.map((p) => {
+          const sp = seedById.get(String(p?.id ?? ""));
+          if (!sp) return p;
+          const hasShots = Array.isArray(p.screenshots) && p.screenshots.length > 0;
+          const hasMobile = Array.isArray(p.mobileScreenshots) && p.mobileScreenshots.length > 0;
+          if (!hasShots && sp.screenshots.length > 0) {
+            changed = true;
+            return {
+              ...p,
+              coverImage: p.coverImage || sp.coverImage,
+              screenshots: sp.screenshots,
+              mobileScreenshots: hasMobile ? p.mobileScreenshots : sp.mobileScreenshots,
+            };
+          }
+          return p;
+        });
+
         // Safely append newly shipped seed projects that are newer than the saved MySQL row
         // (respects owner deletions because any Admin edit advances row.updated_at).
         const existingIds = new Set(projectList.map((p) => p?.id));
