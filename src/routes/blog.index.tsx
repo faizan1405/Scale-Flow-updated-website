@@ -98,7 +98,7 @@ function BlogIndex() {
           </p>
           <div className="grid gap-8 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <h1 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.95] text-ivory">
+              <h1 className="font-display t-display text-ivory">
                 <Words text="Ideas, costs & craft behind modern web." />
               </h1>
             </div>
@@ -161,7 +161,7 @@ function BlogIndex() {
               <Link
                 to="/blog/$slug"
                 params={{ slug: featured.slug }}
-                className="group grid gap-8 overflow-hidden rounded-2xl border border-ivory/15 bg-card p-6 shadow-sm transition-all hover:border-gold/50 hover:shadow-md md:grid-cols-12 md:p-8"
+                className="group grid gap-8 overflow-hidden card-soft p-6 transition-all hover:border-gold/50 hover:shadow-deep md:grid-cols-12 md:p-8"
               >
                 <div className="flex flex-col justify-between md:col-span-7">
                   <div>
@@ -174,7 +174,7 @@ function BlogIndex() {
                       </span>
                       <span className="text-grey">{formatDate(featured.publishedAt)}</span>
                     </div>
-                    <h2 className="font-display mt-5 text-3xl leading-[1.08] text-ivory transition-colors group-hover:text-gold md:text-4xl">
+                    <h2 className="font-display mt-5 t-h3 text-ivory transition-colors group-hover:text-gold">
                       {featured.title}
                     </h2>
                     <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ivory/75 md:text-base">
@@ -223,7 +223,7 @@ function BlogIndex() {
                     key={post.id}
                     to="/blog/$slug"
                     params={{ slug: post.slug }}
-                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-ivory/15 bg-card p-6 shadow-sm transition-all duration-300 hover:border-gold/50 hover:shadow-md md:p-7"
+                    className="group flex flex-col justify-between overflow-hidden card-soft p-6 transition-all duration-300 hover:border-gold/50 hover:shadow-deep md:p-7"
                   >
                     <div>
                       {post.coverImage && (

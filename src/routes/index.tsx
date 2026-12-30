@@ -177,7 +177,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             as="h1"
             text="Websites that look premium and bring you clients."
             italicLast
-            className="font-display block text-[clamp(2.6rem,5.6vw,5.4rem)] leading-[1]"
+            className="font-display block t-hero"
           />
           <p
             data-hero-sub
@@ -360,7 +360,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
           <span key={i} className="flex items-center gap-8 whitespace-nowrap">
             <span
               className={cn(
-                "font-display text-4xl md:text-6xl",
+                "font-display text-3xl md:text-5xl",
                 i % 2 ? "font-serif-accent text-gold/80" : "text-outline text-ivory/30",
               )}
             >
@@ -487,13 +487,7 @@ function SectionHead({
         <p data-reveal className="label-mono mb-4 text-gold">
           {n}
         </p>
-        <Words
-          id={id}
-          as="h2"
-          italicLast
-          text={title}
-          className="font-display block text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1.02]"
-        />
+        <Words id={id} as="h2" italicLast text={title} className="font-display block t-h2" />
         {sub && (
           <p data-reveal className="mt-4 text-base text-ivory/60 md:text-lg">
             {sub}
@@ -641,7 +635,7 @@ function HomeTestimonials() {
           <div className="card-soft flex h-full flex-col p-7">
             <p className="text-sm font-semibold text-ivory/70">Client rating</p>
             <div className="mt-3 flex items-end gap-3">
-              <span className="font-display text-7xl leading-none">{avg.toFixed(1)}</span>
+              <span className="font-display text-6xl leading-none">{avg.toFixed(1)}</span>
               <span className="pb-2 text-sm text-ivory/55">out of 5</span>
             </div>
             <span className="mt-3 flex text-gold">
@@ -813,7 +807,7 @@ function Pricing() {
                 )}
                 <h3 className="font-display text-2xl">{c.label}</h3>
                 <p className="mt-5 text-sm text-ivory/55">Starting from</p>
-                <p className="font-display mt-1 text-5xl">
+                <p className="font-display mt-1 text-[2.6rem] leading-none">
                   {pkg?.price != null ? formatINR(pkg.price) : "Custom"}
                 </p>
                 <p className="mt-1 text-xs text-grey">+ 18% GST</p>
@@ -954,7 +948,7 @@ function FaqSection() {
             as="h2"
             text="Frequently Asked Questions."
             italicLast
-            className="font-display block text-4xl sm:text-5xl md:text-6xl"
+            className="font-display block t-h2"
           />
           <p data-reveal className="mt-4 text-base text-ivory/65 md:text-lg">
             Everything you need to know about working with Delhi's top custom website maker and web
@@ -966,7 +960,7 @@ function FaqSection() {
           {HOMEPAGE_FAQS.map((faq, idx) => (
             <details
               key={idx}
-              className="group rounded-2xl border border-ivory/10 bg-card p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
+              className="group card-soft p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
             >
               <summary className="flex cursor-pointer items-center justify-between gap-4 text-left font-display text-xl text-ivory transition-colors group-open:text-gold md:text-2xl">
                 <span>{faq.question}</span>

@@ -86,10 +86,7 @@ function ArticleBody({ content }: { content: string }) {
         const imgMatch = block.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
         if (imgMatch) {
           return (
-            <figure
-              key={idx}
-              className="my-4 overflow-hidden rounded-xl border border-ivory/15 bg-card shadow-sm"
-            >
+            <figure key={idx} className="my-4 overflow-hidden card-soft">
               <img
                 src={imgMatch[2]}
                 alt={imgMatch[1] || "Blog illustration"}
@@ -134,7 +131,7 @@ function BlogArticlePage() {
         className="surface-light flex min-h-screen flex-col items-center justify-center px-6 text-center"
       >
         <p className="label-mono text-gold">404 — Article</p>
-        <h1 className="font-display mt-4 text-5xl text-ivory">
+        <h1 className="font-display mt-4 t-display text-ivory">
           This article isn&apos;t published.
         </h1>
         <Link to="/blog" className={cn(btnPrimary, "mt-10")}>
@@ -197,9 +194,7 @@ function BlogArticlePage() {
             </span>
           </div>
 
-          <h1 className="font-display mt-6 text-[clamp(2.1rem,4.5vw,3.6rem)] leading-[1.05] text-ivory">
-            {post.title}
-          </h1>
+          <h1 className="font-display mt-6 t-display text-ivory">{post.title}</h1>
           <p className="mt-5 text-lg leading-relaxed text-ivory/75">{post.excerpt}</p>
           <p className="mt-4 text-xs text-grey">Written by {post.author}</p>
         </header>
@@ -257,7 +252,7 @@ function BlogArticlePage() {
                   key={r.id}
                   to="/blog/$slug"
                   params={{ slug: r.slug }}
-                  className="group rounded-xl border border-ivory/15 bg-card p-5 shadow-sm transition-colors hover:border-gold/50"
+                  className="group card-soft p-5 transition-colors hover:border-gold/50"
                 >
                   <p className="label-mono text-[11px] text-gold">{r.category}</p>
                   <h3 className="font-display mt-2 text-xl text-ivory group-hover:text-gold">

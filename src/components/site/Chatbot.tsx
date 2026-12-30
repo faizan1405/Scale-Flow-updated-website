@@ -329,13 +329,13 @@ export function Chatbot() {
   return (
     <>
       {/* Floating Launcher Button */}
-      <div className="fixed bottom-22 right-5 z-40 mb-[env(safe-area-inset-bottom)]">
+      <div className="fixed bottom-[4.5rem] right-4 z-40 mb-[env(safe-area-inset-bottom)] sm:bottom-22 sm:right-5">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Scale Flow Assistant" : "Open Scale Flow Assistant"}
           className={cn(
-            "group relative flex h-14 w-14 items-center justify-center rounded-full bg-white border border-ivory/10 text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:border-ivory/60 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory",
+            "group relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white border border-ivory/10 text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:border-ivory/60 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory",
             isOpen && "border-ivory/60 bg-midnight text-ivory",
           )}
         >
@@ -377,7 +377,7 @@ export function Chatbot() {
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold text-ivory">Scale Flow Assistant</h3>
-                  <span className="flex items-center gap-1 rounded bg-ivory/10 px-1.5 py-0.5 text-[10px] font-mono text-grey">
+                  <span className="flex items-center gap-1 rounded bg-ivory/10 px-1.5 py-0.5 text-[11px] font-mono text-grey">
                     <Sparkles className="h-2.5 w-2.5 text-amber-300" /> Instant
                   </span>
                 </div>

@@ -49,12 +49,7 @@ function Privacy() {
         <p data-reveal className="label-mono mb-4 text-gold">
           Legal & Transparency
         </p>
-        <Words
-          as="h1"
-          text="Privacy Policy."
-          italicLast
-          className="font-display block text-5xl md:text-7xl"
-        />
+        <Words as="h1" text="Privacy Policy." italicLast className="font-display block t-display" />
         <p data-reveal className="mt-4 text-sm text-grey">
           Last updated: November 2026 · Scale Flow Web Studio, Connaught Place, New Delhi
         </p>
@@ -145,7 +140,7 @@ function Privacy() {
               If you have any questions about our data practices, wish to update your inquiry
               details, or request data removal, contact us at:
             </p>
-            <div className="rounded-xl border border-ivory/10 bg-card p-6">
+            <div className="card-soft p-6">
               <p className="font-semibold text-ivory">Scale Flow Web Studio</p>
               <p className="mt-1 text-sm text-ivory/70">
                 3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi, Delhi

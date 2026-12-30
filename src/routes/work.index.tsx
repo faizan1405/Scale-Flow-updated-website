@@ -201,12 +201,7 @@ function Work() {
         <p data-reveal className="label-mono mb-6 text-grey">
           Portfolio — {list.length} {list.length === 1 ? "project" : "projects"}
         </p>
-        <Words
-          as="h1"
-          text="Selected Work."
-          italicLast
-          className="font-display block text-[clamp(3.5rem,12vw,11rem)] leading-[0.88]"
-        />
+        <Words as="h1" text="Selected Work." italicLast className="font-display block t-display" />
         <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/75">
           A collection of digital experiences crafted with creativity, precision and purpose.
         </p>
@@ -271,7 +266,7 @@ function Work() {
 
         {list.length === 0 ? (
           <div className="mt-14 flex flex-col items-center rounded-xl border border-dashed border-ivory/15 px-6 py-16 text-center">
-            <p className="font-display text-5xl">Nothing here — yet.</p>
+            <p className="font-display t-h2">Nothing here — yet.</p>
             <p className="mt-4 max-w-sm text-ivory/60">
               No projects match {active ? `“${active.name}”` : "this view"}
               {q ? ` and “${q}”` : ""}. Try another filter.
@@ -322,7 +317,7 @@ function Work() {
                         {String(i + 1).padStart(2, "0")} — {cat?.name}
                         {kind && <span className="text-grey"> · {kind}</span>}
                       </p>
-                      <h2 className="font-display mt-2 text-3xl md:text-4xl">
+                      <h2 className="font-display mt-2 t-h3">
                         <Link
                           to="/work/$slug"
                           params={{ slug: p.slug }}

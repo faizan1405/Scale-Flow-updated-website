@@ -106,7 +106,7 @@ function Missing() {
       className="flex min-h-screen flex-col items-center justify-center px-6 text-center"
     >
       <p className="label-mono text-gold">404 — Project</p>
-      <h1 className="font-display mt-4 text-6xl">This project isn't on display.</h1>
+      <h1 className="font-display mt-4 t-display">This project isn't on display.</h1>
       <Link to="/work" className={cn(btnPrimary, "mt-10")}>
         Back to all work
       </Link>
@@ -198,12 +198,7 @@ function Detail({
             {category}
             {kindLabel(p) && ` · ${kindLabel(p)}`}
           </p>
-          <Words
-            as="h1"
-            text={p.title}
-            italicLast
-            className="font-display mt-4 block text-[clamp(3.5rem,11vw,10rem)] leading-[0.88]"
-          />
+          <Words as="h1" text={p.title} italicLast className="font-display mt-4 block t-display" />
           <p data-reveal className="mt-6 max-w-xl text-lg text-ivory/70">
             {p.summary}
           </p>
@@ -217,7 +212,7 @@ function Detail({
       <section className="px-6 py-14 md:px-12" aria-labelledby="devices">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-wrap items-center justify-between gap-6">
-            <h2 id="devices" className="font-display text-4xl md:text-6xl">
+            <h2 id="devices" className="font-display t-h2">
               On every screen
             </h2>
             <div
@@ -296,7 +291,7 @@ function Detail({
       <section className="px-6 py-14 md:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-display text-4xl md:text-6xl">Visual exploration</h2>
+            <h2 className="font-display t-h2">Visual exploration</h2>
             {sampleGallery && (
               <p className="label-mono text-grey">
                 Coded sample visuals — real screenshots can be uploaded in admin
@@ -335,7 +330,7 @@ function Detail({
       {p.videoUrl && (
         <section className="px-6 py-14 md:px-12">
           <div className="mx-auto max-w-7xl">
-            <h2 className="font-display mb-10 text-4xl md:text-6xl">Video walkthrough</h2>
+            <h2 className="font-display mb-10 t-h2">Video walkthrough</h2>
             <video
               src={p.videoUrl}
               controls
@@ -350,7 +345,7 @@ function Detail({
       {/* 06 live */}
       <section className="px-6 py-14 md:px-12">
         <div className="mx-auto flex max-w-7xl flex-col items-start gap-8 rounded-xl border border-ivory/10 p-8 md:flex-row md:items-center md:justify-between md:p-14">
-          <h2 className="font-display max-w-xl text-4xl md:text-5xl">Like what you see?</h2>
+          <h2 className="font-display max-w-xl t-h2">Like what you see?</h2>
           <div className="flex flex-wrap gap-3">
             {p.liveUrl && (
               <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className={btnGhost}>
@@ -389,7 +384,7 @@ function Detail({
           <div className="relative mx-auto flex max-w-7xl items-end justify-between gap-6">
             <div>
               <p className="label-mono text-grey">Next project</p>
-              <p className="font-display mt-3 text-[clamp(3rem,9vw,8rem)] leading-none transition-transform duration-700 group-hover:translate-x-4">
+              <p className="font-display mt-3 t-display transition-transform duration-700 group-hover:translate-x-4">
                 {next.title}
               </p>
             </div>

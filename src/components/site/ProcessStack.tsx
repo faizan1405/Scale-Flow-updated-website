@@ -115,7 +115,7 @@ export function ProcessStack({ className }: { className?: string }) {
                     </span>
                     <span className="chip !py-1 !text-[11px]">{s.when}</span>
                   </div>
-                  <h3 className="font-display mt-4 text-4xl md:text-5xl">{s.t}</h3>
+                  <h3 className="font-display mt-4 t-h3 md:!text-4xl">{s.t}</h3>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-ivory/65">{s.d}</p>
                   <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-navy/80 px-4 py-2 text-sm font-semibold text-ivory/80">
                     <CheckCircle2 className="h-4 w-4 text-gold" /> You get: {s.o}

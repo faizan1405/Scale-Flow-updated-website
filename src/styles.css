@@ -700,3 +700,21 @@ html:not(.is-interactive) .cv-auto {
       var(--shadow-deep);
   }
 }
+
+/* ── Type scale (one system for every page) ── */
+@utility t-hero {
+  font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+  line-height: 1.02;
+}
+@utility t-display {
+  font-size: clamp(2.35rem, 4.8vw, 4.1rem);
+  line-height: 1.03;
+}
+@utility t-h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+  line-height: 1.06;
+}
+@utility t-h3 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  line-height: 1.15;
+}

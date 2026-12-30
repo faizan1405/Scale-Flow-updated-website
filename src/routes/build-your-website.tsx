@@ -278,7 +278,7 @@ function Builder() {
           as="h1"
           text="Shape The Website Your Business Needs."
           italicLast
-          className="font-display block max-w-5xl text-[clamp(2.6rem,7vw,6.5rem)] leading-[0.95]"
+          className="font-display block max-w-5xl t-display"
         />
         <p className="mt-6 max-w-lg text-lg text-ivory/65">
           Start with what you want to achieve. We'll shape the right functionality around it.
@@ -330,9 +330,7 @@ function Builder() {
             <div ref={panel} key={step}>
               {step === 0 && (
                 <fieldset>
-                  <legend className="font-display mb-8 text-3xl md:text-4xl">
-                    What are you trying to build?
-                  </legend>
+                  <legend className="font-display mb-8 t-h3">What are you trying to build?</legend>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {packages.map((p, i) => {
                       const on = p.id === pkgId;
@@ -381,7 +379,7 @@ function Builder() {
 
               {step === 1 && (
                 <fieldset>
-                  <legend className="font-display mb-3 text-3xl md:text-4xl">
+                  <legend className="font-display mb-3 t-h3">
                     What should your website accomplish?
                   </legend>
                   <p className="mb-8 text-sm text-ivory/55">
@@ -441,9 +439,7 @@ function Builder() {
                     </section>
                   )}
                   <fieldset>
-                    <legend className="font-display mb-3 text-3xl md:text-4xl">
-                      Choose your functionality
-                    </legend>
+                    <legend className="font-display mb-3 t-h3">Choose your functionality</legend>
                     <p className="mb-6 text-sm text-ivory/55">
                       Everything here is optional and starts unselected. Included benefits above are
                       never charged twice.
@@ -499,13 +495,8 @@ function Builder() {
 
               {step === 3 && pkg && (
                 <div>
-                  <h2 className="font-display mb-8 text-3xl md:text-4xl">
-                    Your estimated investment
-                  </h2>
-                  <div
-                    data-card
-                    className="rounded-3xl border border-ivory/10 bg-card p-6 shadow-deep md:p-10"
-                  >
+                  <h2 className="font-display mb-8 t-h3">Your estimated investment</h2>
+                  <div data-card className="card-soft p-6 shadow-deep md:p-10">
                     <div className="mb-8 flex items-center justify-between border-b border-ivory/10 pb-5">
                       <div className="flex items-center gap-3">
                         <img
@@ -519,7 +510,7 @@ function Builder() {
                           Scale <span className="text-gold">Flow</span>
                         </span>
                       </div>
-                      <span className="label-mono text-[9px] tracking-[0.2em] text-gold/80">
+                      <span className="label-mono text-[11px] tracking-[0.2em] text-gold/80">
                         OFFICIAL ESTIMATE
                       </span>
                     </div>
@@ -561,7 +552,7 @@ function Builder() {
                       {quote.total !== null ? (
                         <AnimatedPrice value={quote.total} />
                       ) : (
-                        <p className="font-display text-4xl text-gold">Custom quotation</p>
+                        <p className="font-display text-3xl text-gold">Custom quotation</p>
                       )}
                     </div>
                     {quote.isCustom && (
@@ -576,7 +567,7 @@ function Builder() {
 
               {step === 4 && pkg && (
                 <div>
-                  <h2 className="font-display mb-8 text-3xl md:text-4xl">Send your requirements</h2>
+                  <h2 className="font-display mb-8 t-h3">Send your requirements</h2>
                   <form
                     className="grid gap-6 sm:grid-cols-2"
                     onSubmit={(e) => e.preventDefault()}
@@ -621,7 +612,7 @@ function Builder() {
                     </Field>
                   </form>
                   <p className="label-mono mb-3 mt-10 text-grey">Message preview</p>
-                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-2xl border border-ivory/10 bg-card p-5 font-mono text-xs text-ivory/75">
+                  <pre className="max-h-80 overflow-auto whitespace-pre-wrap card-soft p-5 font-mono text-xs text-ivory/75">
                     {message}
                   </pre>
                   <button
@@ -637,10 +628,7 @@ function Builder() {
                   </p>
 
                   {handoff && (
-                    <div
-                      role="status"
-                      className="mt-6 rounded-2xl border border-ivory/15 bg-card p-5 text-sm"
-                    >
+                    <div role="status" className="mt-6 card-soft p-5 text-sm">
                       {stale && (
                         <p className="mb-3 text-coral">
                           You changed your details after downloading. Download again so the PDF
@@ -747,7 +735,7 @@ function Builder() {
           </div>
 
           <aside className="lg:col-span-4" aria-label="Live estimate">
-            <div className="rounded-2xl border border-ivory/10 bg-card p-6 shadow-deep lg:sticky lg:top-28">
+            <div className="card-soft p-6 shadow-deep lg:sticky lg:top-28">
               <p className="label-mono text-grey">Live estimate</p>
               {pkg ? (
                 <>
@@ -786,7 +774,7 @@ function Builder() {
                     {quote.total !== null ? (
                       <AnimatedPrice value={quote.total} />
                     ) : (
-                      <p className="font-display mt-1 text-4xl text-gold">Custom quotation</p>
+                      <p className="font-display mt-1 text-3xl text-gold">Custom quotation</p>
                     )}
                   </div>
                 </>
@@ -807,7 +795,7 @@ function Builder() {
         <section aria-labelledby="faq-heading" className="mt-16 border-t border-ivory/10 pt-12">
           <div className="mx-auto max-w-4xl">
             <p className="label-mono mb-3 text-gold">Frequently Asked Questions</p>
-            <h2 id="faq-heading" className="font-display text-3xl md:text-5xl text-ivory">
+            <h2 id="faq-heading" className="font-display t-h2 text-ivory">
               Website Pricing & Development in India
             </h2>
             <p className="mt-4 text-base text-ivory/60 max-w-2xl">
@@ -819,7 +807,7 @@ function Builder() {
               {ESTIMATOR_FAQS.map((faq, idx) => (
                 <details
                   key={idx}
-                  className="group rounded-2xl border border-ivory/10 bg-card p-6 transition-colors hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
+                  className="group card-soft p-6 transition-colors hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
                 >
                   <summary className="flex cursor-pointer items-center justify-between gap-4 font-semibold text-lg text-ivory">
                     <span>{faq.question}</span>

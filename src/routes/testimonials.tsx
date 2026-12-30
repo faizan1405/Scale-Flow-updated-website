@@ -111,7 +111,7 @@ function WebsitePreview({
           <span className="h-2 w-2 rounded-full bg-ivory/20" />
         </div>
         {domain && (
-          <span className="flex items-center gap-1 truncate font-mono text-[10px] text-grey">
+          <span className="flex items-center gap-1 truncate font-mono text-[11px] text-grey">
             <Globe className="h-2.5 w-2.5 shrink-0 text-gold" />
             {domain}
           </span>
@@ -244,7 +244,7 @@ function TestimonialsPage() {
           </p>
           <div className="grid gap-6 md:grid-cols-12 md:items-end">
             <div className="md:col-span-8">
-              <h1 className="font-display text-[clamp(2.6rem,6vw,5.25rem)] leading-[0.95] text-ivory">
+              <h1 className="font-display t-display text-ivory">
                 <Words text="Trusted By Ambitious Brands." italicLast />
               </h1>
             </div>
@@ -319,14 +319,12 @@ function TestimonialsPage() {
         </div>
 
         {published.length === 0 ? (
-          <section className="mt-10 rounded-2xl border border-ivory/15 bg-card p-8 shadow-sm md:p-12">
+          <section className="mt-10 card-soft p-8 md:p-12">
             <div className="mx-auto max-w-2xl text-center">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-gold/30 bg-gold/10 text-gold">
                 <Quote className="h-5 w-5" />
               </div>
-              <h2 className="font-display mt-5 text-3xl text-ivory md:text-4xl">
-                Client stories are being added.
-              </h2>
+              <h2 className="font-display mt-5 t-h3 text-ivory">Client stories are being added.</h2>
               <p className="mt-3 text-sm leading-relaxed text-ivory/70 md:text-base">
                 Every review here is published directly by our team after project delivery — no
                 fabricated quotes. Until the first reviews are published, explore our live client
@@ -356,7 +354,7 @@ function TestimonialsPage() {
                 const liveUrl = featured.websiteUrl || linked?.liveUrl;
                 const domain = cleanDomain(liveUrl);
                 return (
-                  <article className="grid min-w-0 gap-6 overflow-hidden rounded-2xl border border-ivory/15 bg-card p-5 shadow-sm sm:p-7 md:gap-8 md:p-9 lg:grid-cols-12 lg:items-center">
+                  <article className="grid min-w-0 gap-6 overflow-hidden card-soft p-5 sm:p-7 md:gap-8 md:p-9 lg:grid-cols-12 lg:items-center">
                     <div className="flex min-w-0 flex-col justify-between lg:col-span-7">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -369,7 +367,7 @@ function TestimonialsPage() {
                           <Quote className="h-6 w-6 shrink-0 text-gold/40" aria-hidden="true" />
                         </div>
 
-                        <blockquote className="font-display mt-5 break-words text-xl leading-[1.28] text-ivory sm:text-2xl md:text-[1.85rem]">
+                        <blockquote className="font-display mt-5 break-words text-xl leading-[1.28] text-ivory sm:text-2xl md:text-2xl">
                           “{featured.quote}”
                         </blockquote>
                       </div>
@@ -440,7 +438,7 @@ function TestimonialsPage() {
                     <article
                       key={item.id}
                       className={cn(
-                        "min-w-0 overflow-hidden rounded-2xl border border-ivory/15 bg-card p-5 shadow-sm transition-all duration-300 hover:border-gold/45 hover:shadow-md md:p-6",
+                        "min-w-0 overflow-hidden card-soft p-5 transition-all duration-300 hover:border-gold/45 hover:shadow-deep md:p-6",
                         isWideClosing
                           ? "md:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 lg:p-8"
                           : "flex flex-col justify-between",
@@ -453,7 +451,7 @@ function TestimonialsPage() {
                               <div className="flex flex-wrap items-center justify-between gap-2">
                                 <Stars rating={item.rating} />
                                 {item.categoryLabel && (
-                                  <span className="label-mono rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[10px] text-gold">
+                                  <span className="label-mono rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[11px] text-gold">
                                     {item.categoryLabel}
                                   </span>
                                 )}
@@ -522,7 +520,7 @@ function TestimonialsPage() {
                             <div className="flex items-center justify-between gap-2 pt-1">
                               <Stars rating={item.rating} />
                               {item.categoryLabel && (
-                                <span className="label-mono rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[10px] text-gold">
+                                <span className="label-mono rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[11px] text-gold">
                                   {item.categoryLabel}
                                 </span>
                               )}

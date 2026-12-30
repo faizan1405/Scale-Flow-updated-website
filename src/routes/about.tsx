@@ -116,7 +116,7 @@ function About() {
               as="h1"
               text="Built in Connaught Place. Trusted across India."
               italicLast
-              className="font-display block text-[clamp(2.6rem,6vw,5.4rem)] leading-[0.98]"
+              className="font-display block t-display"
             />
             <p
               data-reveal
@@ -154,7 +154,7 @@ function About() {
                 as="h2"
                 text="Conversation to launch, in four steps."
                 italicLast
-                className="font-display block text-5xl md:text-6xl"
+                className="font-display block t-h2"
               />
             </div>
             <p data-reveal className="text-ivory/65 md:col-span-4 md:col-start-9">
@@ -166,7 +166,7 @@ function About() {
 
         <section className="mt-16 md:mt-20" aria-labelledby="contact">
           <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-            <Words as="h2" text="Let's talk." className="font-display block text-5xl md:text-6xl" />
+            <Words as="h2" text="Let's talk." className="font-display block t-h2" />
             <p data-reveal className="max-w-sm text-ivory/60">
               Reach us whichever way suits you. WhatsApp is usually fastest.
             </p>
@@ -178,7 +178,7 @@ function About() {
                   href={c.href}
                   target={c.external ? "_blank" : undefined}
                   rel={c.external ? "noopener noreferrer" : undefined}
-                  className="group flex h-full flex-col justify-between gap-12 rounded-3xl border border-ivory/10 bg-card p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-deep md:p-9"
+                  className="group flex h-full flex-col justify-between gap-12 card-soft p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-deep md:p-9"
                 >
                   <span className="flex items-center justify-between">
                     <span className="flex h-12 w-12 items-center justify-center rounded-full border border-ivory/15 text-gold transition-colors duration-500 group-hover:bg-gold group-hover:text-midnight">

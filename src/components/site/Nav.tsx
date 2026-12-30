@@ -93,7 +93,7 @@ export function Logo({
           Scale <span className="text-gold">Flow</span>
         </span>
         {showTagline && (
-          <span className="label-mono mt-1 text-[8px] tracking-[0.24em] text-gold/85">
+          <span className="label-mono mt-1 text-[9px] tracking-[0.24em] text-gold/85">
             STRATEGIC GROWTH PARTNER
           </span>
         )}

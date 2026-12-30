@@ -72,11 +72,7 @@ function Terms() {
         <p data-reveal className="label-mono mb-4 text-gold">
           Legal & Transparency
         </p>
-        <Words
-          as="h1"
-          text="Terms & Conditions."
-          className="font-display block text-5xl md:text-6xl"
-        />
+        <Words as="h1" text="Terms & Conditions." className="font-display block t-display" />
         <p data-reveal className="mt-4 text-sm text-grey">
           Scale Flow Web Studio, Connaught Place, New Delhi
         </p>

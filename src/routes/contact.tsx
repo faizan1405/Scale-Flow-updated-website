@@ -138,7 +138,7 @@ function Contact() {
           as="h1"
           text="Let's Build Something Exceptional."
           italicLast
-          className="font-display block text-[clamp(3rem,8vw,7.5rem)] leading-[0.92]"
+          className="font-display block t-display"
         />
         <p data-reveal className="mt-8 max-w-2xl text-lg leading-relaxed text-ivory/70 md:text-xl">
           Whether you're looking for the best website maker in Delhi to launch a new brand, redesign
@@ -148,12 +148,9 @@ function Contact() {
         {/* Contact Grid */}
         <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Main Action Card */}
-          <div
-            data-reveal
-            className="rounded-3xl border border-ivory/15 bg-card p-8 shadow-deep sm:p-12 lg:col-span-7"
-          >
+          <div data-reveal className="card-soft p-8 shadow-deep sm:p-12 lg:col-span-7">
             <span className="label-mono text-gold">Direct channel</span>
-            <h2 className="font-display mt-4 text-3xl md:text-4xl text-ivory">
+            <h2 className="font-display mt-4 t-h3 text-ivory">
               Start on WhatsApp for an Instant Estimate
             </h2>
             <p className="mt-4 leading-relaxed text-ivory/65">

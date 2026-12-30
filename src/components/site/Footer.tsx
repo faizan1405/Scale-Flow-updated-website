@@ -52,7 +52,7 @@ export function Footer() {
             <p className="label-mono mb-5 flex items-center gap-3 text-gold">
               <span className="h-px w-8 bg-gold" /> 250+ websites · 7–14 day delivery
             </p>
-            <h2 className="font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.98]">
+            <h2 className="font-display t-h2">
               Have a website in mind?{" "}
               <span className="font-serif-accent text-[1.06em] text-gold">Let's build it.</span>
             </h2>

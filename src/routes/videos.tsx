@@ -108,7 +108,7 @@ function Videos() {
           as="h1"
           text="The Motion Vault."
           italicLast
-          className="font-display block text-[clamp(3.5rem,11vw,10rem)] leading-[0.88]"
+          className="font-display block t-display"
         />
         <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/65">
           Explore our work through real website walkthroughs and interactive demonstrations.
@@ -157,9 +157,7 @@ function Videos() {
             className="surface-dark mt-10 rounded-3xl border border-ivory/10 px-6 py-12 md:px-12 md:py-14"
           >
             <p className="label-mono text-gold">Now in production</p>
-            <h2 className="font-display mt-4 max-w-2xl text-4xl md:text-6xl">
-              Walkthroughs are being filmed.
-            </h2>
+            <h2 className="font-display mt-4 max-w-2xl t-h2">Walkthroughs are being filmed.</h2>
             <p className="mt-5 max-w-lg text-ivory/65">
               Until they premiere here, step inside the live projects themselves.
             </p>
@@ -184,7 +182,7 @@ function Videos() {
           </section>
         ) : list.length === 0 ? (
           <div className="mt-12 rounded-xl border border-dashed border-ivory/15 py-16 text-center">
-            <p className="font-display text-4xl">No videos here yet.</p>
+            <p className="font-display t-h3">No videos here yet.</p>
             <button
               onClick={() => {
                 setCat("all");
