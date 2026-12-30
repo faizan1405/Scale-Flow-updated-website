@@ -1,31 +1,29 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import type React from "react";
 import {
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
   MapPin,
-  Play,
+  MessageCircle,
+  Quote,
+  Search,
   Sparkles,
+  Star,
   Zap,
 } from "lucide-react";
 import { byOrder, useDB } from "@/data/store";
-import { kindLabel } from "@/data/portfolio-utils";
 import type { Project } from "@/data/types";
 import { HeroStack } from "@/components/site/HeroStack";
 import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
-import {
-  SlideLabel,
-  btnGhost,
-  btnLarge,
-  btnLargeGhost,
-  btnPrimary,
-} from "@/components/site/Magnetic";
-import { VideoModal } from "@/components/site/VideoModal";
-import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
+import { SlideLabel, btnGhost, btnLarge, btnPrimary } from "@/components/site/Magnetic";
+import { WhatsAppLink } from "@/components/site/WhatsApp";
 import { useGsapEffect, useReveal } from "@/lib/motion";
+import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 import { HOMEPAGE_FAQS, HOMEPAGE_FAQ_SCHEMA } from "@/lib/seo-schema";
 
@@ -85,298 +83,326 @@ function Home() {
     [db.projects],
   );
   const featured = useMemo(() => projects.filter((p) => p.featured), [projects]);
-  const heroProjects = useMemo(() => {
-    const customIds = db.settings.heroProjectIds?.filter(Boolean) ?? [];
-    if (customIds.length > 0) {
-      const byId = new Map(projects.map((p) => [p.id, p]));
-      const picked = customIds.map((id) => byId.get(id)).filter((p): p is Project => !!p);
-      if (picked.length > 0) return picked;
-    }
-    return featured.length ? featured : projects;
-  }, [db.settings.heroProjectIds, projects, featured]);
+  const hero = useMemo(
+    () => pickHeroIndustries(projects, db.categories, db.settings.heroProjectIds),
+    [projects, db.categories, db.settings.heroProjectIds],
+  );
+  const work = (
+    featured.length >= 6 ? featured : [...featured, ...projects.filter((p) => !p.featured)]
+  ).slice(0, 6);
   return (
     <main id="main">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(HOMEPAGE_FAQ_SCHEMA) }}
       />
-      <Hero projects={heroProjects} />
-      <Intro />
-      <SelectedWork projects={featured.length ? featured : projects.slice(0, 3)} />
+      <Hero items={hero} />
+      <ProofBar />
+      <SelectedWork projects={work} total={projects.length} />
       <Capabilities projects={projects} />
-      <DelhiAuthority />
-      <Showroom projects={projects} showreel={db.settings.showreelUrl} />
+      <Process />
+      <HomeTestimonials />
+      <Pricing />
+      <WhyUs />
       <FaqSection />
-      <FinalCta />
     </main>
   );
 }
 
-/* 01 — HERO */
-function Hero({ projects }: { projects: Project[] }) {
-  const { settings } = useDB();
-  const ref = useRef<HTMLElement>(null);
+/* Hero industries: one real project per industry chip. Owner-picked hero projects (admin) still win. */
+const HERO_INDUSTRIES: { label: string; slugs: string[] }[] = [
+  { label: "Real Estate", slugs: ["real-estate-interiors"] },
+  { label: "E-commerce", slugs: ["e-commerce"] },
+  { label: "3D Interactive", slugs: ["3d-interactive"] },
+  { label: "Business", slugs: ["business", "catalogue"] },
+  { label: "Travel", slugs: ["travel"] },
+  { label: "Fashion", slugs: ["fashion"] },
+];
+function pickHeroIndustries(
+  projects: Project[],
+  categories: { id: string; slug: string; name: string }[],
+  customIds: string[] | undefined,
+): { label: string; project: Project }[] {
+  const withShots = projects.filter((p) => p.coverImage);
+  const catOf = (p: Project) => categories.find((c) => c.id === p.categoryId);
+  const picked = (customIds ?? [])
+    .filter(Boolean)
+    .map((id) => withShots.find((p) => p.id === id))
+    .filter((p): p is Project => !!p);
+  if (picked.length > 0) {
+    return picked.slice(0, 6).map((p) => ({ label: catOf(p)?.name ?? p.title, project: p }));
+  }
+  const used = new Set<string>();
+  const out: { label: string; project: Project }[] = [];
+  for (const ind of HERO_INDUSTRIES) {
+    const pool = withShots.filter(
+      (p) => !used.has(p.id) && ind.slugs.includes(catOf(p)?.slug ?? ""),
+    );
+    const p = pool.find((x) => x.featured) ?? pool[0];
+    if (p) {
+      used.add(p.id);
+      out.push({ label: ind.label, project: p });
+    }
+  }
+  return out.length ? out : withShots.slice(0, 4).map((p) => ({ label: p.title, project: p }));
+}
 
+/* 01 — HERO */
+function Hero({ items }: { items: { label: string; project: Project }[] }) {
   return (
     <section
-      ref={ref}
-      className="surface-light relative overflow-hidden px-6 pb-12 pt-24 md:px-12 md:pb-16 md:pt-28"
+      className="surface-light relative overflow-hidden px-6 pb-10 pt-28 md:px-12 md:pb-14 md:pt-36"
       aria-labelledby="hero-title"
     >
-      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-12 lg:gap-10">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-gold/[0.08] blur-[120px]"
+      />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <p data-hero-label className="label-mono mb-8 flex items-center gap-3 text-gold">
-            <img
-              src="/brand/scaleflow-mark-light.png"
-              alt="Scale Flow"
-              loading="lazy"
-              decoding="async"
-              className="h-5 w-auto object-contain"
-              width="30"
-              height="18"
-            />
-            <span className="h-px w-6 bg-gold/50" /> Scale Flow — Digital Showroom
+          <p
+            data-hero-label
+            className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-ivory/10 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-ivory/75"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-whatsapp" />
+            5+ years · Connaught Place, New Delhi
           </p>
           <Words
             id="hero-title"
             as="h1"
-            text={settings.heroHeadline}
+            text="Websites that look premium and bring you clients."
             italicLast
-            className="font-display block text-[clamp(2.8rem,6.2vw,6rem)] leading-[0.98]"
+            className="font-display block text-[clamp(2.6rem,5.6vw,5.4rem)] leading-[1]"
           />
           <p
             data-hero-sub
-            className="mt-8 max-w-md text-base leading-relaxed text-ivory/70 md:text-lg"
+            className="mt-7 max-w-lg text-base leading-relaxed text-ivory/65 md:text-lg"
           >
-            {settings.heroSub}
+            Business sites, online stores and 3D experiences, designed and built by a studio that
+            has shipped 250+ websites for brands across India.
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Link data-hero-cta to="/work" className={btnPrimary}>
-              <SlideLabel>Explore Our Work</SlideLabel> <ArrowRight className="h-4 w-4" />
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link data-hero-cta to="/build-your-website" className={btnLarge}>
+              <SlideLabel>Get Free Estimate</SlideLabel> <ArrowRight className="h-5 w-5" />
             </Link>
-            <Link data-hero-cta to="/build-your-website" className={btnGhost}>
-              <SlideLabel>Build Your Website</SlideLabel> <ArrowRight className="h-4 w-4" />
-            </Link>
+            <a
+              data-hero-cta
+              href="#work"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-ivory/80 hover:text-gold"
+            >
+              See our work
+              <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            </a>
           </div>
-          <dl className="mt-14 hidden max-w-md grid-cols-2 sm:grid gap-6 border-t border-ivory/10 pt-6">
-            <div data-hero-meta>
-              <dt className="label-mono text-grey">Showroom</dt>
-              <dd className="font-display mt-2 text-3xl">
-                {projects.length ? "Live work" : "Opening"}
-              </dd>
-            </div>
-            <div data-hero-meta>
-              <dt className="label-mono text-grey">Estimate</dt>
-              <dd className="font-display mt-2 text-3xl">In minutes</dd>
-            </div>
-          </dl>
+          <p data-hero-meta className="mt-6 text-xs text-grey">
+            Free estimate in 2 minutes · No obligation · Reply on WhatsApp
+          </p>
         </div>
         <div className="lg:col-span-6">
-          <HeroStack projects={projects} />
+          <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
         </div>
       </div>
     </section>
   );
 }
 
-/* 02 — INTRO */
-function Intro() {
+/* 01.5 — PROOF BAR */
+const PROOF: { value: string; label: string; to?: "/testimonials" }[] = [
+  { value: "250+", label: "Websites delivered" },
+  { value: "50+", label: "Repeat clients" },
+  { value: "7–14", label: "Days average delivery" },
+  { value: "5.0★", label: "Client rating", to: "/testimonials" },
+];
+const INDUSTRIES = [
+  "Real Estate",
+  "Healthcare",
+  "D2C",
+  "Travel",
+  "Cosmetics",
+  "E-commerce",
+  "Business",
+];
+function ProofBar() {
   const ref = useReveal<HTMLElement>();
-  useGsapEffect(({ gsap }) => {
-    const el = ref.current;
-    if (!el) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-scrub-word]",
-        { opacity: 0.65 },
-        {
-          opacity: 1,
-          stagger: 0.1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 80%", end: "top 30%", scrub: true },
-        },
-      );
-    }, el);
-    return () => ctx.revert();
-  }, []);
-  const text = "Not Just Websites. Digital Experiences.";
   return (
-    <section ref={ref} className="mx-auto max-w-7xl px-6 py-12 md:px-12 md:py-16">
-      <p data-reveal className="label-mono mb-6 text-grey">
-        (01) — Intent
-      </p>
-      <h2 className="font-display text-[clamp(2.6rem,7vw,7rem)] leading-[0.92]">
-        <span className="sr-only">{text}</span>
-        <span aria-hidden="true">
-          {text.split(" ").map((w, i) => (
+    <section ref={ref} className="px-6 pb-14 md:px-12 md:pb-20" aria-label="Scale Flow in numbers">
+      <div className="mx-auto max-w-7xl">
+        <div
+          data-reveal
+          className="card-soft grid grid-cols-2 divide-ivory/10 overflow-hidden md:grid-cols-4 md:divide-x"
+        >
+          {PROOF.map((s, i) => {
+            const body = (
+              <>
+                <span className="font-display block text-4xl text-ivory md:text-5xl">
+                  {s.value}
+                </span>
+                <span className="mt-2 block text-sm text-ivory/60">{s.label}</span>
+              </>
+            );
+            const cls = cn(
+              "block px-6 py-7 md:px-8 md:py-8",
+              i < 2 && "border-b border-ivory/10 md:border-b-0",
+              i % 2 === 0 && "border-r border-ivory/10 md:border-r-0",
+            );
+            return s.to ? (
+              <Link
+                key={s.label}
+                to={s.to}
+                className={cn(cls, "transition-colors hover:bg-navy/60")}
+              >
+                {body}
+                <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gold">
+                  Read reviews <ArrowRight className="h-3 w-3" />
+                </span>
+              </Link>
+            ) : (
+              <div key={s.label} className={cls}>
+                {body}
+              </div>
+            );
+          })}
+        </div>
+        <div data-reveal className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <span className="mr-1 text-xs text-grey">Built for</span>
+          {INDUSTRIES.map((n) => (
             <span
-              key={i}
-              data-scrub-word
-              className={cn("inline-block pr-[0.25em]", i >= 3 && "text-gold")}
+              key={n}
+              className="rounded-full border border-ivory/10 bg-white/60 px-3 py-1 text-xs text-ivory/70"
             >
-              {w}
+              {n}
             </span>
           ))}
-        </span>
-      </h2>
-      <div className="mt-8 grid gap-8 md:grid-cols-12">
-        <p data-reveal className="text-lg text-ivory/70 md:col-span-5 md:col-start-8 md:text-xl">
-          Every project is an opportunity to combine thoughtful design, powerful technology and
-          meaningful business outcomes.
-        </p>
+        </div>
       </div>
     </section>
   );
 }
 
-/* 03 — SELECTED WORK */
-function SelectedWork({ projects }: { projects: Project[] }) {
+/* 02 — SELECTED WORK: compact bento, 1 hero tile + 5 */
+function SelectedWork({ projects, total }: { projects: Project[]; total: number }) {
   const ref = useReveal<HTMLElement>([projects.length]);
   const { categories } = useDB();
-  const kinds = ["tilt", "scale", "mask"] as const;
-  const [lit, setLit] = useState(0);
-  // Track which project is centred in view so the ambient light can follow it.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach(
-          (e) => e.isIntersecting && setLit(Number((e.target as HTMLElement).dataset["idx"])),
-        ),
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    el.querySelectorAll("[data-idx]").forEach((n) => io.observe(n));
-    return () => io.disconnect();
-  }, [projects.length, ref]);
-  const glow = (p?: Project) => (p ? (p.ambient ?? p.palette.accent) : "transparent");
-  const current = projects[lit];
+  if (!projects.length) return null;
   return (
     <section
       ref={ref}
-      className="cv-auto relative px-6 pb-16 pt-4 md:px-12 md:pb-20"
+      id="work"
+      className="cv-auto scroll-mt-24 px-6 pb-16 md:px-12 md:pb-24"
       aria-labelledby="selected-title"
     >
-      {/* section-wide ambient light, eases to the active project's colour */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="sticky top-0 h-screen">
-          <div
-            className="absolute left-1/2 top-1/2 h-[70vh] w-[90vw] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[140px] transition-[background-color] duration-[1400ms] ease-out"
-            style={{ backgroundColor: glow(current) }}
-          />
-        </div>
-      </div>
-      <div className="relative mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-ivory/10 pb-6 md:mb-12">
-          <div>
-            <p data-reveal className="label-mono mb-4 text-grey">
-              (02) — Exhibition
-            </p>
-            <Words
-              id="selected-title"
-              as="h2"
-              text="Selected Work"
-              className="font-display block text-6xl md:text-8xl"
-            />
-          </div>
-          <Link to="/work" className="link-underline label-mono text-gold">
-            View all projects →
-          </Link>
-        </div>
-        <div className="space-y-14 md:space-y-20">
+      <div className="mx-auto max-w-7xl">
+        <SectionHead
+          n="(02) — Selected work"
+          id="selected-title"
+          title="Work our clients are proud of."
+          aside={
+            <Link
+              to="/work"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-gold"
+            >
+              View all {total} projects{" "}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          }
+        />
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto]">
           {projects.map((p, i) => {
             const cat = categories.find((c) => c.id === p.categoryId);
-            const flip = i % 2 === 1;
+            const big = i === 0;
             return (
-              <article
+              <Link
                 key={p.id}
-                data-idx={i}
-                className="grid items-center gap-10 md:grid-cols-12 md:gap-8"
-                style={{ perspective: "1600px" }}
+                to="/work/$slug"
+                params={{ slug: p.slug }}
+                data-reveal={i === 0 ? "scale" : undefined}
+                className={cn(
+                  "group card-soft flex flex-col overflow-hidden p-2.5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-deep",
+                  big && "md:col-span-2 lg:row-span-2",
+                )}
+                aria-label={`View ${p.title}`}
               >
-                <Link
-                  to="/work/$slug"
-                  params={{ slug: p.slug }}
-                  data-reveal={kinds[i % 3]}
-                  className={cn(
-                    "group relative block md:col-span-8",
-                    flip && "md:order-2 md:col-start-5",
-                  )}
-                  aria-label={`View ${p.title}`}
-                >
-                  <div
-                    aria-hidden
-                    className={cn(
-                      "absolute -inset-6 -z-10 rounded-[28px] blur-[60px] transition-opacity duration-1000 group-hover:opacity-60",
-                      lit === i ? "opacity-45" : "opacity-20",
-                    )}
-                    style={{
-                      background: `radial-gradient(60% 60% at 50% 55%, ${glow(p)}, transparent 75%)`,
-                    }}
-                  />
-                  <div
-                    aria-hidden
-                    className="absolute inset-x-[8%] -bottom-6 -z-10 h-10 rounded-full blur-2xl transition-opacity duration-1000"
-                    style={{ background: glow(p), opacity: lit === i ? 0.35 : 0.12 }}
-                  />
-                  <div className="overflow-hidden rounded-lg shadow-deep transition-transform duration-700 ease-out group-hover:scale-[1.015]">
-                    <SiteMock project={p} />
+                <div className="overflow-hidden rounded-[14px] bg-navy">
+                  <div className="transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                    <SiteMock
+                      project={p}
+                      chrome={false}
+                      sizes={
+                        big ? "(max-width: 768px) 100vw, 760px" : "(max-width: 768px) 100vw, 400px"
+                      }
+                    />
                   </div>
-                  <span className="absolute bottom-4 right-4 flex items-center gap-2 rounded-full bg-midnight/80 px-4 py-2 text-xs opacity-0 backdrop-blur transition-all duration-500 group-hover:opacity-100">
-                    View Experience <ArrowUpRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-                <div
-                  className={cn(
-                    "md:col-span-4",
-                    flip && "md:order-1 md:col-start-1 md:row-start-1",
-                  )}
-                >
-                  <p data-reveal className="font-mono text-6xl text-ivory/60 md:text-8xl">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <p data-reveal className="label-mono mt-4 text-gold">
-                    {cat?.name}
-                  </p>
-                  <h3 data-reveal className="font-display mt-2 text-4xl md:text-5xl">
-                    {p.title}
-                  </h3>
-                  <p data-reveal className="mt-4 text-ivory/65">
-                    {p.summary}
-                  </p>
-                  <ul data-reveal className="mt-6 flex flex-wrap gap-2">
-                    {p.capabilities.slice(0, 3).map((c) => (
-                      <li
-                        key={c}
-                        className="rounded-full border border-ivory/15 px-3 py-1 text-xs text-ivory/70"
-                      >
-                        {c}
-                      </li>
-                    ))}
-                  </ul>
-                  <div data-reveal className="mt-8 flex flex-wrap gap-3">
-                    <Link to="/work/$slug" params={{ slug: p.slug }} className={btnPrimary}>
-                      View Project
-                    </Link>
-                    {p.liveUrl && (
-                      <a
-                        href={p.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={btnGhost}
-                      >
-                        Live Website <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                  {kindLabel(p) && <p className="label-mono mt-6 text-grey/70">{kindLabel(p)}</p>}
                 </div>
-              </article>
+                <div className="flex flex-1 items-end justify-between gap-4 px-2.5 pb-2 pt-4">
+                  <div className="min-w-0">
+                    <p className="label-mono text-gold">{cat?.name}</p>
+                    <h3
+                      className={cn(
+                        "font-display mt-1.5 truncate",
+                        big ? "text-3xl md:text-4xl" : "text-2xl",
+                      )}
+                    >
+                      {p.title}
+                    </h3>
+                    {big && (
+                      <p className="mt-2 line-clamp-2 max-w-lg text-sm text-ivory/60">
+                        {p.summary}
+                      </p>
+                    )}
+                  </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-ivory/15 transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-white">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
             );
           })}
         </div>
       </div>
     </section>
+  );
+}
+
+function SectionHead({
+  n,
+  id,
+  title,
+  sub,
+  aside,
+  center,
+}: {
+  n: string;
+  id: string;
+  title: string;
+  sub?: string;
+  aside?: React.ReactNode;
+  center?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-12",
+        center && "flex-col items-center text-center",
+      )}
+    >
+      <div className={cn("max-w-2xl", center && "mx-auto")}>
+        <p data-reveal className="label-mono mb-4 text-gold">
+          {n}
+        </p>
+        <Words
+          id={id}
+          as="h2"
+          text={title}
+          className="font-display block text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1.02]"
+        />
+        {sub && (
+          <p data-reveal className="mt-4 text-base text-ivory/60 md:text-lg">
+            {sub}
+          </p>
+        )}
+      </div>
+      {aside && <div data-reveal>{aside}</div>}
+    </div>
   );
 }
 
@@ -430,7 +456,7 @@ function Capabilities({ projects }: { projects: Project[] }) {
 
   if (!cur || !p) return null;
   return (
-    <section ref={ref} className="cv-auto surface-light section-pad" aria-labelledby="cap-title">
+    <section ref={ref} className="cv-auto surface-dark section-pad" aria-labelledby="cap-title">
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-12">
           <div>
@@ -543,193 +569,326 @@ function Capabilities({ projects }: { projects: Project[] }) {
   );
 }
 
-/* 04.5 — DELHI LOCAL AUTHORITY & SEO */
-function DelhiAuthority() {
+/* 04 — PROCESS */
+const STEPS = [
+  {
+    t: "Conversation",
+    d: "We listen to your business, customers and goals.",
+    o: "Clear brief + estimate",
+  },
+  {
+    t: "Direction",
+    d: "We agree the page plan and look before building.",
+    o: "Page plan + visual direction",
+  },
+  {
+    t: "Craft",
+    d: "Design and development together, with your review at each milestone.",
+    o: "Working pages to review",
+  },
+  {
+    t: "Launch",
+    d: "Tested on phones, tablets and desktops, then live with support.",
+    o: "Live site + 6 months support",
+  },
+];
+function Process() {
   const ref = useReveal<HTMLElement>();
   return (
-    <section
-      ref={ref}
-      className="cv-auto relative px-6 py-14 md:px-12 md:py-20"
-      aria-labelledby="delhi-title"
-    >
+    <section ref={ref} className="cv-auto section-pad" aria-labelledby="process-title">
       <div className="mx-auto max-w-7xl">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-6">
-            <p data-reveal className="label-mono mb-4 flex items-center gap-2 text-gold">
-              <MapPin className="h-4 w-4" /> Connaught Place, New Delhi · Serving Startups Across
-              India
-            </p>
-            <Words
-              id="delhi-title"
-              as="h2"
-              text="Delhi's Premier Website Maker & Web Developer."
-              italicLast
-              className="font-display block text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.02]"
-            />
-            <p data-reveal className="mt-6 text-base leading-relaxed text-ivory/70 md:text-lg">
-              Ambitious brands don't settle for bloated WordPress templates or sluggish generic site
-              builders. Scale Flow is an independent digital studio in New Delhi engineering
-              bespoke, high-performance web applications with custom React code, buttery 60fps GSAP
-              motion, and responsive Core Web Vitals optimization.
-            </p>
-            <div data-reveal className="mt-8 grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-ivory/10 bg-card/60 p-5 backdrop-blur">
-                <div className="flex items-center gap-3 text-gold">
-                  <Zap className="h-5 w-5" />
-                  <span className="font-display text-xl text-ivory">Performance-First Code</span>
-                </div>
-                <p className="mt-2 text-sm text-ivory/60">
-                  Engineered with semantic HTML, optimized WebP assets, and clean Core Web Vitals
-                  for fast mobile and desktop loading.
-                </p>
-              </div>
-              <div className="rounded-xl border border-ivory/10 bg-card/60 p-5 backdrop-blur">
-                <div className="flex items-center gap-3 text-gold">
-                  <Sparkles className="h-5 w-5" />
-                  <span className="font-display text-xl text-ivory">3D & Interactive</span>
-                </div>
-                <p className="mt-2 text-sm text-ivory/60">
-                  WebGL 3D product showrooms and fluid kinetic typography that elevate brand
-                  perception instantly.
-                </p>
-              </div>
+        <SectionHead
+          n="(04) — How we work"
+          id="process-title"
+          title="From first call to launch in 4 clear steps."
+          sub="You always know where your project stands. Most websites go live in 7–14 days."
+        />
+        <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.t} data-reveal className="card-soft relative flex flex-col p-6">
+              <span className="font-display text-5xl text-gold/30">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="font-display mt-4 text-2xl">{s.t}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ivory/60">{s.d}</p>
+              <p className="mt-5 flex items-center gap-2 border-t border-ivory/10 pt-4 text-xs font-semibold text-ivory/75">
+                <CheckCircle2 className="h-4 w-4 text-gold" /> {s.o}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* 05 — TESTIMONIALS (top 3; the full 8 live on /testimonials) */
+const HOME_TESTIMONIAL_IDS = ["test-swayam-goyal", "test-being-you-always", "test-ezymiles"];
+function HomeTestimonials() {
+  const { testimonials } = useDB();
+  const ref = useReveal<HTMLElement>([testimonials.length]);
+  const live = testimonials.filter((t) => t.published);
+  const picked = HOME_TESTIMONIAL_IDS.map((id) => live.find((t) => t.id === id)).filter(
+    (t): t is NonNullable<typeof t> => !!t,
+  );
+  const list = (
+    picked.length === 3 ? picked : [...picked, ...live.filter((t) => !picked.includes(t))]
+  ).slice(0, 3);
+  if (!list.length) return null;
+  const initials = (n: string) =>
+    n
+      .replace(/^(CA|Dr\.?)\s+/i, "")
+      .split(/[\s&]+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join("");
+  return (
+    <section ref={ref} className="cv-auto surface-dark section-pad" aria-labelledby="reviews-title">
+      <div className="mx-auto max-w-7xl">
+        <SectionHead
+          n="(05) — Client stories"
+          id="reviews-title"
+          title="Founders who trusted us with their brand."
+          aside={
+            <div className="flex items-center gap-3 rounded-full border border-ivory/10 bg-white px-4 py-2 text-sm">
+              <span className="flex text-gold">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-current" />
+                ))}
+              </span>
+              <span className="font-semibold">5.0</span>
+              <span className="text-ivory/55">from {live.length} live builds</span>
             </div>
-            <div data-reveal className="mt-10 flex flex-wrap items-center gap-4">
-              <Link to="/build-your-website" className={btnPrimary}>
-                <SlideLabel>Calculate Website Cost</SlideLabel> <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/contact" className={btnGhost}>
-                <SlideLabel>Visit Delhi Studio</SlideLabel> <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
-          </div>
-          <div className="lg:col-span-6">
-            <div
-              data-reveal
-              className="rounded-2xl border border-ivory/10 bg-card p-6 md:p-8 shadow-deep"
-            >
-              <span className="label-mono text-gold">Why Founders & Businesses Choose Us</span>
-              <ul className="mt-6 space-y-5 text-sm md:text-base">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-gold mt-0.5" />
-                  <div>
-                    <strong className="text-ivory">Transparent Pricing in INR:</strong> Basic,
-                    Business Pro, or Portfolio website from ₹15,000; E-commerce from ₹30,000; and 3D
-                    websites from ₹40,000. Custom code & custom websites available via WhatsApp.
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-gold mt-0.5" />
-                  <div>
-                    <strong className="text-ivory">Direct WhatsApp Access:</strong> Message lead
-                    engineers directly. Real-time feedback, same-day adjustments, zero bureaucracy.
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-gold mt-0.5" />
-                  <div>
-                    <strong className="text-ivory">Local Delhi Presence & Global Reach:</strong>{" "}
-                    Based at Regal Building, Connaught Place, New Delhi. Available for in-person
-                    meetings in Delhi NCR.
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 shrink-0 text-gold mt-0.5" />
-                  <div>
-                    <strong className="text-ivory">SEO & Conversion Engineered:</strong> Schema.org
-                    structured data, semantic HTML5, and automated GEO compliance for ChatGPT and
-                    Google Gemini discovery.
-                  </div>
-                </li>
-              </ul>
-              <div className="mt-8 border-t border-ivory/10 pt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-grey">
-                <span>Serving Connaught Place · South Delhi · Gurugram · Noida · Pan-India</span>
-                <span className="font-mono text-gold">Pin: 110001</span>
-              </div>
-            </div>
-          </div>
+          }
+        />
+        <div className="grid gap-5 md:grid-cols-3">
+          {list.map((t) => (
+            <figure key={t.id} data-reveal className="card-soft flex flex-col p-7">
+              <Quote className="h-7 w-7 text-gold/40" />
+              <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ivory/80">
+                “{t.quote}”
+              </blockquote>
+              <figcaption className="mt-7 flex items-center gap-3 border-t border-ivory/10 pt-5">
+                {t.avatarUrl ? (
+                  <img
+                    src={t.avatarUrl}
+                    alt={t.clientName}
+                    className="h-11 w-11 rounded-full object-cover"
+                    loading="lazy"
+                    width="44"
+                    height="44"
+                  />
+                ) : (
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold">
+                    {initials(t.clientName)}
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{t.clientName}</span>
+                  <span className="block truncate text-xs text-ivory/55">
+                    {t.role} · {t.projectTitle}
+                  </span>
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div data-reveal className="mt-10 text-center">
+          <Link to="/testimonials" className={btnGhost}>
+            <SlideLabel>{`Read all ${live.length} reviews`}</SlideLabel>{" "}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </section>
   );
 }
 
-/* 05 — SHOWROOM IN MOTION: real screenshots drifting past; a reel button only appears once a real showreel exists */
-function Showroom({ projects, showreel }: { projects: Project[]; showreel: string }) {
-  const [open, setOpen] = useState(false);
-  const ref = useReveal<HTMLElement>();
-  const shots = projects.filter((p) => p.coverImage).slice(0, 8);
-  if (shots.length < 4) return null;
-  const half = Math.ceil(shots.length / 2);
-  const rows = [shots.slice(0, half), shots.slice(half)];
+/* 06 — PRICING: 3 packages from the quote data (prices stay in the admin-managed packages) */
+const PRICING: { id: string; label: string; popular?: boolean; points: string[] }[] = [
+  {
+    id: "business",
+    label: "Business",
+    points: [
+      "Mobile-friendly design",
+      "Contact form + WhatsApp button",
+      "Basic SEO setup",
+      "Google Maps location",
+    ],
+  },
+  {
+    id: "ecommerce",
+    label: "E-commerce",
+    popular: true,
+    points: [
+      "Product catalogue",
+      "Payment gateway (Razorpay / Cashfree)",
+      "Order alerts on WhatsApp",
+      "Basic SEO setup",
+    ],
+  },
+  {
+    id: "3d",
+    label: "3D Interactive",
+    points: [
+      "Scroll-driven animations",
+      "3D product view",
+      "Premium bespoke design",
+      "Fast loading on mobile",
+    ],
+  },
+];
+function Pricing() {
+  const { packages, features } = useDB();
+  const ref = useReveal<HTMLElement>([packages.length]);
+  const admin = features.find((f) => f.id === "admin");
   return (
     <section
       ref={ref}
-      className="cv-auto relative overflow-hidden py-14 md:py-20"
-      aria-labelledby="motion-title"
+      id="pricing"
+      className="cv-auto scroll-mt-24 section-pad"
+      aria-labelledby="pricing-title"
     >
-      <div className="mx-auto mb-10 flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 md:px-12">
-        <div>
-          <p data-reveal className="label-mono mb-4 text-grey">
-            (04) — The showroom in motion
-          </p>
-          <Words
-            id="motion-title"
-            as="h2"
-            text="Every Frame Is Live Work."
-            italicLast
-            className="font-display block max-w-3xl text-5xl md:text-7xl"
-          />
+      <div className="mx-auto max-w-7xl">
+        <SectionHead
+          n="(06) — Pricing"
+          id="pricing-title"
+          title="Clear prices. No surprises."
+          sub="Pick a starting point. Your free estimate shows the exact price for what you need."
+          center
+        />
+        <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
+          {PRICING.map((c) => {
+            const pkg = packages.find((p) => p.id === c.id);
+            if (pkg && !pkg.enabled) return null;
+            return (
+              <div
+                key={c.id}
+                data-reveal
+                className={cn(
+                  "card-soft relative flex flex-col p-7 md:p-8",
+                  c.popular && "border-gold/40 shadow-deep md:-my-3 md:py-11",
+                )}
+              >
+                {c.popular && (
+                  <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                    Most popular
+                  </span>
+                )}
+                <h3 className="font-display text-2xl">{c.label}</h3>
+                <p className="mt-5 text-sm text-ivory/55">Starting from</p>
+                <p className="font-display mt-1 text-5xl">
+                  {pkg?.price != null ? formatINR(pkg.price) : "Custom"}
+                </p>
+                <p className="mt-1 text-xs text-grey">+ 18% GST</p>
+                <ul className="mt-7 flex-1 space-y-3 text-sm">
+                  {c.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {pt}
+                    </li>
+                  ))}
+                  <li className="flex items-start gap-2.5 font-semibold">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> 6 months free
+                    support
+                  </li>
+                </ul>
+                <Link
+                  to="/build-your-website"
+                  className={cn(c.popular ? btnPrimary : btnGhost, "mt-8 w-full")}
+                >
+                  Get estimate <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            );
+          })}
         </div>
-        <div data-reveal className="flex flex-wrap gap-3">
-          {showreel && (
-            <button onClick={() => setOpen(true)} className={btnGhost}>
-              <Play className="h-4 w-4 fill-current" /> Watch the reel
-            </button>
+        <div
+          data-reveal
+          className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3 text-center text-sm text-ivory/70"
+        >
+          {admin?.price != null && (
+            <p>
+              Need an admin panel to manage content yourself?{" "}
+              <strong className="text-ivory">+{formatINR(admin.price)}</strong> with any package.
+            </p>
           )}
-          <Link to="/work" className={btnPrimary}>
-            Browse all {projects.length} projects <ArrowRight className="h-4 w-4" />
+          <p>
+            Custom project?{" "}
+            <WhatsAppLink
+              message="Hi Scale Flow, I have a custom website project."
+              className="font-semibold text-gold underline-offset-4 hover:underline"
+            >
+              Talk to us on WhatsApp
+            </WhatsAppLink>
+          </p>
+          <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">
+            Terms &amp; Conditions apply
           </Link>
         </div>
       </div>
-      <div data-reveal="mask" className="space-y-5 md:space-y-7">
-        {rows.map((row, r) => (
-          <div
-            key={r}
-            className="flex w-max gap-5 hover:[animation-play-state:paused] md:gap-7"
-            style={{
-              animation: `${r ? "marquee-rev" : "marquee"} ${row.length * 7}s linear infinite`,
-            }}
-          >
-            {[...row, ...row].map((p, i) => (
-              <Link
-                key={p.id + i}
-                to="/work/$slug"
-                params={{ slug: p.slug }}
-                tabIndex={i >= row.length ? -1 : undefined}
-                aria-hidden={i >= row.length || undefined}
-                className="group relative block w-[68vw] shrink-0 sm:w-[44vw] lg:w-[30vw]"
-              >
-                <div className="overflow-hidden rounded-xl shadow-deep transition-transform duration-700 group-hover:-translate-y-1.5">
-                  <SiteMock project={p} chrome={false} />
-                </div>
-                <p className="mt-3 flex items-center justify-between text-sm text-ivory/60 transition-colors group-hover:text-ivory">
-                  {p.title}{" "}
-                  <ArrowUpRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
-                </p>
-              </Link>
-            ))}
-          </div>
-        ))}
+    </section>
+  );
+}
+
+/* 07 — WHY US (local SEO copy, now in easy cards; headings/keywords kept) */
+const WHY = [
+  {
+    icon: Zap,
+    t: "Performance-first code",
+    d: "Custom React builds with clean Core Web Vitals, so pages load fast on mobile data.",
+  },
+  {
+    icon: Sparkles,
+    t: "3D & interactive",
+    d: "Scroll-driven 3D showrooms and motion that make your brand feel premium.",
+  },
+  {
+    icon: MessageCircle,
+    t: "Direct WhatsApp access",
+    d: "Talk to the people building your site. Same-day changes, zero bureaucracy.",
+  },
+  {
+    icon: Search,
+    t: "SEO-ready from day one",
+    d: "Structured data and semantic HTML so Google and AI search can find you.",
+  },
+];
+function WhyUs() {
+  const ref = useReveal<HTMLElement>();
+  return (
+    <section ref={ref} className="cv-auto surface-dark section-pad" aria-labelledby="delhi-title">
+      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <p data-reveal className="label-mono mb-4 flex items-center gap-2 text-gold">
+            <MapPin className="h-4 w-4" /> Connaught Place, New Delhi
+          </p>
+          <Words
+            id="delhi-title"
+            as="h2"
+            text="Delhi's Premier Website Maker & Web Developer."
+            className="font-display block text-[clamp(2.2rem,4.2vw,3.6rem)] leading-[1.04]"
+          />
+          <p data-reveal className="mt-6 text-base leading-relaxed text-ivory/65">
+            An independent studio in New Delhi building bespoke, high-performance websites for
+            startups and businesses across India, without bloated templates.
+          </p>
+          <p data-reveal className="mt-6 text-xs text-grey">
+            Serving Connaught Place · South Delhi · Gurugram · Noida · Pan-India · PIN 110001
+          </p>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
+          {WHY.map(({ icon: Icon, t, d }) => (
+            <div key={t} data-reveal className="card-soft p-6">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gold/12 text-gold">
+                <Icon className="h-5 w-5" />
+              </span>
+              <h3 className="font-display mt-5 text-xl">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ivory/60">{d}</p>
+            </div>
+          ))}
+        </div>
       </div>
-      {showreel && (
-        <VideoModal
-          open={open}
-          onClose={() => setOpen(false)}
-          src={showreel}
-          title="Scale Flow Showreel"
-        />
-      )}
     </section>
   );
 }
@@ -746,7 +905,7 @@ function FaqSection() {
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
           <p data-reveal className="label-mono mb-4 text-gold">
-            (05) — Clarity & Answers
+            (07) — Answers
           </p>
           <Words
             id="faq-title"
@@ -765,7 +924,7 @@ function FaqSection() {
           {HOMEPAGE_FAQS.map((faq, idx) => (
             <details
               key={idx}
-              className="group rounded-2xl border border-ivory/10 bg-card p-6 transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
+              className="group rounded-2xl border border-ivory/10 bg-card p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
             >
               <summary className="flex cursor-pointer items-center justify-between gap-4 text-left font-display text-xl text-ivory transition-colors group-open:text-gold md:text-2xl">
                 <span>{faq.question}</span>
@@ -776,70 +935,6 @@ function FaqSection() {
               </p>
             </details>
           ))}
-        </div>
-
-        <div
-          data-reveal
-          className="mt-8 rounded-2xl border border-gold/20 bg-card/60 p-6 text-center"
-        >
-          <p className="text-sm text-ivory/70 md:text-base">
-            Have a unique requirement or want a personalized proposal for your project?
-          </p>
-          <div className="mt-4 flex flex-wrap justify-center gap-3">
-            <WhatsAppLink
-              message="Hi Scale Flow, I have a question about website development."
-              className={btnPrimary}
-            >
-              <WhatsAppIcon className="h-4 w-4" /> Ask on WhatsApp
-            </WhatsAppLink>
-            <Link to="/build-your-website" className={btnGhost}>
-              Calculate Instant Price <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* 06 — FINAL CTA */
-function FinalCta() {
-  const ref = useReveal<HTMLElement>();
-  return (
-    <section
-      ref={ref}
-      className="cv-auto surface-light relative overflow-hidden px-6 pb-12 pt-14 md:px-12 md:pb-16 md:pt-20"
-      aria-labelledby="cta-title"
-    >
-      <div className="mx-auto grid max-w-7xl items-end gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-7">
-          <p data-reveal className="label-mono mb-6 flex items-center gap-3 text-gold">
-            <span className="h-px w-10 bg-gold" /> Start a project
-          </p>
-          <Words
-            id="cta-title"
-            as="h2"
-            text="Let's Build Something Exceptional."
-            italicLast
-            className="font-display block text-[clamp(2.75rem,6.4vw,6.25rem)] leading-[0.95]"
-          />
-        </div>
-        <div className="lg:col-span-5 lg:pb-3">
-          <p data-reveal className="max-w-md text-lg leading-relaxed text-ivory/65 md:text-xl">
-            Tell us what your business needs. We'll shape the right digital experience around your
-            goals.
-          </p>
-          <div data-reveal className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link to="/build-your-website" className={btnLarge + " w-full sm:w-auto"}>
-              <SlideLabel>Build Your Website</SlideLabel> <ArrowRight className="h-5 w-5" />
-            </Link>
-            <WhatsAppLink
-              message="Hi Scale Flow, I'd like to discuss a website for my business."
-              className={btnLargeGhost + " w-full sm:w-auto"}
-            >
-              <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>Discuss on WhatsApp</SlideLabel>
-            </WhatsAppLink>
-          </div>
         </div>
       </div>
     </section>

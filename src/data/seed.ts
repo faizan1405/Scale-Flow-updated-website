@@ -417,7 +417,7 @@ export const seed: DB = {
       name: "E-commerce Website",
       tagline: "A storefront with products, cart and payments.",
       price: 30000,
-      includedFeatureIds: ["whatsapp", "ecommerce", "products", "admin"],
+      includedFeatureIds: ["whatsapp", "ecommerce", "products", "payments"],
       enabled: true,
       order: 4,
     },
@@ -447,7 +447,7 @@ export const seed: DB = {
       name: "Admin panel",
       description:
         "Update your website independently without contacting your developer for every small change.",
-      price: 8000,
+      price: 10000,
       availableFor: [],
       enabled: true,
       order: 1,

@@ -241,55 +241,66 @@ function About() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
       />
       <div className="mx-auto max-w-7xl">
-        <p data-reveal className="label-mono mb-6 text-grey">
+        <p data-reveal className="label-mono mb-6 text-gold">
           About Scale Flow
         </p>
-        <Words
-          as="h1"
-          text="A studio for websites worth exploring."
-          italicLast
-          className="font-display block max-w-5xl text-[clamp(3rem,8vw,7.5rem)] leading-[0.92]"
-        />
-        <div className="mt-10 grid gap-10 md:grid-cols-12">
-          <p data-reveal className="text-xl text-ivory/75 md:col-span-6">
-            Scale Flow designs and builds websites, stores and web applications. We believe a
-            website should be experienced, not just viewed — precise, fast, and made for the people
-            who use it.
-          </p>
-          <p data-reveal className="text-ivory/60 md:col-span-5 md:col-start-8">
-            Every project combines considered design, solid engineering and a clear path for your
-            visitors to get in touch. This showroom is itself an example of the craft we bring to
-            client work.
-          </p>
-        </div>
-
-        <div
-          data-reveal
-          className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-3xl border border-ivory/15 bg-card/60 p-6 sm:p-8 backdrop-blur-sm shadow-sm"
-        >
-          <div className="flex items-center gap-5">
-            <img
-              src="/brand/scaleflow-mark-light.png"
-              alt="Scale Flow Emblem"
-              className="h-14 w-auto object-contain sm:h-16"
-              width="68"
-              height="40"
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Words
+              as="h1"
+              text="Built in Connaught Place. Trusted across India."
+              className="font-display block text-[clamp(2.6rem,6vw,5.4rem)] leading-[0.98]"
             />
-            <div>
-              <p className="font-display text-2xl text-ivory">
-                Scale <span className="text-gold">Flow</span>
-              </p>
-              <p className="label-mono text-[10px] tracking-[0.24em] text-gold font-semibold">
-                STRATEGIC GROWTH PARTNER
-              </p>
-            </div>
-          </div>
-          <div className="sm:border-l sm:border-ivory/15 sm:pl-8">
-            <p className="label-mono text-xs text-grey">Brand Promise</p>
-            <p className="mt-1 text-sm text-ivory/80">
-              Engineered for commercial momentum, brand prestige &amp; conversion.
+            <p
+              data-reveal
+              className="mt-8 max-w-2xl text-lg leading-relaxed text-ivory/75 md:text-xl"
+            >
+              Scale Flow started with a simple belief: every business deserves a website that looks
+              as good as a big brand's. For 5+ years, our founder Faizan has led the studio through
+              250+ websites for real estate firms, clinics, D2C brands, travel companies and more,
+              and 50+ clients have come back to us. You talk directly to the people building your
+              site, from first call to launch.
             </p>
           </div>
+          <dl data-reveal className="grid grid-cols-2 gap-4 lg:col-span-5">
+            {[
+              ["250+", "Websites delivered"],
+              ["50+", "Repeat clients"],
+              ["5+ yrs", "Building websites"],
+              ["7–14", "Days average delivery"],
+            ].map(([v, l]) => (
+              <div key={l} className="card-soft p-5">
+                <dt className="font-display text-4xl">{v}</dt>
+                <dd className="mt-1 text-sm text-ivory/60">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="mt-14 grid gap-5 md:grid-cols-12">
+          <figure data-reveal className="md:col-span-5">
+            <Photo
+              src="/brand/founder.jpg"
+              alt="Faizan, founder of Scale Flow"
+              label="Founder photo"
+              ratio="aspect-[4/5]"
+            />
+            <figcaption className="mt-3 text-sm">
+              <span className="font-semibold">Faizan</span>
+              <span className="text-ivory/55"> · Founder, Scale Flow</span>
+            </figcaption>
+          </figure>
+          <figure data-reveal className="md:col-span-7">
+            <Photo
+              src="/brand/studio.jpg"
+              alt="Scale Flow studio in Connaught Place, New Delhi"
+              label="Studio photo"
+              ratio="aspect-[4/3] md:aspect-auto md:h-[calc(100%-2rem)]"
+            />
+            <figcaption className="mt-3 text-sm text-ivory/55">
+              Our studio · Connaught Place, New Delhi
+            </figcaption>
+          </figure>
         </div>
 
         <section className="mt-16 md:mt-20" aria-label="How we work">
@@ -357,5 +368,45 @@ function About() {
         </section>
       </div>
     </main>
+  );
+}
+
+/** Real photo when the file exists in /public; a quiet coded placeholder until the owner adds it. */
+function Photo({
+  src,
+  alt,
+  label,
+  ratio,
+}: {
+  src: string;
+  alt: string;
+  label: string;
+  ratio: string;
+}) {
+  const [ok, setOk] = useState(true);
+  return (
+    <div className={`relative overflow-hidden rounded-2xl border border-ivory/10 bg-navy ${ratio}`}>
+      {ok ? (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onError={() => setOk(false)}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <div className="flex h-full min-h-[260px] w-full flex-col items-center justify-center gap-3 text-ivory/40">
+          <img
+            src="/brand/scaleflow-mark-light.png"
+            alt=""
+            className="h-10 w-auto opacity-40"
+            width="48"
+            height="28"
+          />
+          <span className="label-mono">{label}</span>
+        </div>
+      )}
+    </div>
   );
 }

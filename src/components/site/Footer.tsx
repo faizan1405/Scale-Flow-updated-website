@@ -8,7 +8,7 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 const NAV = [
   { to: "/work", label: "Our Work" },
   { to: "/testimonials", label: "Testimonials" },
-  { to: "/build-your-website", label: "Build Your Website" },
+  { to: "/build-your-website", label: "Get a Free Estimate" },
   { to: "/blog", label: "Blog & Insights" },
   { to: "/videos", label: "Motion Vault" },
   { to: "/about", label: "About" },
@@ -28,34 +28,33 @@ export function Footer() {
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[70vw] -translate-x-1/2 rounded-full bg-gold/10 blur-[120px]"
+        className="pointer-events-none absolute -top-40 left-1/2 h-80 w-[70vw] -translate-x-1/2 rounded-full bg-gold/[0.07] blur-[120px]"
       />
       <div className="relative mx-auto max-w-7xl">
         {/* Closing call to action */}
         <div className="grid gap-8 border-b border-ivory/10 pb-10 md:grid-cols-12 md:items-end md:pb-12">
           <div className="md:col-span-7">
             <p data-reveal className="label-mono mb-5 flex items-center gap-3 text-gold">
-              <span className="h-px w-8 bg-gold" /> Next step
+              <span className="h-px w-8 bg-gold" /> 250+ websites · 7–14 day delivery
             </p>
             <h2
               data-reveal
               className="font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.98]"
             >
-              Have a website in mind?{" "}
-              <span className="text-ivory/45">Let's shape it together.</span>
+              Have a website in mind? <span className="text-gold">Let's build it.</span>
             </h2>
           </div>
           <div data-reveal className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <Link
               to="/build-your-website"
-              className="group inline-flex items-center gap-3 rounded-full bg-ivory px-7 py-4 text-sm font-semibold text-midnight transition-colors duration-300 hover:bg-gold"
+              className="group inline-flex items-center gap-3 rounded-full bg-ivory px-7 py-4 text-sm font-semibold text-midnight transition-colors duration-300 hover:bg-gold hover:text-white"
             >
-              Build Your Website{" "}
+              Get Free Estimate{" "}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <WhatsAppLink
               message="Hi Scale Flow, I want a website developed."
-              className="inline-flex items-center gap-3 rounded-full border border-ivory/25 px-7 py-4 text-sm font-semibold transition-colors duration-300 hover:border-whatsapp hover:text-whatsapp"
+              className="inline-flex items-center gap-3 rounded-full border border-ivory/20 bg-white px-7 py-4 text-sm font-semibold transition-colors duration-300 hover:border-whatsapp hover:bg-whatsapp hover:text-white"
             >
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
             </WhatsAppLink>
@@ -65,7 +64,7 @@ export function Footer() {
         {/* Navigation + business information */}
         <div className="grid gap-10 py-10 sm:grid-cols-2 md:grid-cols-12 md:py-12">
           <div className="sm:col-span-2 md:col-span-5">
-            <Logo theme="dark" showTagline />
+            <Logo theme="light" showTagline />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-grey">
               The Digital Showroom — websites and digital experiences designed and built in New
               Delhi.
@@ -134,6 +133,9 @@ export function Footer() {
           <div className="flex items-center gap-4">
             <Link to="/privacy" className="link-underline hover:text-ivory">
               Privacy Policy
+            </Link>
+            <Link to="/terms" className="link-underline hover:text-ivory">
+              Terms &amp; Conditions
             </Link>
             <Link to="/contact" className="link-underline hover:text-ivory">
               Connaught Place, New Delhi

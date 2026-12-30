@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/data/types";
 import { SiteMock } from "./SiteMock";
-import { useGsapEffect } from "@/lib/motion";
+import { prefersReducedMotion, useGsapEffect } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,15 +11,35 @@ import { cn } from "@/lib/utils";
  * Intro: main panel unmasks, back panel and phone emerge in a stagger, then cursor depth becomes active.
  * Picking a project from the index swaps the panels with a masked transition.
  */
-export function HeroStack({ projects }: { projects: Project[] }) {
-  const list = projects.slice(0, 4);
+export function HeroStack({
+  projects,
+  labels,
+  autoplayMs = 4500,
+}: {
+  projects: Project[];
+  /** Optional chip labels (e.g. industry names) shown instead of project titles. */
+  labels?: string[];
+  autoplayMs?: number;
+}) {
+  const list = projects.slice(0, labels?.length ?? 6);
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   const n = list.length;
   const main = list[active % Math.max(n, 1)];
   const back = list[(active + 1) % Math.max(n, 1)];
-  const phone = list.find((p, i) => i !== active % n && p.mobileScreenshots[0]) ?? main;
+  // Phone shows the active project's own mobile view when it has one, so no device is ever empty.
+  const phone = main?.mobileScreenshots[0]
+    ? main
+    : (list.find((p, i) => i !== active % n && p.mobileScreenshots[0]) ?? main);
+
+  // Gentle autoplay through the industries; pauses on hover/focus and for reduced motion.
+  useEffect(() => {
+    if (n < 2 || paused || prefersReducedMotion()) return;
+    const id = window.setInterval(() => setActive((a) => (a + 1) % n), autoplayMs);
+    return () => window.clearInterval(id);
+  }, [n, paused, autoplayMs]);
 
   // Intro sequence + cursor depth + gentle scroll hand-off.
   useGsapEffect(
@@ -113,7 +133,14 @@ export function HeroStack({ projects }: { projects: Project[] }) {
   const glow = main.ambient ?? main.palette.accent;
 
   return (
-    <div className="relative" style={{ perspective: "1400px" }}>
+    <div
+      className="relative"
+      style={{ perspective: "1400px" }}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
       <div
         ref={root}
         className="relative mx-auto aspect-[1/1] w-full max-w-[640px] sm:aspect-[6/5] [transform-style:preserve-3d]"
@@ -121,7 +148,7 @@ export function HeroStack({ projects }: { projects: Project[] }) {
         {/* ambient light picks up the active project's colour */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-[8%] rounded-full opacity-40 blur-[90px] transition-[background-color] duration-1000"
+          className="pointer-events-none absolute inset-[10%] rounded-full opacity-25 blur-[90px] transition-[background-color] duration-1000"
           style={{ backgroundColor: glow }}
         />
 
@@ -132,9 +159,14 @@ export function HeroStack({ projects }: { projects: Project[] }) {
             type="button"
             onClick={() => setActive((a) => (a + 1) % n)}
             aria-label={`Show ${back.title}`}
-            className="block w-full overflow-hidden rounded-[14px] opacity-90 shadow-deep ring-1 ring-ivory/10 transition-[filter] duration-500 [filter:saturate(0.85)] hover:[filter:saturate(1)]"
+            className="block w-full overflow-hidden rounded-[14px] bg-white shadow-deep ring-1 ring-ivory/10 transition-[filter] duration-500 [filter:saturate(0.9)] hover:[filter:saturate(1)]"
           >
-            <SiteMock project={back} chrome={false} sizes="(max-width: 768px) 240px, 420px" />
+            <SiteMock
+              project={back}
+              chrome={false}
+              priority={true}
+              sizes="(max-width: 768px) 240px, 420px"
+            />
           </button>
         </div>
 
@@ -150,7 +182,7 @@ export function HeroStack({ projects }: { projects: Project[] }) {
             to="/work/$slug"
             params={{ slug: main.slug }}
             data-panel="main"
-            className="group block overflow-hidden rounded-[18px] shadow-deep ring-1 ring-ivory/10"
+            className="group block overflow-hidden rounded-[18px] bg-white shadow-deep ring-1 ring-ivory/10"
             aria-label={`View ${main.title}`}
           >
             <SiteMock project={main} priority={true} sizes="(max-width: 768px) 340px, 560px" />
@@ -174,9 +206,14 @@ export function HeroStack({ projects }: { projects: Project[] }) {
           <div data-depth="1.8" className="absolute bottom-[4%] right-[2%] w-[24%] sm:bottom-[6%]">
             <div
               data-panel="phone"
-              className="overflow-hidden rounded-[18px] border-[3px] border-midnight bg-midnight shadow-deep ring-1 ring-ivory/10 surface-dark"
+              className="overflow-hidden rounded-[20px] border-[4px] border-[oklch(0.2_0.004_260)] bg-[oklch(0.2_0.004_260)] shadow-deep"
             >
-              <SiteMock project={phone} variant="mobile" sizes="(max-width: 768px) 110px, 160px" />
+              <SiteMock
+                project={phone}
+                variant="mobile"
+                priority={true}
+                sizes="(max-width: 768px) 110px, 160px"
+              />
             </div>
           </div>
         )}
@@ -202,10 +239,10 @@ export function HeroStack({ projects }: { projects: Project[] }) {
                 "rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-300",
                 i === active % n
                   ? "border-ivory bg-ivory text-midnight"
-                  : "border-ivory/15 text-ivory/60 hover:border-ivory/40 hover:text-ivory",
+                  : "border-ivory/15 bg-white/70 text-ivory/70 hover:border-ivory/40 hover:text-ivory",
               )}
             >
-              {p.title}
+              {labels?.[i] ?? p.title}
             </button>
           ))}
         </div>

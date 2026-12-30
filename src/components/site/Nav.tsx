@@ -6,12 +6,10 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
 const links = [
   { to: "/work", label: "Work", n: "01" },
-  { to: "/videos", label: "Videos", n: "02" },
-  { to: "/blog", label: "Blog", n: "03" },
-  { to: "/testimonials", label: "Testimonials", n: "04" },
-  { to: "/build-your-website", label: "Build Your Website", n: "05" },
-  { to: "/about", label: "About", n: "06" },
-  { to: "/contact", label: "Contact", n: "07" },
+  { to: "/", hash: "pricing", label: "Pricing", n: "02" },
+  { to: "/testimonials", label: "Reviews", n: "03" },
+  { to: "/about", label: "About", n: "04" },
+  { to: "/contact", label: "Contact", n: "05" },
 ] as const;
 
 export interface LogoProps {
@@ -108,79 +106,49 @@ export function Nav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
-  const [light, setLight] = useState(() => !path.startsWith("/admin"));
 
   useEffect(() => {
     let rafId = 0;
-    const checkSurface = () => {
-      rafId = 0;
-      const y = window.scrollY;
-      setCompact(y > 40);
-      if (y <= 40) {
-        const first = document.querySelector("main > section, main > article, main > div");
-        const surf =
-          first?.closest(
-            '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"]',
-          ) ?? first;
-        if (surf) {
-          setLight(/surface-(light|cream)/.test(surf.className));
-          return;
-        }
-      }
-      const els = document.elementsFromPoint(window.innerWidth / 2, 44);
-      const under = els.find((e) => !e.closest("header"));
-      const surf = under?.closest(
-        '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"],footer,main',
-      );
-      setLight(!!surf && /surface-(light|cream)/.test(surf.className));
-    };
     const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(checkSurface);
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        setCompact(window.scrollY > 24);
+      });
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, []);
-  useEffect(() => {
-    setOpen(false);
-    const id = window.requestAnimationFrame(() => {
-      const first = document.querySelector("main > section, main > article, main > div");
-      const surf =
-        first?.closest(
-          '[class*="surface-light"],[class*="surface-cream"],[class*="surface-dark"]',
-        ) ?? first;
-      if (surf && window.scrollY <= 40) {
-        setLight(/surface-(light|cream)/.test(surf.className));
-      }
-    });
-    return () => window.cancelAnimationFrame(id);
-  }, [path]);
+  useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] md:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] md:px-8">
       <nav
         aria-label="Main"
         className={cn(
-          "mx-auto flex max-w-7xl items-center justify-between rounded-full border px-4 text-ivory backdrop-blur-md transition-[background-color,border-color,color,padding,box-shadow] duration-700 md:px-6",
-          light && !open
-            ? "surface-light !bg-[color-mix(in_oklab,var(--midnight)_82%,transparent)] border-ivory/10 shadow-[0_10px_30px_-18px_oklch(0.2_0.02_260/35%)]"
-            : "border-ivory/10 bg-navy/85",
-          compact ? "py-2.5" : "py-3.5",
+          "mx-auto flex max-w-7xl items-center justify-between rounded-full border border-ivory/10 px-3 pl-5 text-ivory backdrop-blur-xl transition-[background-color,padding,box-shadow] duration-500 md:px-3 md:pl-6",
+          compact || open
+            ? "bg-white/85 py-2 shadow-[0_12px_32px_-20px_oklch(0.2_0.02_260/40%)]"
+            : "bg-white/60 py-2.5",
         )}
       >
-        <Logo theme={light && !open ? "light" : "dark"} />
-        <ul className="hidden items-center gap-5 lg:flex xl:gap-7">
+        <Logo theme="light" />
+        <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
-            <li key={l.to}>
+            <li key={l.label}>
               <Link
                 to={l.to}
-                className="link-underline pb-1 text-sm text-ivory/75 transition-colors hover:text-ivory"
-                activeProps={{ className: "!text-gold" }}
+                {...("hash" in l ? { hash: l.hash } : {})}
+                className="rounded-full px-4 py-2 text-sm font-medium text-ivory/70 transition-colors hover:bg-navy hover:text-ivory"
+                activeOptions={{ exact: l.to === "/", includeHash: "hash" in l }}
+                activeProps={{ className: "!text-ivory bg-navy" }}
               >
                 {l.label}
               </Link>
@@ -188,15 +156,21 @@ export function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
+          <Link
+            to="/build-your-website"
+            className="hidden rounded-full px-4 py-2 text-sm font-medium text-ivory/75 transition-colors hover:text-gold md:inline-flex lg:hidden xl:inline-flex"
+          >
+            Get estimate
+          </Link>
           <WhatsAppLink
             message="Hi Scale Flow, I want a website developed."
-            className="btn btn-primary hidden !min-h-0 px-4 py-2 text-sm sm:inline-flex"
+            className="btn btn-primary hidden !min-h-0 px-5 py-2.5 text-sm sm:inline-flex"
           >
-            <WhatsAppIcon className="h-4 w-4" /> Let's talk
+            <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
           </WhatsAppLink>
           <button
             onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/20 lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 bg-white lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -215,37 +189,47 @@ export function Nav() {
         )}
         aria-hidden={!open}
       >
-        <ul className="flex flex-col gap-2">
-          {links.map((l, i) => (
+        <ul className="flex flex-col gap-1">
+          {[
+            ...links,
+            { to: "/build-your-website", label: "Get Free Estimate", n: "06" } as const,
+          ].map((l, i) => (
             <li
-              key={l.to}
+              key={l.label}
               className={cn(
                 "transition-all duration-700",
                 open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
               )}
-              style={{ transitionDelay: open ? `${150 + i * 70}ms` : "0ms" }}
+              style={{ transitionDelay: open ? `${150 + i * 60}ms` : "0ms" }}
             >
               <Link
                 to={l.to}
+                {...("hash" in l ? { hash: l.hash } : {})}
                 tabIndex={open ? 0 : -1}
+                onClick={() => setOpen(false)}
                 className="flex items-baseline gap-4 border-b border-ivory/10 py-4"
               >
                 <span className="label-mono text-gold">{l.n}</span>
-                <span className="font-display text-5xl">{l.label}</span>
+                <span className="font-display text-4xl">{l.label}</span>
               </Link>
             </li>
           ))}
         </ul>
         <div className="space-y-4">
-          <div className="border-t border-ivory/10 pt-4">
-            <Logo theme="dark" showTagline />
+          <div className="flex gap-5 text-sm text-ivory/60">
+            <Link to="/videos" tabIndex={open ? 0 : -1}>
+              Videos
+            </Link>
+            <Link to="/blog" tabIndex={open ? 0 : -1}>
+              Blog
+            </Link>
           </div>
           <WhatsAppLink
             message="Hi Scale Flow, I want a website developed."
             tabIndex={open ? 0 : -1}
-            className="btn btn-whatsapp w-full py-4 bg-whatsapp text-midnight"
+            className="btn w-full bg-whatsapp py-4 font-semibold text-white"
           >
-            <WhatsAppIcon className="h-5 w-5" /> Start on WhatsApp
+            <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
           </WhatsAppLink>
         </div>
       </div>

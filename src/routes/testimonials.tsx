@@ -5,7 +5,6 @@ import { byOrder, useDB } from "@/data/store";
 import type { Project, Testimonial } from "@/data/types";
 import { Words } from "@/components/site/Words";
 import { btnGhost, btnPrimary } from "@/components/site/Magnetic";
-import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { useReveal } from "@/lib/motion";
 import { BASE_URL, getBreadcrumbSchema } from "@/lib/seo-schema";
 import { cn } from "@/lib/utils";
@@ -571,29 +570,6 @@ function TestimonialsPage() {
             )}
           </div>
         )}
-
-        <section className="mt-10 rounded-2xl border border-gold/30 bg-card p-7 shadow-sm md:flex md:items-center md:justify-between md:p-9">
-          <div>
-            <p className="label-mono text-gold">Start your project</p>
-            <h2 className="font-display mt-2 text-2xl text-ivory md:text-3xl">
-              Want results like these for your business?
-            </h2>
-            <p className="mt-1.5 text-sm text-ivory/70">
-              Calculate an instant transparent quote in INR or speak directly with our studio.
-            </p>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-3 md:mt-0 md:shrink-0">
-            <Link to="/build-your-website" className={btnPrimary}>
-              Build Your Website <ArrowRight className="h-4 w-4" />
-            </Link>
-            <WhatsAppLink
-              message="Hi Scale Flow, I saw your client testimonials and want to discuss a website."
-              className={btnGhost}
-            >
-              <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
-            </WhatsAppLink>
-          </div>
-        </section>
       </div>
     </main>
   );

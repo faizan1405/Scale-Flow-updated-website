@@ -15,6 +15,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BuildYourWebsiteRouteImport } from './routes/build-your-website'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestimonialsRouteImport } from './routes/testimonials'
 import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -60,6 +61,11 @@ const ContactRoute = ContactRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TestimonialsRoute = TestimonialsRouteImport.update({
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/build-your-website': typeof BuildYourWebsiteRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/videos': typeof VideosRoute
   '/admin/blog': typeof AdminBlogRoute
@@ -173,6 +180,7 @@ export interface FileRoutesByTo {
   '/build-your-website': typeof BuildYourWebsiteRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/videos': typeof VideosRoute
   '/admin/blog': typeof AdminBlogRoute
@@ -198,6 +206,7 @@ export interface FileRoutesById {
   '/build-your-website': typeof BuildYourWebsiteRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/videos': typeof VideosRoute
   '/admin/blog': typeof AdminBlogRoute
@@ -224,6 +233,7 @@ export interface FileRouteTypes {
     | '/build-your-website'
     | '/contact'
     | '/privacy'
+    | '/terms'
     | '/testimonials'
     | '/videos'
     | '/admin/blog'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/build-your-website'
     | '/contact'
     | '/privacy'
+    | '/terms'
     | '/testimonials'
     | '/videos'
     | '/admin/blog'
@@ -271,6 +282,7 @@ export interface FileRouteTypes {
     | '/build-your-website'
     | '/contact'
     | '/privacy'
+    | '/terms'
     | '/testimonials'
     | '/videos'
     | '/admin/blog'
@@ -296,6 +308,7 @@ export interface RootRouteChildren {
   BuildYourWebsiteRoute: typeof BuildYourWebsiteRoute
   ContactRoute: typeof ContactRoute
   PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   TestimonialsRoute: typeof TestimonialsRoute
   VideosRoute: typeof VideosRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -347,6 +360,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/testimonials': {
@@ -497,6 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   BuildYourWebsiteRoute: BuildYourWebsiteRoute,
   ContactRoute: ContactRoute,
   PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   TestimonialsRoute: TestimonialsRoute,
   VideosRoute: VideosRoute,
   AdminLoginRoute: AdminLoginRoute,
