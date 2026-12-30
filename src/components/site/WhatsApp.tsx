@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useDB } from "@/data/store";
 import { whatsappLink } from "@/lib/quote";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export function WhatsAppIcon({ className }: { className?: string }) {
@@ -12,10 +13,33 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 /** Opens a prefilled WhatsApp chat with the configured business number. Never sends automatically. */
-export function WhatsAppLink({ message, className, children, tabIndex }: { message: string; className?: string; children: ReactNode; tabIndex?: number }) {
+export function WhatsAppLink({
+  message,
+  className,
+  children,
+  tabIndex,
+  source,
+}: {
+  message: string;
+  className?: string;
+  children: ReactNode;
+  tabIndex?: number;
+  source?: string;
+}) {
   const { settings } = useDB();
   return (
-    <a href={whatsappLink(settings.whatsapp, message)} target="_blank" rel="noopener noreferrer" className={className} tabIndex={tabIndex}>
+    <a
+      href={whatsappLink(settings.whatsapp, message)}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      tabIndex={tabIndex}
+      onClick={() =>
+        trackWhatsAppClick(
+          source ?? (typeof window !== "undefined" ? `link:${window.location.pathname}` : "link"),
+        )
+      }
+    >
       {children}
     </a>
   );
@@ -24,6 +48,7 @@ export function WhatsAppLink({ message, className, children, tabIndex }: { messa
 export function WhatsAppFab() {
   return (
     <WhatsAppLink
+      source="floating_fab"
       message="Hi Scale Flow, I want a website developed."
       className={cn(
         "group fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-midnight shadow-deep transition-[width,padding,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 [@media(hover:hover)]:hover:w-48 [@media(hover:hover)]:hover:justify-start [@media(hover:hover)]:hover:pl-4 focus-visible:outline-2 mb-[env(safe-area-inset-bottom)]",

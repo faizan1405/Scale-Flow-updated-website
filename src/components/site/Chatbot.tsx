@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { MessageSquare, X, Send, Sparkles, ArrowRight, RotateCcw, Bot } from "lucide-react";
 import { useDB } from "@/data/store";
 import { whatsappLink } from "@/lib/quote";
+import { trackWhatsAppClick } from "@/lib/analytics";
 import { WhatsAppIcon } from "@/components/site/WhatsApp";
 import { cn } from "@/lib/utils";
 
@@ -357,6 +358,7 @@ export function Chatbot() {
                             href={whatsappLink(settings.whatsapp, act.prefill || "Hi Scale Flow")}
                             target="_blank"
                             rel="noopener noreferrer"
+                            onClick={() => trackWhatsAppClick("chatbot", act.label)}
                             className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
                           >
                             <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-400" />

@@ -16,6 +16,11 @@ import {
   type QuoteDetails,
 } from "@/lib/quote";
 import { loadGsap, prefersReducedMotion, useGsapEffect } from "@/lib/motion";
+import {
+  trackCalculatorLead,
+  trackQuotePdfDownload,
+  trackWhatsAppClick,
+} from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 import { CALCULATOR_SCHEMA, getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schema";
 
@@ -193,6 +198,16 @@ function Builder() {
       console.error(err);
     }
     const wa = openWhatsApp() ? "ok" : "blocked";
+    const eventParams = {
+      packageId: pkg?.id ?? "unknown",
+      packageName: pkg?.name ?? "Unknown",
+      estimatedTotal: quote.total,
+      addonsCount: quote.addons.length,
+      isCustom: quote.isCustom,
+    };
+    if (pdf === "ok") trackQuotePdfDownload(eventParams);
+    if (wa === "ok") trackWhatsAppClick("calculator_submit", pkg?.name);
+    trackCalculatorLead({ ...eventParams, pdfStatus: pdf, whatsappStatus: wa });
     setHandoff({ pdf, wa, url: made.url, file: made.file, sig });
   };
 
@@ -645,10 +660,24 @@ function Builder() {
                         <button
                           type="button"
                           onClick={() => {
-                            if (!stale && handoff.url) return download(handoff.url, handoff.file);
+                            const eventParams = {
+                              packageId: pkg?.id ?? "unknown",
+                              packageName: pkg?.name ?? "Unknown",
+                              estimatedTotal: quote.total,
+                              addonsCount: quote.addons.length,
+                              isCustom: quote.isCustom,
+                            };
+                            if (!stale && handoff.url) {
+                              download(handoff.url, handoff.file);
+                              trackQuotePdfDownload(eventParams, true);
+                              return;
+                            }
                             if (handoff.url) URL.revokeObjectURL(handoff.url);
                             const m = makePdf();
-                            if (m.url) download(m.url, m.file);
+                            if (m.url) {
+                              download(m.url, m.file);
+                              trackQuotePdfDownload(eventParams, true);
+                            }
                             setHandoff({
                               ...handoff,
                               pdf: m.url ? "ok" : "failed",
@@ -665,7 +694,10 @@ function Builder() {
                           href={waUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setHandoff({ ...handoff, wa: "ok" })}
+                          onClick={() => {
+                            trackWhatsAppClick("calculator_handoff", pkg?.name);
+                            setHandoff({ ...handoff, wa: "ok" });
+                          }}
                           className={btnWhatsApp}
                         >
                           <WhatsAppIcon className="h-4 w-4" /> Open WhatsApp
