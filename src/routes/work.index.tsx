@@ -254,7 +254,7 @@ function Work() {
                 value={q}
                 onChange={(e) => setSearch({ q: e.target.value || undefined })}
                 placeholder="Search projects"
-                className="w-full rounded-full border border-ivory/15 bg-transparent py-2 pl-9 pr-9 text-sm placeholder:text-grey focus:border-gold focus:outline-none md:w-56"
+                className="w-full !rounded-full border py-2.5 pl-9 pr-9 text-sm md:w-60"
               />
               {q && (
                 <button

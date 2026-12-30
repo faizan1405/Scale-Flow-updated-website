@@ -349,7 +349,7 @@ function Builder() {
                             "select-card group relative overflow-hidden rounded-2xl border p-6 text-left transition-all duration-500 md:p-7",
                             on
                               ? "border-gold bg-card shadow-deep"
-                              : "border-ivory/12 bg-card/60 hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep",
+                              : "border-ivory/10 bg-card shadow-[var(--shadow-soft)] hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep",
                           )}
                         >
                           <span className="label-mono text-grey">
@@ -401,7 +401,7 @@ function Builder() {
                             "select-card flex items-center gap-2.5 rounded-full border px-5 py-3 text-sm transition-all duration-300",
                             on
                               ? "border-gold bg-gold text-midnight"
-                              : "border-ivory/15 bg-card/60 hover:border-ivory/40",
+                              : "border-ivory/15 bg-card shadow-[var(--shadow-soft)] hover:border-ivory/40",
                           )}
                         >
                           <span
@@ -461,7 +461,7 @@ function Builder() {
                                 "select-card group flex h-full w-full flex-col gap-4 rounded-2xl border p-5 text-left transition-all duration-500 md:p-6",
                                 on
                                   ? "border-gold bg-card shadow-deep"
-                                  : "border-ivory/12 bg-card/50 hover:-translate-y-0.5 hover:border-ivory/35",
+                                  : "border-ivory/10 bg-card shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:border-ivory/35",
                               )}
                             >
                               <span className="flex items-start justify-between gap-3">
@@ -885,8 +885,7 @@ const BREADCRUMB = [
   { name: "Website Cost Calculator", path: "/build-your-website" },
 ];
 
-const inputCls =
-  "w-full rounded-xl border border-ivory/15 bg-card px-4 py-3 text-base placeholder:text-grey/70 focus:border-gold focus:outline-none";
+const inputCls = "w-full rounded-xl border px-4 py-3.5 text-base";
 
 function Field({
   label,

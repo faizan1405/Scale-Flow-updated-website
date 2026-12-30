@@ -249,6 +249,7 @@ function About() {
             <Words
               as="h1"
               text="Built in Connaught Place. Trusted across India."
+              italicLast
               className="font-display block text-[clamp(2.6rem,6vw,5.4rem)] leading-[0.98]"
             />
             <p

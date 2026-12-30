@@ -51,7 +51,7 @@ export function WhatsAppFab() {
       source="floating_fab"
       message="Hi Scale Flow, I want a website developed."
       className={cn(
-        "group fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-midnight shadow-deep transition-[width,padding,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 [@media(hover:hover)]:hover:w-48 [@media(hover:hover)]:hover:justify-start [@media(hover:hover)]:hover:pl-4 focus-visible:outline-2 mb-[env(safe-area-inset-bottom)]",
+        "group fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_18px_40px_-14px_oklch(0.6_0.17_150/70%)] transition-[width,padding,box-shadow,transform] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 [@media(hover:hover)]:hover:w-48 [@media(hover:hover)]:hover:justify-start [@media(hover:hover)]:hover:pl-4 focus-visible:outline-2 mb-[env(safe-area-inset-bottom)]",
       )}
     >
       <WhatsAppIcon className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:-rotate-6" />

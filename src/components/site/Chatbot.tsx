@@ -335,7 +335,7 @@ export function Chatbot() {
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close Scale Flow Assistant" : "Open Scale Flow Assistant"}
           className={cn(
-            "group relative flex h-14 w-14 items-center justify-center rounded-full bg-midnight/90 border border-ivory/25 text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:border-ivory/60 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory",
+            "group relative flex h-14 w-14 items-center justify-center rounded-full bg-white border border-ivory/10 text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:border-ivory/60 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory",
             isOpen && "border-ivory/60 bg-midnight text-ivory",
           )}
         >
@@ -365,12 +365,12 @@ export function Chatbot() {
         <aside
           role="dialog"
           aria-label="Scale Flow Assistant"
-          className="fixed bottom-22 right-4 z-50 flex w-[calc(100vw-2rem)] sm:w-[400px] h-[550px] max-h-[82vh] flex-col overflow-hidden rounded-2xl border border-ivory/20 bg-midnight/95 text-ivory shadow-2xl backdrop-blur-xl transition-all duration-300 mb-[env(safe-area-inset-bottom)]"
+          className="fixed bottom-22 right-4 z-50 flex w-[calc(100vw-2rem)] sm:w-[400px] h-[550px] max-h-[82vh] flex-col overflow-hidden rounded-3xl border border-ivory/10 bg-white/95 text-ivory shadow-[0_40px_90px_-30px_oklch(0.2_0.03_260/45%)] backdrop-blur-xl transition-all duration-300 mb-[env(safe-area-inset-bottom)]"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-ivory/10 bg-ivory/[0.03] px-4 py-3.5">
+          <div className="flex items-center justify-between border-b border-ivory/10 bg-[linear-gradient(120deg,oklch(0.95_0.03_75),oklch(0.985_0.01_85))] px-4 py-3.5">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ivory/10 border border-ivory/20 text-ivory">
+              <div className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ivory text-midnight shadow-md">
                 <Bot className="h-5 w-5" />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border border-midnight" />
               </div>
@@ -436,7 +436,7 @@ export function Chatbot() {
                     "rounded-2xl px-3.5 py-2.5 whitespace-pre-line leading-relaxed",
                     m.sender === "user"
                       ? "bg-ivory text-midnight font-medium rounded-br-sm"
-                      : "bg-ivory/10 text-ivory border border-ivory/15 rounded-bl-sm",
+                      : "bg-navy/70 text-ivory border border-ivory/10 rounded-bl-sm",
                   )}
                 >
                   {m.text}
@@ -454,9 +454,9 @@ export function Chatbot() {
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => trackWhatsAppClick("chatbot", act.label)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20"
                           >
-                            <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-400" />
+                            <WhatsAppIcon className="h-3.5 w-3.5 text-emerald-700" />
                             {act.label}
                           </a>
                         );
@@ -532,7 +532,7 @@ export function Chatbot() {
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 font-medium"
+              className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-medium"
             >
               <WhatsAppIcon className="h-3 w-3" />
               WhatsApp Studio
@@ -540,7 +540,7 @@ export function Chatbot() {
           </div>
 
           {/* Input Form */}
-          <form onSubmit={onSubmit} className="border-t border-ivory/10 bg-midnight p-3">
+          <form onSubmit={onSubmit} className="border-t border-ivory/10 bg-white p-3">
             <div className="relative flex items-center">
               <input
                 ref={inputRef}
@@ -548,13 +548,13 @@ export function Chatbot() {
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Ask about pricing, 3D, timeline..."
-                className="w-full rounded-xl border border-ivory/15 bg-ivory/5 pl-3.5 pr-11 py-2.5 text-sm text-ivory placeholder-grey focus:border-ivory/40 focus:bg-ivory/10 focus:outline-none transition-colors"
+                className="w-full rounded-xl border pl-3.5 pr-11 py-2.5 text-sm text-ivory"
               />
               <button
                 type="submit"
                 disabled={!inputValue.trim()}
                 aria-label="Send message"
-                className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-ivory text-midnight transition-opacity disabled:opacity-30 disabled:pointer-events-none hover:bg-white active:scale-95"
+                className="absolute right-1.5 flex h-8 w-8 items-center justify-center rounded-lg bg-ivory text-midnight transition-opacity disabled:opacity-30 disabled:pointer-events-none hover:bg-gold active:scale-95"
               >
                 <Send className="h-4 w-4" />
               </button>

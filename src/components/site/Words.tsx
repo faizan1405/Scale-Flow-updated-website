@@ -23,7 +23,12 @@ export function Words({
           <span aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
             <span
               data-word
-              className={cn("inline-block", italicLast && i === words.length - 1 && "text-gold")}
+              className={cn(
+                "inline-block",
+                italicLast &&
+                  i === words.length - 1 &&
+                  "font-serif-accent pr-[0.06em] text-[1.06em] text-gold",
+              )}
             >
               {w}
             </span>

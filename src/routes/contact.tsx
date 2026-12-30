@@ -266,7 +266,7 @@ function Contact() {
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="Full name"
                       autoComplete="name"
-                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
                     />
                   </label>
                   <label className="block">
@@ -277,7 +277,7 @@ function Contact() {
                       onChange={(e) => setForm({ ...form, business: e.target.value })}
                       placeholder="Company or brand name"
                       autoComplete="organization"
-                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
                     />
                   </label>
                   <label className="block">
@@ -289,7 +289,7 @@ function Contact() {
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
                       placeholder="+91 98765 43210"
                       autoComplete="tel"
-                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
                     />
                   </label>
                   <label className="block">
@@ -300,7 +300,7 @@ function Contact() {
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       placeholder="you@company.com"
                       autoComplete="email"
-                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
                     />
                   </label>
                   <label className="block sm:col-span-2">
@@ -312,7 +312,7 @@ function Contact() {
                       value={form.message}
                       onChange={(e) => setForm({ ...form, message: e.target.value })}
                       placeholder="Tell us what kind of website you need, timeline, or any reference links..."
-                      className="w-full rounded-xl border border-ivory/15 bg-midnight/60 px-3.5 py-2.5 text-sm text-ivory placeholder:text-grey/70 focus:border-gold focus:outline-none"
+                      className="w-full rounded-xl border px-4 py-3 text-sm text-ivory"
                     />
                   </label>
                   {formError && (

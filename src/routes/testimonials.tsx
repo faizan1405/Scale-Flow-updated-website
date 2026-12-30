@@ -301,7 +301,7 @@ function TestimonialsPage() {
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search reviews..."
                   aria-label="Search client testimonials"
-                  className="w-full rounded-full border border-ivory/20 bg-card py-2 pl-10 pr-9 text-sm text-ivory placeholder:text-grey focus:border-gold focus:outline-none"
+                  className="w-full !rounded-full border py-2.5 pl-10 pr-9 text-sm text-ivory"
                 />
                 {query && (
                   <button

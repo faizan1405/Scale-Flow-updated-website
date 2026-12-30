@@ -24,7 +24,7 @@ export function Footer() {
   return (
     <footer
       ref={ref}
-      className="cv-auto relative overflow-hidden bg-navy px-6 pb-20 pt-12 text-ivory md:px-12 md:pb-8 md:pt-16"
+      className="cv-auto relative overflow-hidden px-6 pb-20 pt-6 text-ivory md:px-12 md:pb-8 md:pt-10"
     >
       <div
         aria-hidden
@@ -32,8 +32,12 @@ export function Footer() {
       />
       <div className="relative mx-auto max-w-7xl">
         {/* Closing call to action */}
-        <div className="grid gap-8 border-b border-ivory/10 pb-10 md:grid-cols-12 md:items-end md:pb-12">
-          <div className="md:col-span-7">
+        <div className="relative grid gap-8 overflow-hidden rounded-[2rem] border border-ivory/10 bg-white p-8 shadow-deep md:grid-cols-12 md:items-end md:p-14">
+          <div
+            aria-hidden
+            className="mesh-bronze pointer-events-none absolute inset-0 opacity-90"
+          />
+          <div className="relative md:col-span-7">
             <p data-reveal className="label-mono mb-5 flex items-center gap-3 text-gold">
               <span className="h-px w-8 bg-gold" /> 250+ websites · 7–14 day delivery
             </p>
@@ -41,10 +45,11 @@ export function Footer() {
               data-reveal
               className="font-display text-[clamp(2.2rem,5vw,4.25rem)] leading-[0.98]"
             >
-              Have a website in mind? <span className="text-gold">Let's build it.</span>
+              Have a website in mind?{" "}
+              <span className="font-serif-accent text-[1.06em] text-gold">Let's build it.</span>
             </h2>
           </div>
-          <div data-reveal className="flex flex-wrap gap-3 md:col-span-5 md:justify-end">
+          <div data-reveal className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <Link
               to="/build-your-website"
               className="group inline-flex items-center gap-3 rounded-full bg-ivory px-7 py-4 text-sm font-semibold text-midnight transition-colors duration-300 hover:bg-gold hover:text-white"
@@ -62,7 +67,7 @@ export function Footer() {
         </div>
 
         {/* Navigation + business information */}
-        <div className="grid gap-10 py-10 sm:grid-cols-2 md:grid-cols-12 md:py-12">
+        <div className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-12 md:py-16">
           <div className="sm:col-span-2 md:col-span-5">
             <Logo theme="light" showTagline />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-grey">

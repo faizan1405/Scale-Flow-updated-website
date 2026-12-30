@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageCircle,
   Quote,
+  Rocket,
   Search,
   Sparkles,
   Star,
@@ -98,6 +99,7 @@ function Home() {
       />
       <Hero items={hero} />
       <ProofBar />
+      <NameMarquee names={projects.map((p) => p.title)} />
       <SelectedWork projects={work} total={projects.length} />
       <Capabilities projects={projects} />
       <Process />
@@ -154,18 +156,19 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
       className="surface-light relative overflow-hidden px-6 pb-10 pt-28 md:px-12 md:pb-14 md:pt-36"
       aria-labelledby="hero-title"
     >
+      <div aria-hidden className="mesh-bronze pointer-events-none absolute inset-0 opacity-80" />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-gold/[0.08] blur-[120px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-midnight"
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <p
-            data-hero-label
-            className="mb-7 inline-flex items-center gap-2.5 rounded-full border border-ivory/10 bg-white/70 px-3.5 py-1.5 text-xs font-medium text-ivory/75"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-whatsapp" />
-            5+ years · Connaught Place, New Delhi
+          <p data-hero-label className="chip mb-7">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60" />
+              <span className="relative h-2 w-2 rounded-full bg-whatsapp" />
+            </span>
+            5+ years · Connaught Place, New Delhi · Taking new projects
           </p>
           <Words
             id="hero-title"
@@ -198,8 +201,30 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             Free estimate in 2 minutes · No obligation · Reply on WhatsApp
           </p>
         </div>
-        <div className="lg:col-span-6">
+        <div className="relative lg:col-span-6">
           <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
+          <div
+            aria-hidden
+            className="chip animate-float absolute -left-3 top-[6%] z-20 hidden !py-2 shadow-deep sm:inline-flex"
+          >
+            <span className="flex text-gold">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="h-3.5 w-3.5 fill-current" />
+              ))}
+            </span>
+            <span className="font-semibold text-ivory">5.0</span> client rating
+          </div>
+          <div
+            aria-hidden
+            className="chip animate-float absolute -left-6 bottom-[22%] z-20 hidden !py-2 shadow-deep [animation-delay:-3s] md:inline-flex"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-whatsapp/15 text-whatsapp">
+              <Rocket className="h-3.5 w-3.5" />
+            </span>
+            <span>
+              Live in <span className="font-semibold text-ivory">7–14 days</span>
+            </span>
+          </div>
         </div>
       </div>
     </section>
@@ -275,6 +300,37 @@ function ProofBar() {
   );
 }
 
+/* 01.7 — real client/project names drifting by */
+function NameMarquee({ names }: { names: string[] }) {
+  const list = Array.from(new Set(names)).slice(0, 18);
+  if (list.length < 6) return null;
+  const row = [...list, ...list];
+  return (
+    <section
+      aria-label="Recent projects"
+      className="relative overflow-hidden border-y border-ivory/10 bg-white/40 py-6"
+    >
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-midnight to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-midnight to-transparent" />
+      <div
+        className="flex w-max items-center gap-10 hover:[animation-play-state:paused]"
+        style={{ animation: `marquee ${list.length * 3.2}s linear infinite` }}
+      >
+        {row.map((n, i) => (
+          <span
+            key={i}
+            aria-hidden={i >= list.length || undefined}
+            className="flex items-center gap-10 whitespace-nowrap"
+          >
+            <span className="font-serif-accent text-2xl text-ivory/70 md:text-3xl">{n}</span>
+            <span className="h-1.5 w-1.5 rounded-full bg-gold/50" />
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* 02 — SELECTED WORK: compact bento, 1 hero tile + 5 */
 function SelectedWork({ projects, total }: { projects: Project[]; total: number }) {
   const ref = useReveal<HTMLElement>([projects.length]);
@@ -284,14 +340,14 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
     <section
       ref={ref}
       id="work"
-      className="cv-auto scroll-mt-24 px-6 pb-16 md:px-12 md:pb-24"
+      className="cv-auto scroll-mt-24 px-6 pb-16 pt-16 md:px-12 md:pb-24 md:pt-24"
       aria-labelledby="selected-title"
     >
       <div className="mx-auto max-w-7xl">
         <SectionHead
           n="(02) — Selected work"
           id="selected-title"
-          title="Work our clients are proud of."
+          title="Work our clients love."
           aside={
             <Link
               to="/work"
@@ -319,7 +375,10 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
                 aria-label={`View ${p.title}`}
               >
                 <div className="overflow-hidden rounded-[14px] bg-navy">
-                  <div className="transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                  <div className="relative transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                    <span className="chip absolute bottom-3 left-3 z-10 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+                      View case study <ArrowUpRight className="h-3.5 w-3.5" />
+                    </span>
                     <SiteMock
                       project={p}
                       chrome={false}
@@ -388,6 +447,7 @@ function SectionHead({
         <Words
           id={id}
           as="h2"
+          italicLast
           text={title}
           className="font-display block text-[clamp(2.2rem,4.6vw,3.8rem)] leading-[1.02]"
         />
@@ -764,7 +824,8 @@ function Pricing() {
                 data-reveal
                 className={cn(
                   "card-soft relative flex flex-col p-7 md:p-8",
-                  c.popular && "border-gold/40 shadow-deep md:-my-3 md:py-11",
+                  c.popular &&
+                    "border-gold/50 bg-[linear-gradient(180deg,oklch(0.985_0.012_75),oklch(1_0_0))] shadow-deep ring-4 ring-gold/10 md:-my-4 md:py-12",
                 )}
               >
                 {c.popular && (
