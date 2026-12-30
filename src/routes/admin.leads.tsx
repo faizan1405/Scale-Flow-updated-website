@@ -183,7 +183,11 @@ function AdminLeads() {
                       </span>
                     )}
                     <span className="text-slate-400">
-                      {new Date(lead.createdAt).toLocaleString("en-IN")}
+                      {new Date(lead.createdAt).toLocaleString("en-IN", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: "Asia/Kolkata",
+                      })}
                     </span>
                   </div>
                   {lead.features.length > 0 && (

@@ -12,9 +12,11 @@
 ## Core Pages & Navigation
 
 - [Scale Flow Homepage](https://www.joinscaleflow.in/): Digital showroom featuring interactive previews, capabilities, and FAQs.
-- [Portfolio & Client Work](https://www.joinscaleflow.in/work): Filterable catalog of 27+ live websites and case studies across industries.
+- [Portfolio & Client Work](https://www.joinscaleflow.in/work): Filterable catalog of 36 live websites and case studies across industries.
 - [Website Cost Calculator & Inquiry Process](https://www.joinscaleflow.in/build-your-website): 5-step interactive estimator to select a package, choose features, download a PDF quotation, and send a project brief via WhatsApp.
 - [The Motion Vault (Video Walkthroughs)](https://www.joinscaleflow.in/videos): Video recordings and motion demonstrations of custom websites built by Scale Flow.
+- [Client Testimonials](https://www.joinscaleflow.in/testimonials): Verified reviews from founders and businesses we have built websites for.
+- [Blog & Insights](https://www.joinscaleflow.in/blog): Guides on website development pricing, custom React engineering, 3D web experiences, and e-commerce in India.
 - [About Scale Flow & Our Process](https://www.joinscaleflow.in/about): Studio background, 4-stage delivery workflow (Conversation, Direction, Craft, Launch), and engineering standards.
 - [Contact & New Delhi Studio Location](https://www.joinscaleflow.in/contact): Direct WhatsApp, phone, email, and Connaught Place studio address.
 - [Privacy Policy](https://www.joinscaleflow.in/privacy): Data protection, client confidentiality, and Indian DPDP Act 2023 compliance.
@@ -23,10 +25,10 @@
 
 ## Services & Transparent Pricing (INR)
 
-- **Starter / Launchpad Website (₹15,000)**: Single-page responsive website for early-stage startups, solo founders, and local businesses. Estimate at [Build Your Website](https://www.joinscaleflow.in/build-your-website).
-- **Business Growth Website (₹30,000)**: Multi-page custom website engineered for buyer search intent, service positioning, and WhatsApp/form lead capture. Explore examples in [Our Work](https://www.joinscaleflow.in/work?category=business).
-- **3D & Interactive Web Experiences (₹45,000+)**: Art-directed websites with WebGL/Three.js 3D product showcases and smooth GSAP scroll choreography. View [3D Interactive Projects](https://www.joinscaleflow.in/work?category=3d-interactive).
-- **E-Commerce Storefronts (Custom Estimate)**: Online stores with product catalogs, Razorpay/Cashfree/Stripe UPI & card checkout, and order management. View [E-Commerce Projects](https://www.joinscaleflow.in/work?category=e-commerce).
+- **Basic / Business Pro / Portfolio Website (₹15,000)**: Fast, responsive custom website for startups, businesses, and professionals. Estimate at [Build Your Website](https://www.joinscaleflow.in/build-your-website).
+- **E-Commerce Storefronts (₹30,000)**: Online stores with product catalogs, cart, admin panel, and Razorpay/Cashfree/Stripe UPI & card checkout. View [E-Commerce Projects](https://www.joinscaleflow.in/work?category=e-commerce).
+- **3D & Interactive Web Experiences (₹40,000)**: Art-directed websites with WebGL/Three.js 3D product showcases and smooth GSAP scroll choreography. View [3D Interactive Projects](https://www.joinscaleflow.in/work?category=3d-interactive).
+- **Custom Code / Custom Web Applications (Custom Estimate)**: Bespoke logic, dashboards, user accounts, and specialized integrations — discuss requirements on WhatsApp.
 
 ## Featured Project Case Studies
 

@@ -188,7 +188,7 @@ export function Chatbot() {
       q.includes("case")
     ) {
       return {
-        text: "We have shipped over 25+ production websites across Automotive, Skincare, Architecture, Real Estate, Fashion, and Chartered Accountancy.\n\nFeatured showcases include BMW M4 Interactive Experience, VELORA Radiance Serum, and A&I Realty.",
+        text: "We have shipped over 35+ production websites across Automotive, Skincare, Jewelry, Architecture, Real Estate, Fashion, Hospitality, and Chartered Accountancy.\n\nFeatured showcases include BMW M4 Interactive Experience, VELORA Radiance Serum, and A&I Realty.",
         actions: [
           { label: "View Full Portfolio", href: "/work" },
           {

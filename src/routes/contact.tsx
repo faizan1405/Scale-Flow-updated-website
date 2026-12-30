@@ -65,6 +65,7 @@ function Contact() {
     phone: "",
     email: "",
     message: "",
+    website: "",
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -95,6 +96,7 @@ function Contact() {
           phone: form.phone.trim(),
           email: form.email.trim(),
           message: form.message.trim(),
+          website: form.website,
         },
       });
       trackEvent("generate_lead", {
@@ -224,7 +226,14 @@ function Contact() {
                       type="button"
                       onClick={() => {
                         setSubmitted(false);
-                        setForm({ name: "", business: "", phone: "", email: "", message: "" });
+                        setForm({
+                          name: "",
+                          business: "",
+                          phone: "",
+                          email: "",
+                          message: "",
+                          website: "",
+                        });
                       }}
                       className="rounded-full border border-ivory/20 px-4 py-2 text-xs text-ivory/80 hover:border-gold hover:text-gold"
                     >
@@ -238,6 +247,16 @@ function Contact() {
                   className="mt-5 grid gap-4 sm:grid-cols-2"
                   noValidate
                 >
+                  <input
+                    type="text"
+                    name="website"
+                    value={form.website}
+                    onChange={(e) => setForm({ ...form, website: e.target.value })}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
                   <label className="block">
                     <span className="mb-1.5 block text-xs text-ivory/70">Your name *</span>
                     <input

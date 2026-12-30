@@ -38,10 +38,10 @@ Scale Flow is an independent web design and full-stack development studio headqu
 ## Service Packages & Pricing (INR)
 
 All packages can be customized with individual functional add-ons in the [Website Cost Calculator](https://www.joinscaleflow.in/build-your-website):
-- **Basic / Starter Website**: Starting at ₹15,000
-- **Business Growth Website**: Starting at ₹30,000
-- **Premium / 3D Interactive Website**: Starting at ₹45,000+
-- **E-Commerce Storefront**: Custom itemized estimate based on catalog and checkout features
+- **Basic / Business Pro / Portfolio Website**: Starting at ₹15,000
+- **E-Commerce Storefront**: Starting at ₹30,000
+- **3D Interactive Website**: Starting at ₹40,000
+- **Custom Code / Custom Web Application**: Custom quotation via WhatsApp based on scope and integrations
 
 ## Portfolio Case Studies
 

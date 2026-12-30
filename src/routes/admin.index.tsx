@@ -4,6 +4,7 @@ import {
   FileText,
   Film,
   FolderKanban,
+  Inbox,
   MessageSquareQuote,
   Receipt,
   Settings,
@@ -24,6 +25,13 @@ function Dashboard() {
   const activePackages = db.packages.filter((p) => p.enabled).length;
 
   const quickActions = [
+    {
+      title: "Leads & Inquiries",
+      desc: "Review incoming Cost Calculator estimates and Contact Form briefs.",
+      to: "/admin/leads" as const,
+      icon: Inbox,
+      badge: "CRM",
+    },
     {
       title: "Manage Projects",
       desc: "Add client work, upload screenshots, or pick homepage highlights.",

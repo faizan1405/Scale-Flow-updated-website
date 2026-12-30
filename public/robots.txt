@@ -8,21 +8,33 @@ Disallow: /admin/*
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: Bingbot
 Allow: /
@@ -31,15 +43,23 @@ Disallow: /admin/*
 
 User-agent: Twitterbot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: facebookexternalhit
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: WhatsApp
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: LinkedInBot
 Allow: /
+Disallow: /admin
+Disallow: /admin/*
 
 User-agent: *
 Allow: /
