@@ -1,18 +1,29 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { useDB } from "@/data/store";
 import { useReveal } from "@/lib/motion";
 import { Logo } from "./Nav";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
-const NAV = [
-  { to: "/work", label: "Our Work" },
-  { to: "/testimonials", label: "Testimonials" },
-  { to: "/build-your-website", label: "Get a Free Estimate" },
-  { to: "/blog", label: "Blog & Insights" },
-  { to: "/videos", label: "Motion Vault" },
-  { to: "/about", label: "About" },
-  { to: "/contact", label: "Contact Us" },
+const GROUPS = [
+  {
+    title: "Explore",
+    links: [
+      { to: "/work", label: "Our Work" },
+      { to: "/testimonials", label: "Client Reviews" },
+      { to: "/about", label: "About Us" },
+      { to: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    title: "Get started",
+    links: [
+      { to: "/build-your-website", label: "Free Estimate" },
+      { to: "/", hash: "pricing", label: "Pricing" },
+      { to: "/blog", label: "Blog & Insights" },
+      { to: "/videos", label: "Motion Vault" },
+    ],
+  },
 ] as const;
 
 export function Footer() {
@@ -64,86 +75,138 @@ export function Footer() {
         </div>
 
         {/* Navigation + business information */}
-        <div className="grid gap-10 py-12 sm:grid-cols-2 md:grid-cols-12 md:py-16">
-          <div className="sm:col-span-2 md:col-span-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:py-16 lg:grid-cols-12 lg:gap-x-10">
+          {/* brand */}
+          <div className="col-span-2 lg:col-span-4">
             <Logo theme="light" showTagline />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-grey">
-              The Digital Showroom — websites and digital experiences designed and built in New
-              Delhi.
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">
+              Websites, online stores and 3D experiences, designed and built in Connaught Place, New
+              Delhi. 250+ websites delivered.
             </p>
+            <span className="chip mt-6">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60" />
+                <span className="relative h-2 w-2 rounded-full bg-whatsapp" />
+              </span>
+              Taking new projects
+            </span>
+            <div className="mt-6 flex gap-2">
+              <a
+                href="https://www.instagram.com/scaleflow07"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Scale Flow on Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-gold hover:text-gold"
+              >
+                <Instagram className="h-4 w-4" />
+              </a>
+              <WhatsAppLink
+                message="Hi Scale Flow, I want a website developed."
+                aria-label="Chat with Scale Flow on WhatsApp"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-whatsapp hover:text-whatsapp"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+              </WhatsAppLink>
+              <a
+                href={`mailto:${email}`}
+                aria-label="Email Scale Flow"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory/70 transition-colors hover:border-gold hover:text-gold"
+              >
+                <Mail className="h-4 w-4" />
+              </a>
+            </div>
           </div>
-          <nav aria-label="Footer" className="md:col-span-3">
-            <p className="label-mono mb-5 text-grey">Explore</p>
+
+          {/* link groups */}
+          {GROUPS.map((g) => (
+            <nav key={g.title} aria-label={g.title} className="lg:col-span-2">
+              <p className="label-mono mb-5 text-gold">{g.title}</p>
+              <ul className="space-y-3">
+                {g.links.map((l) => (
+                  <li key={l.label}>
+                    <Link
+                      to={l.to}
+                      {...("hash" in l ? { hash: l.hash } : {})}
+                      className="group inline-flex items-center gap-1.5 text-[15px] text-ivory/75 transition-colors hover:text-ivory"
+                    >
+                      {l.label}
+                      <ArrowUpRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+
+          {/* contact */}
+          <div className="col-span-2 lg:col-span-4">
+            <p className="label-mono mb-5 text-gold">Visit or call</p>
             <ul className="space-y-3">
-              {NAV.map((l) => (
-                <li key={l.to}>
-                  <Link
-                    to={l.to}
-                    className="group inline-flex items-center gap-2 text-lg transition-colors hover:text-gold"
-                  >
-                    {l.label}{" "}
-                    <ArrowUpRight className="h-4 w-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="md:col-span-4">
-            <p className="label-mono mb-5 text-grey">Studio</p>
-            <ul className="space-y-3 text-sm leading-relaxed">
               <li>
-                <a href={`mailto:${email}`} className="link-underline">
-                  {email}
-                </a>
-              </li>
-              <li>
-                <a href={`tel:+${digits}`} className="link-underline">
-                  {display}
+                <a
+                  href={`tel:+${digits}`}
+                  className="flex items-center gap-3 rounded-2xl border border-ivory/10 bg-white px-4 py-3 text-sm shadow-[var(--shadow-soft)] transition-colors hover:border-gold/40"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                    <Phone className="h-4 w-4" />
+                  </span>
+                  <span>
+                    <span className="block text-xs text-ivory/50">Call us</span>
+                    <span className="font-semibold">{display}</span>
+                  </span>
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.instagram.com/scaleflow07"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-underline"
+                  href={`mailto:${email}`}
+                  className="flex items-center gap-3 rounded-2xl border border-ivory/10 bg-white px-4 py-3 text-sm shadow-[var(--shadow-soft)] transition-colors hover:border-gold/40"
                 >
-                  Instagram (@scaleflow07)
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                    <Mail className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs text-ivory/50">Email</span>
+                    <span className="block truncate font-semibold">{email}</span>
+                  </span>
                 </a>
               </li>
-              {settings.location && <li className="max-w-xs text-grey">{settings.location}</li>}
+              {settings.location && (
+                <li>
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-3 rounded-2xl border border-ivory/10 bg-white px-4 py-3 text-sm shadow-[var(--shadow-soft)] transition-colors hover:border-gold/40"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                    <span>
+                      <span className="block text-xs text-ivory/50">Studio · open in Maps</span>
+                      <span className="block leading-relaxed text-ivory/80">
+                        {settings.location}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
 
-        {/* Wordmark */}
-        <svg
-          aria-hidden="true"
-          data-reveal="mask"
-          viewBox="0 0 1000 155"
-          className="w-full select-none fill-ivory/[0.07] font-display"
-        >
-          <text x="50%" y="130" textAnchor="middle" fontSize="165" letterSpacing="-5">
-            Scale Flow
-          </text>
-        </svg>
-
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-ivory/10 pt-5 text-xs text-grey">
+        <div className="flex flex-col gap-4 border-t border-ivory/10 py-6 pr-16 text-xs text-grey md:flex-row md:items-center md:justify-between">
           <span>
             © {new Date().getFullYear()} {settings.brandName}. All rights reserved.
           </span>
-          <div className="flex items-center gap-4">
-            <Link to="/privacy" className="link-underline hover:text-ivory">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/privacy" className="hover:text-ivory">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="link-underline hover:text-ivory">
+            <Link to="/terms" className="hover:text-ivory">
               Terms &amp; Conditions
             </Link>
-            <Link to="/contact" className="link-underline hover:text-ivory">
-              Connaught Place, New Delhi
-            </Link>
+            <span>Made in New Delhi</span>
           </div>
-          <span className="label-mono pr-16">Don't just view it — experience it.</span>
         </div>
       </div>
     </footer>
