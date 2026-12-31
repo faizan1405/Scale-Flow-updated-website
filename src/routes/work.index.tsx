@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Loader2, Search, X } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, ArrowUpRight, Loader2, Search, Sparkles, X } from "lucide-react";
 import { byOrder, useDB } from "@/data/store";
 import { inCategory, kindLabel, matchesQuery } from "@/data/portfolio-utils";
 import { ProjectCardSkeleton } from "@/components/site/ProjectCardSkeleton";
 import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
+import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { prefersReducedMotion, useGsapEffect, useReveal } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
@@ -61,30 +62,28 @@ export const Route = createFileRoute("/work/")({
   component: Work,
 });
 
-// Grid rhythm: balanced asymmetric pairs without stranding rows or oversized vertical gaps.
-const SPANS = [
-  "md:col-span-7",
-  "md:col-span-5 md:mt-8",
-  "md:col-span-5",
-  "md:col-span-7 md:mt-8",
-  "md:col-span-6",
-  "md:col-span-6 md:mt-8",
-];
-
 function Work() {
   const { category, q = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const db = useDB();
-  const cats = useMemo(() => db.categories.filter((c) => c.enabled).sort(byOrder), [db.categories]);
+  const published = useMemo(() => db.projects.filter((p) => p.published), [db.projects]);
+  const cats = useMemo(
+    () =>
+      db.categories
+        .filter((c) => c.enabled)
+        .sort(byOrder)
+        .map((c) => ({ ...c, count: published.filter((p) => inCategory(p, c.id)).length }))
+        .filter((c) => c.count > 0),
+    [db.categories, published],
+  );
   const active = cats.find((c) => c.slug === category);
   const list = useMemo(
     () =>
-      db.projects
-        .filter((p) => p.published)
+      published
         .filter((p) => !active || inCategory(p, active.id))
         .filter((p) => matchesQuery(p, q))
         .sort(byOrder),
-    [db.projects, active, q],
+    [published, active, q],
   );
   const PAGE = 12;
   const [limit, setLimit] = useState(PAGE);
@@ -104,15 +103,17 @@ function Work() {
 
   useEffect(
     () => () => {
-      if (loadTimerRef.current !== null) {
-        window.clearTimeout(loadTimerRef.current);
-      }
+      if (loadTimerRef.current !== null) window.clearTimeout(loadTimerRef.current);
     },
     [],
   );
 
-  const visible = list.slice(0, limit);
-  const remaining = Math.max(0, list.length - visible.length);
+  // Featured spotlight only on the unfiltered view
+  const showFeatured = !active && !q && list.length > 3;
+  const featured = showFeatured ? list[0] : undefined;
+  const rest = showFeatured ? list.slice(1) : list;
+  const visible = rest.slice(0, limit);
+  const remaining = Math.max(0, rest.length - visible.length);
   const skeletonCount = loadingMore ? Math.min(PAGE, remaining) : 0;
   const head = useReveal<HTMLDivElement>();
   const grid = useRef<HTMLDivElement>(null);
@@ -120,19 +121,13 @@ function Work() {
   const handleLoadMore = () => {
     if (loadingMore || remaining <= 0) return;
     setLoadingMore(true);
-
-    // Pre-warm cover images for the incoming batch while skeletons display
-    const nextBatch = list.slice(limit, limit + PAGE);
-    if (typeof window !== "undefined") {
-      for (const project of nextBatch) {
-        if (project.coverImage) {
-          const img = new window.Image();
-          img.src = project.coverImage;
-        }
+    for (const project of rest.slice(limit, limit + PAGE)) {
+      if (project.coverImage) {
+        const img = new window.Image();
+        img.src = project.coverImage;
       }
     }
-
-    const delay = prefersReducedMotion() ? 0 : 650;
+    const delay = prefersReducedMotion() ? 0 : 450;
     loadTimerRef.current = window.setTimeout(() => {
       loadTimerRef.current = null;
       prevLimitRef.current = limit;
@@ -155,14 +150,8 @@ function Work() {
       if (targets.length === 0) return;
       gsap.fromTo(
         targets,
-        { y: startIndex > 0 ? 16 : 50, opacity: startIndex > 0 ? 0.35 : 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: startIndex > 0 ? 0.45 : 0.9,
-          ease: startIndex > 0 ? "power2.out" : "expo.out",
-          stagger: startIndex > 0 ? 0.035 : 0.07,
-        },
+        { y: 18, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: "power2.out", stagger: 0.035 },
       );
     },
     [category, q, list.length, limit],
@@ -190,31 +179,59 @@ function Work() {
     { name: "Home", path: "/" },
     { name: "Portfolio", path: "/work" },
   ];
+  const catName = (id: string) => db.categories.find((c) => c.id === id)?.name;
 
   return (
-    <main id="main" className="stage-graphite px-6 pb-16 pt-28 md:px-12 md:pt-32">
+    <main id="main" className="px-5 pb-12 pt-28 sm:px-8 md:px-12 md:pb-16 md:pt-32">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
       />
       <div ref={head} className="mx-auto max-w-7xl">
-        <p data-reveal className="label-mono mb-6 text-grey">
-          Portfolio — {list.length} {list.length === 1 ? "project" : "projects"}
-        </p>
-        <Words as="h1" text="Selected Work." italicLast className="font-display block t-display" />
-        <p data-reveal className="mt-6 max-w-lg text-lg text-ivory/75">
-          A collection of digital experiences crafted with creativity, precision and purpose.
-        </p>
+        {/* header */}
+        <header className="grid gap-5 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-gold/25 bg-white/70 py-1 pl-1 pr-3 text-sm font-semibold text-gold">
+              <span className="rounded-full bg-gold px-2 py-0.5 text-xs text-white">
+                {published.length}
+              </span>
+              Live projects
+            </span>
+            <Words
+              as="h1"
+              text="Real websites. Real businesses."
+              italicLast
+              className="font-display mt-4 block t-display"
+            />
+          </div>
+          <div className="md:col-span-5">
+            <p className="text-base text-ivory/65 md:text-lg">
+              Every project here is a real client website we designed and built. Tap any one to see
+              the full case study.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
+              <span className="chip">250+ websites delivered</span>
+              <span className="chip">{cats.length} industries</span>
+              <span className="chip">Live in 7–14 days</span>
+            </div>
+          </div>
+        </header>
 
-        <div className="sticky top-20 z-30 -mx-6 mt-10 border-y border-ivory/10 bg-navy/90 px-6 py-3 shadow-deep backdrop-blur-md md:top-24 md:mx-0 md:rounded-full md:border md:px-3 md:py-2">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        {/* filter bar */}
+        <div className="sticky top-[4.6rem] z-30 -mx-5 mt-7 bg-[color-mix(in_oklab,var(--midnight)_88%,transparent)] px-5 py-2.5 backdrop-blur-md md:top-24 md:mx-0 md:mt-10 md:rounded-2xl md:border md:border-ivory/10 md:bg-white/80 md:p-2 md:shadow-[var(--shadow-soft)]">
+          <div className="flex items-center gap-2">
             <div
               role="tablist"
               aria-label="Filter by category"
-              className="-mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 [scrollbar-width:none]"
+              className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {[
-                { id: "all", name: "All Projects", slug: undefined as string | undefined },
+                {
+                  id: "all",
+                  name: "All",
+                  slug: undefined as string | undefined,
+                  count: published.length,
+                },
                 ...cats,
               ].map((c) => {
                 const on = (c.slug ?? undefined) === (active?.slug ?? undefined);
@@ -227,29 +244,34 @@ function Work() {
                     aria-controls="work-projects-grid"
                     onClick={() => setSearch({ category: c.slug })}
                     className={cn(
-                      "inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs sm:text-sm transition-colors duration-300",
-                      on ? "bg-ivory text-midnight" : "text-ivory/65 hover:text-ivory",
+                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors duration-200",
+                      on
+                        ? "border-ivory bg-ivory text-white"
+                        : "border-ivory/10 bg-white text-ivory/70 hover:border-ivory/30 hover:text-ivory",
                     )}
                   >
-                    {c.name}
                     {c.slug === "live" && (
                       <span className="relative flex h-2 w-2" aria-hidden="true">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                       </span>
                     )}
+                    {c.name}
+                    <span className={cn("text-[11px]", on ? "text-white/60" : "text-ivory/35")}>
+                      {c.count}
+                    </span>
                   </button>
                 );
               })}
             </div>
-            <label className="relative flex items-center">
+            <label className="relative hidden shrink-0 items-center md:flex">
               <span className="sr-only">Search projects</span>
               <Search className="pointer-events-none absolute left-3 h-4 w-4 text-grey" />
               <input
                 value={q}
                 onChange={(e) => setSearch({ q: e.target.value || undefined })}
                 placeholder="Search projects"
-                className="w-full !rounded-full border py-2.5 pl-9 pr-9 text-sm md:w-60"
+                className="w-56 !rounded-full border py-2 pl-9 pr-9 text-sm"
               />
               {q && (
                 <button
@@ -265,116 +287,146 @@ function Work() {
         </div>
 
         {list.length === 0 ? (
-          <div className="mt-14 flex flex-col items-center rounded-xl border border-dashed border-ivory/15 px-6 py-16 text-center">
-            <p className="font-display t-h2">Nothing here — yet.</p>
-            <p className="mt-4 max-w-sm text-ivory/60">
-              No projects match {active ? `“${active.name}”` : "this view"}
+          <div className="card-soft mt-8 flex flex-col items-center px-6 py-14 text-center">
+            <p className="font-display t-h3">No projects found.</p>
+            <p className="mt-2 max-w-sm text-sm text-ivory/60">
+              Nothing matches {active ? `“${active.name}”` : "this view"}
               {q ? ` and “${q}”` : ""}. Try another filter.
             </p>
             <button
               onClick={() => navigate({ search: {}, replace: true })}
-              className="mt-8 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-midnight hover:bg-gold"
+              className="mt-6 rounded-full bg-ivory px-6 py-3 text-sm font-semibold text-white hover:bg-gold"
             >
-              Reset filters
+              Show all projects
             </button>
           </div>
         ) : (
-          <div
-            ref={grid}
-            id="work-projects-grid"
-            aria-busy={loadingMore}
-            className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-12"
-          >
-            {visible.map((p, i) => {
-              const cat = db.categories.find((c) => c.id === p.categoryId);
-              const kind = kindLabel(p);
-              return (
-                <article
-                  key={p.id}
-                  data-item
-                  onClick={(e) => {
-                    const target = e.target as HTMLElement;
-                    if (target.closest("a, button")) return;
-                    navigate({ to: "/work/$slug", params: { slug: p.slug } });
-                  }}
-                  className={cn("group block cursor-pointer select-none", SPANS[i % SPANS.length])}
-                >
-                  <div className="relative">
-                    <div
-                      aria-hidden
-                      className="absolute -inset-4 -z-0 rounded-[24px] opacity-0 blur-[50px] transition-opacity duration-700 group-hover:opacity-40"
-                      style={{ background: p.ambient ?? p.palette.accent }}
+          <>
+            {/* featured spotlight */}
+            {featured && (
+              <Link
+                to="/work/$slug"
+                params={{ slug: featured.slug }}
+                className="group card-soft mt-6 grid overflow-hidden p-2 transition-shadow duration-500 hover:shadow-deep md:mt-8 md:grid-cols-12 md:items-center md:gap-8 md:p-3"
+              >
+                <div className="overflow-hidden rounded-[14px] bg-navy md:col-span-8">
+                  <div className="transition-transform duration-700 group-hover:scale-[1.02]">
+                    <SiteMock
+                      project={featured}
+                      chrome={false}
+                      sizes="(max-width: 768px) 100vw, 860px"
                     />
-                    <div className="relative rounded-xl ring-1 ring-ivory/10 shadow-deep">
-                      <TiltFrame>
-                        <SiteMock project={p} />
-                      </TiltFrame>
-                    </div>
                   </div>
-                  <div className="mt-5 flex items-start justify-between gap-4">
-                    <div>
-                      <p className="label-mono text-gold">
-                        {String(i + 1).padStart(2, "0")} — {cat?.name}
-                        {kind && <span className="text-grey"> · {kind}</span>}
+                </div>
+                <div className="px-3 pb-3 pt-4 md:col-span-4 md:p-4">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold">
+                    <Sparkles className="h-3 w-3" /> Featured
+                  </span>
+                  <h2 className="font-display mt-3 t-h2 !leading-tight">{featured.title}</h2>
+                  <p className="mt-2 text-sm text-ivory/60 md:text-base">{featured.summary}</p>
+                  <p className="mt-3 text-xs font-semibold text-ivory/50">
+                    {catName(featured.categoryId)}
+                    {kindLabel(featured) && ` · ${kindLabel(featured)}`}
+                  </p>
+                  <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-gold">
+                    View case study <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
+            )}
+
+            {/* grid */}
+            <div
+              ref={grid}
+              id="work-projects-grid"
+              aria-busy={loadingMore}
+              className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-5 lg:grid-cols-3"
+            >
+              {visible.map((p, i) => (
+                <Fragment key={p.id}>
+                  {i === 6 && (
+                    <div className="col-span-2 lg:col-span-3">
+                      <WorkCta />
+                    </div>
+                  )}
+                  <article
+                    data-item
+                    className="group card-soft relative flex flex-col overflow-hidden p-1.5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-deep md:p-2"
+                  >
+                    <Link
+                      to="/work/$slug"
+                      params={{ slug: p.slug }}
+                      className="absolute inset-0 z-[1]"
+                      aria-label={`View ${p.title} case study`}
+                    />
+                    <div className="overflow-hidden rounded-[12px] bg-navy">
+                      <div className="transition-transform duration-700 group-hover:scale-[1.03]">
+                        <SiteMock
+                          project={p}
+                          chrome={false}
+                          sizes="(max-width: 768px) 50vw, 420px"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-2.5 md:px-2.5 md:pb-2 md:pt-4">
+                      <p className="truncate text-[10.5px] font-semibold uppercase tracking-wider text-gold md:text-xs">
+                        {catName(p.categoryId)}
                       </p>
-                      <h2 className="font-display mt-2 t-h3">
-                        <Link
-                          to="/work/$slug"
-                          params={{ slug: p.slug }}
-                          className="transition-colors hover:text-gold focus:outline-none focus-visible:underline"
-                        >
-                          {p.title}
-                        </Link>
+                      <h2 className="mt-1 line-clamp-1 text-[14px] font-semibold md:font-display md:text-2xl md:font-normal">
+                        {p.title}
                       </h2>
-                      <p className="mt-1 text-sm text-ivory/70">{p.summary}</p>
+                      <p className="mt-1 line-clamp-2 hidden text-sm text-ivory/60 md:block">
+                        {p.summary}
+                      </p>
+                      <div className="mt-auto flex items-center justify-between gap-2 pt-2.5 md:pt-4">
+                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-ivory/70 transition-colors group-hover:text-gold md:text-sm">
+                          <span className="md:hidden">View</span>
+                          <span className="hidden md:inline">Case study</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </span>
+                        {p.liveUrl && (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open live website for ${p.title} in a new tab`}
+                            className="relative z-[2] inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white md:px-2.5 md:text-xs"
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live
+                            <ArrowUpRight className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
                     </div>
-                    {p.liveUrl ? (
-                      <a
-                        href={p.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                        }}
-                        aria-label={`Open live website for ${p.title} in a new tab`}
-                        title={`Visit live website: ${p.liveUrl}`}
-                        className="relative z-10 mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ivory/20 transition-all duration-500 hover:scale-110 hover:border-gold hover:bg-gold hover:text-midnight group-hover:rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-midnight focus:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <span className="mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ivory/20 transition-all duration-500 group-hover:rotate-45 group-hover:border-gold group-hover:bg-gold group-hover:text-midnight">
-                        <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-            {skeletonCount > 0 &&
-              Array.from({ length: skeletonCount }).map((_, idx) => (
-                <ProjectCardSkeleton
-                  key={`skeleton-${visible.length + idx}`}
-                  className={SPANS[(visible.length + idx) % SPANS.length]}
-                />
+                  </article>
+                </Fragment>
               ))}
-          </div>
+              {skeletonCount > 0 &&
+                Array.from({ length: skeletonCount }).map((_, idx) => (
+                  <ProjectCardSkeleton key={`skeleton-${visible.length + idx}`} />
+                ))}
+            </div>
+            {visible.length < 7 && (
+              <div className="mt-5">
+                <WorkCta />
+              </div>
+            )}
+          </>
         )}
-        {list.length > limit && (
-          <div className="mt-14 flex flex-col items-center gap-3">
-            <p className="label-mono text-grey" aria-live="polite">
-              {loadingMore
-                ? `Loading ${skeletonCount} more ${skeletonCount === 1 ? "project" : "projects"}...`
-                : `Showing ${visible.length} of ${list.length}`}
+
+        {remaining > 0 && (
+          <div className="mt-8 flex flex-col items-center gap-2.5">
+            <p className="text-xs font-semibold text-grey" aria-live="polite">
+              Showing {visible.length + (featured ? 1 : 0)} of {list.length}
             </p>
             <button
               onClick={handleLoadMore}
               disabled={loadingMore}
               aria-busy={loadingMore}
-              className="inline-flex items-center gap-2.5 rounded-full border border-ivory/20 px-8 py-3 text-sm transition-colors hover:border-gold hover:text-gold disabled:cursor-wait disabled:border-gold/40 disabled:text-gold/80"
+              className="inline-flex items-center gap-2 rounded-full border border-ivory/15 bg-white px-7 py-3 text-sm font-semibold shadow-[var(--shadow-soft)] transition-colors hover:border-gold hover:text-gold disabled:cursor-wait"
             >
               {loadingMore && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              {loadingMore ? "Loading projects..." : "Show more projects"}
+              {loadingMore ? "Loading..." : `Show ${Math.min(PAGE, remaining)} more projects`}
             </button>
           </div>
         )}
@@ -383,27 +435,22 @@ function Work() {
   );
 }
 
-function TiltFrame({ children }: { children: React.ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const move = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || !ref.current || prefersReducedMotion()) return;
-    const r = ref.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    ref.current.style.transform = `rotateY(${x * 6}deg) rotateX(${-y * 6}deg) scale(1.01)`;
-  };
+function WorkCta() {
   return (
-    <div
-      style={{ perspective: "1200px" }}
-      onPointerMove={move}
-      onPointerLeave={() => ref.current && (ref.current.style.transform = "")}
-    >
-      <div
-        ref={ref}
-        className="overflow-hidden rounded-lg shadow-deep transition-transform duration-500 ease-out"
-      >
-        {children}
+    <div className="card-soft mesh-bronze flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between md:p-7">
+      <div>
+        <p className="font-display t-h3">Want a website like these?</p>
+        <p className="mt-1 text-sm text-ivory/60">
+          Send us your idea on WhatsApp. We reply with a plan and your price.
+        </p>
       </div>
+      <WhatsAppLink
+        source="work_cta"
+        message="Hi Scale Flow, I saw your work and want a website like these."
+        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#25D366,#128C7E)] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(18,140,126,0.9)] transition hover:brightness-105"
+      >
+        <WhatsAppIcon className="h-5 w-5" /> Enquire on WhatsApp
+      </WhatsAppLink>
     </div>
   );
 }
