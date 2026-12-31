@@ -27,7 +27,7 @@ const GROUPS = [
 ] as const;
 
 export function Footer() {
-  const { settings } = useDB();
+  const { settings, site } = useDB();
   const contact = useContact();
   const ref = useReveal<HTMLElement>();
   const digits = settings.whatsapp.replace(/\D/g, "");
@@ -51,11 +51,13 @@ export function Footer() {
           />
           <div className="relative md:col-span-7">
             <p className="label-mono mb-5 flex items-center gap-3 text-gold">
-              <span className="h-px w-8 bg-gold" /> 250+ websites · 7–14 day delivery
+              <span className="h-px w-8 bg-gold" /> {site.footer.eyebrow}
             </p>
             <h2 className="font-display t-h2">
-              Have a website in mind?{" "}
-              <span className="font-serif-accent text-[1.06em] text-gold">Let's build it.</span>
+              {site.footer.title}{" "}
+              <span className="font-serif-accent text-[1.06em] text-gold">
+                {site.footer.accent}
+              </span>
             </h2>
           </div>
           <div className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
@@ -82,8 +84,7 @@ export function Footer() {
           <div className="col-span-2 lg:col-span-4">
             <Logo theme="light" showTagline />
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ivory/60">
-              Websites, online stores and 3D experiences, designed and built in Connaught Place, New
-              Delhi. 250+ websites delivered.
+              {site.footer.about}
             </p>
             <span className="chip mt-6">
               <span className="relative flex h-2 w-2">

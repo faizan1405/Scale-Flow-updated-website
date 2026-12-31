@@ -27,7 +27,7 @@ export function PageHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 border-b border-[#ECE6DC] pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           {title}
@@ -41,7 +41,7 @@ export function PageHead({
 
 export function ACard({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("rounded-xl border border-slate-200 bg-white p-5 shadow-xs", className)}>
+    <div className={cn("rounded-2xl border border-[#ECE6DC] bg-white p-5 sm:p-6", className)}>
       {children}
     </div>
   );

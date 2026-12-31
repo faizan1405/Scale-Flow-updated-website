@@ -324,7 +324,7 @@ function Settings() {
               <p className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
                 Homepage heading, numbers, FAQ and pricing cards are edited in{" "}
                 <Link to="/admin/site" className="font-semibold text-slate-900 underline">
-                  Website Content
+                  Edit pages
                 </Link>
                 .
               </p>

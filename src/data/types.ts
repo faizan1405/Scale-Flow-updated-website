@@ -194,6 +194,24 @@ export interface SiteProcessStep {
   o: string;
   when: string;
 }
+export interface SiteHeading {
+  title: string;
+  sub: string;
+}
+export type SiteSectionKey =
+  "work" | "industries" | "process" | "reviews" | "pricing" | "why" | "faq";
+export interface SiteIndustry {
+  id: string;
+  name: string;
+  line: string;
+  /** Portfolio category slug the card opens. */
+  categorySlug: string;
+}
+export interface SiteTextItem {
+  id: string;
+  t: string;
+  d: string;
+}
 export interface SiteContent {
   hero: {
     headline: string;
@@ -216,6 +234,36 @@ export interface SiteContent {
     mapsUrl: string;
     hours: string;
   };
+  /** Homepage section titles and sub-lines. */
+  sections: Record<SiteSectionKey, SiteHeading>;
+  industries: SiteIndustry[];
+  /** Small chips under the numbers bar. */
+  builtFor: string[];
+  /** Words that scroll under the project strip. */
+  stripWords: string[];
+  pricingPage: {
+    title: string;
+    sub: string;
+    included: SiteTextItem[];
+    integrationPrice: number;
+    gstPercent: number;
+    ctaTitle: string;
+    ctaSub: string;
+  };
+  workPage: SiteHeading;
+  contactPage: SiteHeading;
+  about: {
+    title: string;
+    story: string;
+    stats: { id: string; value: string; label: string }[];
+  };
+  footer: {
+    eyebrow: string;
+    title: string;
+    accent: string;
+    about: string;
+  };
+  terms: { id: string; h: string; p: string }[];
 }
 
 export interface DB {

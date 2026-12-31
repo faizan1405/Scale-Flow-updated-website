@@ -53,7 +53,7 @@ export const Route = createFileRoute("/about")({
 });
 
 function About() {
-  const { settings } = useDB();
+  const { settings, site } = useDB();
   const contact = useContact();
   const ref = useReveal<HTMLElement>();
   const digits = settings.whatsapp.replace(/\D/g, "");
@@ -116,7 +116,7 @@ function About() {
           <div className="lg:col-span-7">
             <Words
               as="h1"
-              text="Built in Connaught Place. Trusted across India."
+              text={site.about.title}
               italicLast
               className="font-display block t-display"
             />
@@ -124,23 +124,14 @@ function About() {
               data-reveal
               className="mt-8 max-w-2xl text-lg leading-relaxed text-ivory/75 md:text-xl"
             >
-              Scale Flow started with a simple belief: every business deserves a website that looks
-              as good as a big brand's. For 5+ years, our founder Faizan has led the studio through
-              250+ websites for real estate firms, clinics, D2C brands, travel companies and more,
-              and 50+ clients have come back to us. You talk directly to the people building your
-              site, from first call to launch.
+              {site.about.story}
             </p>
           </div>
           <dl data-reveal className="grid grid-cols-2 gap-4 lg:col-span-5">
-            {[
-              ["250+", "Websites delivered"],
-              ["50+", "Repeat clients"],
-              ["5+ yrs", "Building websites"],
-              ["7–14", "Days average delivery"],
-            ].map(([v, l]) => (
-              <div key={l} className="card-soft p-5">
-                <dt className="font-display text-4xl">{v}</dt>
-                <dd className="mt-1 text-sm text-ivory/60">{l}</dd>
+            {site.about.stats.map((st) => (
+              <div key={st.id} className="card-soft p-5">
+                <dt className="font-display text-4xl">{st.value}</dt>
+                <dd className="mt-1 text-sm text-ivory/60">{st.label}</dd>
               </div>
             ))}
           </dl>

@@ -199,16 +199,13 @@ function Work() {
             </span>
             <Words
               as="h1"
-              text="Real websites. Real businesses."
+              text={db.site.workPage.title}
               italicLast
               className="font-display mt-4 block t-display"
             />
           </div>
           <div className="md:col-span-5">
-            <p className="text-base text-ivory/65 md:text-lg">
-              Every project here is a real client website we designed and built. Tap any one to see
-              the full case study.
-            </p>
+            <p className="text-base text-ivory/65 md:text-lg">{db.site.workPage.sub}</p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
               <span className="chip">250+ websites delivered</span>
               <span className="chip">{cats.length} industries</span>

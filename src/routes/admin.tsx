@@ -81,28 +81,56 @@ function AdminLayout() {
     }
   }, [syncState, syncError]);
 
-  const navItems = [
-    { to: "/admin", label: "Home", icon: Home, exact: true as const },
-    { to: "/admin/leads", label: "Leads", icon: Inbox },
-    { to: "/admin/projects", label: "Projects", icon: FolderKanban, count: db.projects.length },
-    { to: "/admin/blog", label: "Blog", icon: FileText },
+  type NavItem = {
+    to:
+      | "/admin"
+      | "/admin/site"
+      | "/admin/projects"
+      | "/admin/testimonials"
+      | "/admin/blog"
+      | "/admin/media"
+      | "/admin/categories"
+      | "/admin/leads"
+      | "/admin/quotations"
+      | "/admin/settings";
+    label: string;
+    icon: typeof Home;
+    exact?: true;
+    count?: number;
+  };
+  const navGroups: { title: string | null; items: NavItem[] }[] = [
+    { title: null, items: [{ to: "/admin", label: "Dashboard", icon: Home, exact: true }] },
     {
-      to: "/admin/testimonials",
-      label: "Testimonials",
-      icon: MessageSquareQuote,
-      count: db.testimonials.length,
+      title: "Your website",
+      items: [
+        { to: "/admin/site", label: "Edit pages", icon: LayoutTemplate },
+        {
+          to: "/admin/projects",
+          label: "Projects",
+          icon: FolderKanban,
+          count: db.projects.filter((p) => p.published).length,
+        },
+        {
+          to: "/admin/testimonials",
+          label: "Reviews",
+          icon: MessageSquareQuote,
+          count: db.testimonials.filter((t) => t.published).length,
+        },
+        { to: "/admin/blog", label: "Blog", icon: FileText },
+        { to: "/admin/media", label: "Videos & files", icon: Film },
+        { to: "/admin/categories", label: "Categories", icon: Tags },
+      ],
     },
-    { to: "/admin/media", label: "Videos & Files", icon: Film, count: db.videos.length },
-    { to: "/admin/categories", label: "Categories", icon: Tags, count: db.categories.length },
     {
-      to: "/admin/quotations",
-      label: "Pricing & Quotes",
-      icon: Receipt,
-      count: db.packages.length,
+      title: "Business",
+      items: [
+        { to: "/admin/leads", label: "Leads", icon: Inbox },
+        { to: "/admin/quotations", label: "Packages", icon: Receipt },
+        { to: "/admin/settings", label: "Settings", icon: Settings },
+      ],
     },
-    { to: "/admin/site", label: "Website Content", icon: LayoutTemplate },
-    { to: "/admin/settings", label: "Settings", icon: Settings },
   ];
+  const navItems = navGroups.flatMap((g) => g.items);
 
   const handleSignOut = async () => {
     if (signingOut) return;
@@ -142,9 +170,9 @@ function AdminLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 [--gold:oklch(0.55_0.11_65)]">
+    <div className="min-h-screen bg-[#F7F4EF] text-slate-900 [--gold:oklch(0.55_0.11_65)]">
       {/* Mobile + Tablet Header (< 1024px) so <main> keeps full width */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-[#ECE6DC] bg-white/95 backdrop-blur lg:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
             <Logo theme="light" className="text-slate-900" />
@@ -180,9 +208,9 @@ function AdminLayout() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: Boolean(n.exact) }}
-              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#ECE6DC] bg-white px-3.5 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
               activeProps={{
-                className: "!bg-slate-900 !text-white",
+                className: "!border-slate-900 !bg-slate-900 !text-white",
               }}
             >
               <n.icon className="h-4 w-4 shrink-0" />
@@ -194,7 +222,7 @@ function AdminLayout() {
 
       <div className="lg:flex">
         {/* Desktop Sidebar (>= 1024px) */}
-        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white">
+        <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#ECE6DC] lg:bg-white">
           <div className="border-b border-slate-100 px-5 py-5">
             <div className="flex items-center justify-between gap-2">
               <Logo theme="light" className="whitespace-nowrap text-slate-900" />
@@ -205,27 +233,38 @@ function AdminLayout() {
             <div className="mt-3">{dbPill}</div>
           </div>
 
-          <nav aria-label="Admin" className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4">
-            {navItems.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                activeOptions={{ exact: Boolean(n.exact) }}
-                className="flex items-center justify-between gap-3 whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
-                activeProps={{
-                  className: "!bg-slate-900 !text-white shadow-xs",
-                }}
-              >
-                <span className="flex items-center gap-3">
-                  <n.icon className="h-4 w-4 shrink-0" />
-                  {n.label}
-                </span>
-                {n.count !== undefined && (
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
-                    {n.count}
-                  </span>
+          <nav aria-label="Admin" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-5">
+            {navGroups.map((g, gi) => (
+              <div key={gi}>
+                {g.title && (
+                  <p className="mb-1.5 px-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    {g.title}
+                  </p>
                 )}
-              </Link>
+                <div className="flex flex-col gap-0.5">
+                  {g.items.map((n) => (
+                    <Link
+                      key={n.to}
+                      to={n.to}
+                      activeOptions={{ exact: Boolean(n.exact) }}
+                      className="flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-[#F4EFE7] hover:text-slate-900"
+                      activeProps={{
+                        className: "!bg-slate-900 !text-white shadow-sm",
+                      }}
+                    >
+                      <span className="flex items-center gap-3">
+                        <n.icon className="h-4 w-4 shrink-0" />
+                        {n.label}
+                      </span>
+                      {n.count !== undefined && (
+                        <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] font-semibold">
+                          {n.count}
+                        </span>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             ))}
           </nav>
 

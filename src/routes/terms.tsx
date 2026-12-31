@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Words } from "@/components/site/Words";
 import { useDB } from "@/data/store";
 import { useReveal } from "@/lib/motion";
-import { formatINR } from "@/lib/quote";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
 
 export const Route = createFileRoute("/terms")({
@@ -30,38 +29,13 @@ export const Route = createFileRoute("/terms")({
 
 function Terms() {
   const ref = useReveal<HTMLElement>();
-  const { features } = useDB();
-  const adminPrice = features.find((f) => f.id === "admin")?.price ?? 10000;
+  const { site } = useDB();
   const breadcrumbs = [
     { name: "Home", path: "/" },
     { name: "Terms & Conditions", path: "/terms" },
   ];
-  const items: { h: string; p: string }[] = [
-    {
-      h: "1. Prices are starting prices",
-      p: "Package prices shown on this website are starting prices. The final price is confirmed after we discuss your project and its requirements.",
-    },
-    {
-      h: "2. GST",
-      p: "All prices are exclusive of GST. 18% GST is charged additionally on the final amount.",
-    },
-    {
-      h: "3. Admin panel",
-      p: `An admin panel to manage your content yourself is optional and costs ${formatINR(adminPrice)} extra with any package.`,
-    },
-    {
-      h: "4. Integrations",
-      p: "Each third-party integration is charged at ₹5,000 extra per integration. A payment gateway is included in the E-commerce package.",
-    },
-    {
-      h: "5. Free technical support (6 months)",
-      p: "Every package includes 6 months of free technical support from launch. This covers bug and error fixes only. Redesigns, new pages and new features are quoted separately.",
-    },
-    {
-      h: "6. Domain and hosting",
-      p: "Domain and hosting are arranged by the client and are not included in the package price.",
-    },
-  ];
+  // Text comes from Admin → Website Content → Terms. Numbered automatically.
+  const items = site.terms.map((t, i) => ({ id: t.id, h: `${i + 1}. ${t.h}`, p: t.p }));
   return (
     <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
       <script
@@ -78,7 +52,7 @@ function Terms() {
         </p>
         <div data-reveal className="mt-12 space-y-8 text-base leading-relaxed text-ivory/75">
           {items.map((it) => (
-            <section key={it.h} className="space-y-2">
+            <section key={it.id} className="space-y-2">
               <h2 className="font-display text-2xl text-ivory">{it.h}</h2>
               <p>{it.p}</p>
             </section>

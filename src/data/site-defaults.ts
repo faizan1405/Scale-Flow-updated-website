@@ -206,4 +206,162 @@ export const siteDefaults: SiteContent = {
     mapsUrl: "",
     hours: "Mon–Sat, 9:30 AM – 8:00 PM IST · Sunday: emergency support only",
   },
+  sections: {
+    work: { title: "Work our clients love.", sub: "" },
+    industries: {
+      title: "Built for your industry.",
+      sub: "Pick your field and see real websites we have shipped for it.",
+    },
+    process: {
+      title: "From first call to launch in 4 steps.",
+      sub: "You always know where your project stands. Most websites go live in 7–14 days.",
+    },
+    reviews: { title: "What our clients say.", sub: "" },
+    pricing: {
+      title: "Clear prices. No surprises.",
+      sub: "Pick a starting point, then message us on WhatsApp. We reply with your exact price.",
+    },
+    why: {
+      title: "Why businesses choose us.",
+      sub: "Delhi's website maker and web developer in Connaught Place, serving businesses across India.",
+    },
+    faq: {
+      title: "Frequently Asked Questions.",
+      sub: "Everything you need to know about working with Delhi's top custom website maker and web developer.",
+    },
+  },
+  industries: [
+    {
+      id: "ind-3d",
+      name: "3D Interactive",
+      line: "Scroll-driven product stories",
+      categorySlug: "3d-interactive",
+    },
+    {
+      id: "ind-ecom",
+      name: "E-commerce",
+      line: "Stores built to sell on mobile",
+      categorySlug: "e-commerce",
+    },
+    {
+      id: "ind-realestate",
+      name: "Real Estate",
+      line: "Projects, plots & interiors",
+      categorySlug: "real-estate-interiors",
+    },
+    {
+      id: "ind-business",
+      name: "Business",
+      line: "Services that win enquiries",
+      categorySlug: "business",
+    },
+    {
+      id: "ind-fashion",
+      name: "Fashion",
+      line: "Collections & lookbooks",
+      categorySlug: "fashion",
+    },
+    { id: "ind-travel", name: "Travel", line: "Itineraries & bookings", categorySlug: "travel" },
+    {
+      id: "ind-catalogue",
+      name: "Product Catalogue",
+      line: "Catalogues with quote requests",
+      categorySlug: "catalogue",
+    },
+    {
+      id: "ind-creative",
+      name: "Creative",
+      line: "Portfolios that stand out",
+      categorySlug: "creative",
+    },
+  ],
+  builtFor: ["Real Estate", "Healthcare", "D2C", "Travel", "Cosmetics", "E-commerce", "Business"],
+  stripWords: [
+    "Business websites",
+    "Online stores",
+    "3D experiences",
+    "Real estate",
+    "Healthcare",
+    "D2C brands",
+    "Travel",
+    "Cosmetics",
+  ],
+  pricingPage: {
+    title: "Clear prices. No surprises.",
+    sub: "Four ways to get your website. Pick one, message us on WhatsApp, and we reply with your exact price.",
+    included: [
+      {
+        id: "inc-mobile",
+        t: "Mobile-friendly design",
+        d: "Looks right on every phone, tablet and laptop.",
+      },
+      { id: "inc-seo", t: "Basic SEO setup", d: "Ready for Google from day one." },
+      { id: "inc-wa", t: "WhatsApp button", d: "Customers reach you in one tap." },
+      { id: "inc-fast", t: "Live in 7–14 days", d: "Most websites go live within two weeks." },
+      { id: "inc-support", t: "6 months free support", d: "Bug and error fixes after launch." },
+    ],
+    integrationPrice: 5000,
+    gstPercent: 18,
+    ctaTitle: "Not sure which one fits?",
+    ctaSub:
+      "Tell us about your business on WhatsApp. We suggest the right package and send your exact price.",
+  },
+  workPage: {
+    title: "Real websites. Real businesses.",
+    sub: "Every project here is a real client website we designed and built. Tap any one to see the full case study.",
+  },
+  contactPage: {
+    title: "Let's build something exceptional.",
+    sub: "Tell us what you need. We usually reply within 15 minutes during business hours.",
+  },
+  about: {
+    title: "Built in Connaught Place. Trusted across India.",
+    story:
+      "Scale Flow started with a simple belief: every business deserves a website that looks as good as a big brand's. For 5+ years, our founder Faizan has led the studio through 250+ websites for real estate firms, clinics, D2C brands, travel companies and more, and 50+ clients have come back to us. You talk directly to the people building your site, from first call to launch.",
+    stats: [
+      { id: "ab-1", value: "250+", label: "Websites delivered" },
+      { id: "ab-2", value: "50+", label: "Repeat clients" },
+      { id: "ab-3", value: "5+ yrs", label: "Building websites" },
+      { id: "ab-4", value: "7–14", label: "Days average delivery" },
+    ],
+  },
+  footer: {
+    eyebrow: "250+ websites · 7–14 day delivery",
+    title: "Have a website in mind?",
+    accent: "Let's build it.",
+    about:
+      "Websites, online stores and 3D experiences, designed and built in Connaught Place, New Delhi. 250+ websites delivered.",
+  },
+  terms: [
+    {
+      id: "t-start",
+      h: "Prices are starting prices",
+      p: "Package prices shown on this website are starting prices. The final price is confirmed after we discuss your project and its requirements.",
+    },
+    {
+      id: "t-gst",
+      h: "GST",
+      p: "All prices are exclusive of GST. 18% GST is charged additionally on the final amount.",
+    },
+    {
+      id: "t-admin",
+      h: "Admin panel",
+      p: "An admin panel to manage your content yourself is optional and costs ₹10,000 extra with any package.",
+    },
+    {
+      id: "t-integrations",
+      h: "Integrations",
+      p: "Each third-party integration is charged at ₹5,000 extra per integration. A payment gateway is included in the E-commerce package.",
+    },
+    {
+      id: "t-support",
+      h: "Free technical support (6 months)",
+      p: "Every package includes 6 months of free technical support from launch. This covers bug and error fixes only. Redesigns, new pages and new features are quoted separately.",
+    },
+    {
+      id: "t-domain",
+      h: "Domain and hosting",
+      p: "Domain and hosting are arranged by the client and are not included in the package price.",
+    },
+  ],
 };

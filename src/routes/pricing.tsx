@@ -42,21 +42,17 @@ export const Route = createFileRoute("/pricing")({
   component: PricingPage,
 });
 
-const INCLUDED = [
-  {
-    icon: Smartphone,
-    t: "Mobile-friendly design",
-    d: "Looks right on every phone, tablet and laptop.",
-  },
-  { icon: Search, t: "Basic SEO setup", d: "Ready for Google from day one." },
-  { icon: WhatsAppIcon, t: "WhatsApp button", d: "Customers reach you in one tap." },
-  { icon: Clock, t: "Live in 7–14 days", d: "Most websites go live within two weeks." },
-  { icon: LifeBuoy, t: "6 months free support", d: "Bug and error fixes after launch." },
-] as const;
+const INCLUDED_ICONS = [Smartphone, Search, WhatsAppIcon, Clock, LifeBuoy] as const;
 
 function PricingPage() {
   const ref = useReveal<HTMLElement>();
-  const { features } = useDB();
+  const { features, site } = useDB();
+  const faqs = site.pricingFaqs;
+  const pp = site.pricingPage;
+  const INCLUDED = pp.included.map((it, i) => ({
+    ...it,
+    icon: INCLUDED_ICONS[i % INCLUDED_ICONS.length]!,
+  }));
   const adminPrice = features.find((f) => f.id === "admin")?.price ?? 10000;
   const [open, setOpen] = useState<number | null>(0);
 
@@ -71,18 +67,15 @@ function PricingPage() {
       icon: Plug,
       t: "Extra integration",
       d: "Per third-party tool. Payment gateway is included in E-commerce.",
-      p: "+₹5,000",
+      p: `+${formatINR(pp.integrationPrice)}`,
     },
     {
       icon: BadgeIndianRupee,
       t: "GST",
       d: "Charged on the final amount.",
-      p: "18%",
+      p: `${pp.gstPercent}%`,
     },
   ];
-
-  const { site } = useDB();
-  const faqs = site.pricingFaqs;
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -104,16 +97,8 @@ function PricingPage() {
         {/* header */}
         <header className="mx-auto max-w-2xl text-center">
           <p className="label-mono mb-3 text-gold">Pricing</p>
-          <Words
-            as="h1"
-            text="Clear prices. No surprises."
-            italicLast
-            className="font-display block t-display"
-          />
-          <p className="mt-4 text-base text-ivory/60 md:text-lg">
-            Four ways to get your website. Pick one, message us on WhatsApp, and we reply with your
-            exact price.
-          </p>
+          <Words as="h1" text={pp.title} italicLast className="font-display block t-display" />
+          <p className="mt-4 text-base text-ivory/60 md:text-lg">{pp.sub}</p>
         </header>
 
         {/* packages */}
@@ -209,11 +194,8 @@ function PricingPage() {
         {/* CTA */}
         <section className="mx-auto mt-12 max-w-3xl md:mt-16">
           <div className="card-soft mesh-bronze flex flex-col items-center gap-4 p-6 text-center md:p-10">
-            <h2 className="font-display t-h2">Not sure which one fits?</h2>
-            <p className="max-w-md text-sm text-ivory/65 md:text-base">
-              Tell us about your business on WhatsApp. We suggest the right package and send your
-              exact price.
-            </p>
+            <h2 className="font-display t-h2">{pp.ctaTitle}</h2>
+            <p className="max-w-md text-sm text-ivory/65 md:text-base">{pp.ctaSub}</p>
             <WhatsAppLink
               source="pricing_page_cta"
               message="Hi Scale Flow, I saw your pricing page. Which package fits my business?"

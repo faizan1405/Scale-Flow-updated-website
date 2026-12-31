@@ -96,8 +96,8 @@ function AdminTestimonials() {
   return (
     <>
       <PageHead
-        title="Testimonials"
-        desc="Add, edit, feature, and publish verified client reviews displayed on the Testimonials page."
+        title="Reviews"
+        desc="Client reviews shown on the homepage and the Reviews page. Featured reviews show first; hidden ones don’t show at all."
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Link to="/testimonials" className={aBtnGhost}>

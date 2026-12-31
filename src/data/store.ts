@@ -166,6 +166,12 @@ function withSiteDefaults(site: DB["site"] | undefined): DB["site"] {
     ...site,
     hero: { ...seed.site.hero, ...site.hero },
     contact: { ...seed.site.contact, ...site.contact },
+    sections: { ...seed.site.sections, ...site.sections },
+    pricingPage: { ...seed.site.pricingPage, ...site.pricingPage },
+    workPage: { ...seed.site.workPage, ...site.workPage },
+    contactPage: { ...seed.site.contactPage, ...site.contactPage },
+    about: { ...seed.site.about, ...site.about },
+    footer: { ...seed.site.footer, ...site.footer },
   };
 }
 

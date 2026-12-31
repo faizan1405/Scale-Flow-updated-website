@@ -54,7 +54,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  const { settings } = useDB();
+  const { settings, site } = useDB();
   const ref = useReveal<HTMLElement>();
   const digits = settings.whatsapp.replace(/\D/g, "");
   const display = "+" + digits.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
@@ -142,12 +142,12 @@ function Contact() {
           </p>
           <Words
             as="h1"
-            text="Let's build something exceptional."
+            text={site.contactPage.title}
             italicLast
             className="font-display block t-display"
           />
           <p data-reveal className="mt-5 text-base leading-relaxed text-ivory/65">
-            Tell us what you need. We usually reply within 15 minutes during business hours.
+            {site.contactPage.sub}
           </p>
         </div>
 

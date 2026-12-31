@@ -323,19 +323,11 @@ function CountUp({
     </span>
   );
 }
-const INDUSTRIES = [
-  "Real Estate",
-  "Healthcare",
-  "D2C",
-  "Travel",
-  "Cosmetics",
-  "E-commerce",
-  "Business",
-];
 const STAT_ICONS = [Globe, Repeat, Rocket];
 function ProofBar() {
   const ref = useReveal<HTMLElement>();
   const { site } = useDB();
+  const INDUSTRIES = site.builtFor;
   const stats = site.stats.slice(0, 3).map((st, i) => ({
     icon: STAT_ICONS[i % STAT_ICONS.length] ?? Globe,
     num:
@@ -404,18 +396,9 @@ function ProofBar() {
 
 /* 01.7 — project strip: real screenshot tiles (row 1) and what we build (row 2), opposite directions */
 function ProjectStrip({ projects }: { projects: Project[] }) {
+  const words = useDB().site.stripWords;
   const shots = projects.filter((p) => p.coverImage).slice(0, 14);
   if (shots.length < 6) return null;
-  const words = [
-    "Business websites",
-    "Online stores",
-    "3D experiences",
-    "Real estate",
-    "Healthcare",
-    "D2C brands",
-    "Travel",
-    "Cosmetics",
-  ];
   return (
     <section
       aria-label="Recent projects"
@@ -479,6 +462,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
 
 /* 02 — SELECTED WORK: compact bento, 1 hero tile + 5 */
 function SelectedWork({ projects, total }: { projects: Project[]; total: number }) {
+  const { site } = useDB();
   const ref = useReveal<HTMLElement>([projects.length]);
   const { categories } = useDB();
   if (!projects.length) return null;
@@ -493,7 +477,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
         <SectionHead
           n="(02) — Selected work"
           id="selected-title"
-          title="Work our clients love."
+          title={site.sections.work.title}
           aside={
             <Link
               to="/work"
@@ -623,25 +607,18 @@ function SectionHead({
 }
 
 /* 03 — INDUSTRIES: swipeable on phones, bento grid on desktop; each card opens the filtered portfolio */
-const INDUSTRY_CARDS: { name: string; slugs: string[]; line: string }[] = [
-  { name: "3D Interactive", slugs: ["3d-interactive"], line: "Scroll-driven product stories" },
-  { name: "E-commerce", slugs: ["e-commerce"], line: "Stores built to sell on mobile" },
-  { name: "Real Estate", slugs: ["real-estate-interiors"], line: "Projects, plots & interiors" },
-  { name: "Business", slugs: ["business"], line: "Services that win enquiries" },
-  { name: "Fashion", slugs: ["fashion"], line: "Collections & lookbooks" },
-  { name: "Travel", slugs: ["travel"], line: "Itineraries & bookings" },
-  { name: "Product Catalogue", slugs: ["catalogue"], line: "Catalogues with quote requests" },
-  { name: "Creative", slugs: ["creative"], line: "Portfolios that stand out" },
-];
 function Industries({ projects }: { projects: Project[] }) {
-  const { categories } = useDB();
+  const { categories, site } = useDB();
   const ref = useReveal<HTMLElement>([projects.length]);
-  const cards = INDUSTRY_CARDS.map((c) => {
-    const cats = categories.filter((k) => c.slugs.includes(k.slug));
-    const list = projects.filter((p) => cats.some((k) => k.id === p.categoryId));
-    const cover = list.find((p) => p.coverImage && p.featured) ?? list.find((p) => p.coverImage);
-    return { ...c, slug: cats[0]?.slug, count: list.length, cover };
-  }).filter((c) => c.count > 0 && c.cover && c.slug);
+  const cards = site.industries
+    .map((ind) => ({ ...ind, slugs: [ind.categorySlug] }))
+    .map((c) => {
+      const cats = categories.filter((k) => c.slugs.includes(k.slug));
+      const list = projects.filter((p) => cats.some((k) => k.id === p.categoryId));
+      const cover = list.find((p) => p.coverImage && p.featured) ?? list.find((p) => p.coverImage);
+      return { ...c, slug: cats[0]?.slug, count: list.length, cover };
+    })
+    .filter((c) => c.count > 0 && c.cover && c.slug);
   if (!cards.length) return null;
   return (
     <section ref={ref} className="surface-dark py-10 md:py-16" aria-labelledby="ind-title">
@@ -649,8 +626,8 @@ function Industries({ projects }: { projects: Project[] }) {
         <SectionHead
           n="(03) — What we build"
           id="ind-title"
-          title="Built for your industry."
-          sub="Pick your field and see real websites we have shipped for it."
+          title={site.sections.industries.title}
+          sub={site.sections.industries.sub}
           aside={
             <span className="hidden text-xs text-grey md:inline">Swipe or click a card →</span>
           }
@@ -704,14 +681,15 @@ function Industries({ projects }: { projects: Project[] }) {
 /* 04 — PROCESS: sticky 3D stacking cards */
 function Process() {
   const ref = useReveal<HTMLElement>();
+  const { site } = useDB();
   return (
     <section ref={ref} className="section-pad" aria-labelledby="process-title">
       <div className="mx-auto max-w-5xl">
         <SectionHead
           n="(04) — How we work"
           id="process-title"
-          title="From first call to launch in 4 steps."
-          sub="You always know where your project stands. Most websites go live in 7–14 days."
+          title={site.sections.process.title}
+          sub={site.sections.process.sub}
         />
         <ProcessStack />
       </div>
@@ -720,16 +698,14 @@ function Process() {
 }
 
 /* 05 — REVIEWS: rating banner + every review in one compact collage (no sideways scroll) */
-const HOME_TESTIMONIAL_IDS = ["test-swayam-goyal", "test-being-you-always", "test-ezymiles"];
 function HomeTestimonials() {
-  const { testimonials } = useDB();
+  const { testimonials, site } = useDB();
   const ref = useReveal<HTMLElement>([testimonials.length]);
   const live = testimonials.filter((t) => t.published);
-  // best three first, then the rest
-  const first = HOME_TESTIMONIAL_IDS.map((id) => live.find((t) => t.id === id)).filter(
-    (t): t is NonNullable<typeof t> => !!t,
+  // Order comes from Admin → Reviews: featured first, then the review order.
+  const list = [...live].sort(
+    (a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order,
   );
-  const list = [...first, ...live.filter((t) => !first.includes(t))];
   if (!list.length) return null;
   const avg = live.reduce((s, t) => s + (t.rating ?? 5), 0) / Math.max(live.length, 1);
   const initials = (n: string) =>
@@ -750,7 +726,7 @@ function HomeTestimonials() {
   return (
     <section ref={ref} className="surface-dark section-pad" aria-labelledby="reviews-title">
       <div className="mx-auto max-w-7xl">
-        <SectionHead n="(05) — Reviews" id="reviews-title" title="What our clients say." />
+        <SectionHead n="(05) — Reviews" id="reviews-title" title={site.sections.reviews.title} />
         {/* rating banner */}
         <div
           data-reveal
@@ -842,7 +818,7 @@ function HomeTestimonials() {
 
 /* 06 — PRICING: 3 packages from the quote data (prices stay in the admin-managed packages) */
 function Pricing() {
-  const { packages } = useDB();
+  const { packages, site } = useDB();
   const ref = useReveal<HTMLElement>([packages.length]);
   return (
     <section
@@ -855,8 +831,8 @@ function Pricing() {
         <SectionHead
           n="(06) — Pricing"
           id="pricing-title"
-          title="Clear prices. No surprises."
-          sub="Pick a starting point, then message us on WhatsApp. We reply with your exact price."
+          title={site.sections.pricing.title}
+          sub={site.sections.pricing.sub}
           center
         />
         <PricingCards />
@@ -876,15 +852,16 @@ function Pricing() {
 /* 07 — WHY SCALE FLOW: a plain comparison anyone can read in 5 seconds */
 function WhyUs() {
   const ref = useReveal<HTMLElement>();
-  const COMPARE = useDB().site.compare;
+  const { site } = useDB();
+  const COMPARE = site.compare;
   return (
     <section ref={ref} className="section-pad" aria-labelledby="why-title">
       <div className="mx-auto max-w-5xl">
         <SectionHead
           n="(07) — Why Scale Flow"
           id="why-title"
-          title="Why businesses choose us."
-          sub="Delhi's website maker and web developer in Connaught Place, serving businesses across India."
+          title={site.sections.why.title}
+          sub={site.sections.why.sub}
           center
         />
         {/* phones: one compact row per point */}
@@ -961,7 +938,8 @@ function WhyUs() {
 /* 05.5 — FREQUENTLY ASKED QUESTIONS (GEO & SEO) */
 function FaqSection() {
   const ref = useReveal<HTMLElement>();
-  const faqs = useDB().site.homeFaqs;
+  const { site } = useDB();
+  const faqs = site.homeFaqs;
   return (
     <section
       ref={ref}
@@ -974,13 +952,12 @@ function FaqSection() {
           <Words
             id="faq-title"
             as="h2"
-            text="Frequently Asked Questions."
+            text={site.sections.faq.title}
             italicLast
             className="font-display block t-h2"
           />
           <p data-reveal className="mt-4 text-base text-ivory/65 md:text-lg">
-            Everything you need to know about working with Delhi's top custom website maker and web
-            developer.
+            {site.sections.faq.sub}
           </p>
         </div>
 

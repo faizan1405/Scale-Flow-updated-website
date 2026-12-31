@@ -114,7 +114,7 @@ function AdminLeads() {
     <>
       <PageHead
         title="Leads & Inquiries"
-        desc="Every Website Cost Calculator estimate and Contact Form brief is saved here automatically so no lead is lost if someone closes WhatsApp."
+        desc="Every Contact page brief is saved here automatically. WhatsApp enquiries arrive directly on your phone."
         action={
           <button type="button" onClick={reload} disabled={refreshing} className={aBtnGhost}>
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh
@@ -125,8 +125,8 @@ function AdminLeads() {
       {source === "none" && (
         <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           Hostinger MySQL (<code>DATABASE_URL</code>) is not configured in this local environment.
-          On the live Hostinger/Vercel server, incoming calculator and contact inquiries are stored
-          automatically in the <code>leads</code> table.
+          On the live Hostinger/Vercel server, incoming contact inquiries are stored automatically
+          in the <code>leads</code> table.
         </div>
       )}
 
@@ -150,7 +150,7 @@ function AdminLeads() {
           <Inbox className="mx-auto h-8 w-8 text-slate-400" />
           <p className="mt-3 text-sm font-medium text-slate-700">No leads found</p>
           <p className="mt-1 text-xs text-slate-500">
-            New website inquiries from the Cost Calculator and Contact page will show up here.
+            New enquiries from the Contact page will show up here.
           </p>
         </ACard>
       ) : (
@@ -166,7 +166,7 @@ function AdminLeads() {
                     )}
                     <StatusPill tone={STATUS_TONE[lead.status]}>{lead.status}</StatusPill>
                     <StatusPill tone="draft">
-                      {lead.source === "calculator" ? "Cost Calculator" : "Contact Form"}
+                      {lead.source === "calculator" ? "Old estimate form" : "Contact Form"}
                     </StatusPill>
                   </div>
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">

@@ -69,8 +69,8 @@ function Quotations() {
   return (
     <>
       <PageHead
-        title="Pricing & Quotes"
-        desc="Set your website packages and optional add-ons shown on the Build Your Website calculator."
+        title="Packages"
+        desc="Your packages and add-ons. To change the prices shown on the website, the quickest way is Edit pages → Pricing page."
         action={
           <div className="flex flex-wrap gap-2">
             {tab === "packages" ? (
@@ -225,7 +225,7 @@ function Quotations() {
       <ConfirmDialog
         open={Boolean(deletePkg)}
         title={`Delete “${deletePkg?.name}”?`}
-        message="This removes the package from the quotation calculator."
+        message="This removes the package. A pricing card using it will show “Custom quote”."
         confirmLabel="Delete package"
         onConfirm={() => {
           if (!deletePkg) return;
@@ -242,7 +242,7 @@ function Quotations() {
       <ConfirmDialog
         open={Boolean(deleteFeat)}
         title={`Delete “${deleteFeat?.name}”?`}
-        message="This removes the add-on feature from the quotation calculator and any packages."
+        message="This removes the add-on from all packages."
         confirmLabel="Delete feature"
         onConfirm={() => {
           if (!deleteFeat) return;
