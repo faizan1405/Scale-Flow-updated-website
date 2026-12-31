@@ -8,6 +8,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsApp";
 import { whatsappLink } from "@/lib/quote";
 import { useReveal } from "@/lib/motion";
 import { getBreadcrumbSchema } from "@/lib/seo-schema";
+import { useContact } from "@/lib/contact";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -53,6 +54,7 @@ export const Route = createFileRoute("/about")({
 
 function About() {
   const { settings } = useDB();
+  const contact = useContact();
   const ref = useReveal<HTMLElement>();
   const digits = settings.whatsapp.replace(/\D/g, "");
   const display = "+" + digits.replace(/^(\d{2})(\d+)$/, "$1 $2");
@@ -70,8 +72,8 @@ function About() {
     {
       icon: Phone,
       label: "Call us",
-      value: display,
-      href: `tel:+${digits}`,
+      value: contact.callDisplay,
+      href: contact.callHref,
       cta: "Call now",
       external: false,
       long: false,
@@ -89,7 +91,7 @@ function About() {
       icon: MapPin,
       label: "Visit our office",
       value: settings.location,
-      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`,
+      href: contact.mapsHref,
       cta: "Open in Google Maps",
       external: true,
       long: true,

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Layers, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -319,16 +319,15 @@ function Settings() {
           </ACard>
 
           <ACard>
-            <h2 className="font-display text-xl font-semibold text-slate-900">
-              Homepage text & showreel
-            </h2>
+            <h2 className="font-display text-xl font-semibold text-slate-900">Homepage showreel</h2>
             <div className="mt-5 space-y-5">
-              <AField label="Main headline">
-                <input className={aInput} {...f("heroHeadline")} />
-              </AField>
-              <AField label="Supporting paragraph">
-                <textarea rows={3} className={aInput} {...f("heroSub")} />
-              </AField>
+              <p className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600">
+                Homepage heading, numbers, FAQ and pricing cards are edited in{" "}
+                <Link to="/admin/site" className="font-semibold text-slate-900 underline">
+                  Website Content
+                </Link>
+                .
+              </p>
               <AField
                 label="Showreel video link"
                 hint="Paste a hosted MP4/WebM video URL, or upload a clip."

@@ -81,32 +81,8 @@ function PricingPage() {
     },
   ];
 
-  const faqs = [
-    {
-      q: "Are these the final prices?",
-      a: "They are starting prices. Send us your requirement on WhatsApp and we confirm the exact price after a quick discussion.",
-    },
-    {
-      q: "Is GST included?",
-      a: "No. 18% GST is charged additionally on the final amount.",
-    },
-    {
-      q: "Is a payment gateway included in the E-commerce package?",
-      a: "Yes. The payment gateway is included in the E-commerce package. Any other integration is ₹5,000 each.",
-    },
-    {
-      q: "Do I get an admin panel?",
-      a: `An admin panel is optional and costs ${formatINR(adminPrice)} extra with any package.`,
-    },
-    {
-      q: "What does the 6 months free support cover?",
-      a: "Bug and error fixes from launch. Redesigns, new pages and new features are quoted separately.",
-    },
-    {
-      q: "Are domain and hosting included?",
-      a: "No. Domain and hosting are arranged by the client and are not part of the package price.",
-    },
-  ];
+  const { site } = useDB();
+  const faqs = site.pricingFaqs;
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -199,7 +175,7 @@ function PricingPage() {
             {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
-                <li key={f.q} className="card-soft overflow-hidden">
+                <li key={f.id} className="card-soft overflow-hidden">
                   <button
                     type="button"
                     aria-expanded={isOpen}

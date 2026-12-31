@@ -10,6 +10,7 @@ import {
   Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useContact } from "@/lib/contact";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
 const links = [
@@ -123,6 +124,7 @@ export function Nav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [compact, setCompact] = useState(false);
   const [open, setOpen] = useState(false);
+  const contact = useContact();
 
   useEffect(() => {
     let rafId = 0;
@@ -262,7 +264,7 @@ export function Nav() {
             <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
           </WhatsAppLink>
           <a
-            href="tel:+919873721207"
+            href={contact.callHref}
             tabIndex={open ? 0 : -1}
             aria-label="Call Scale Flow"
             className="flex w-14 items-center justify-center rounded-2xl border border-ivory/10 bg-white text-gold"

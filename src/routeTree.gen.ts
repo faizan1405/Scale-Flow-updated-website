@@ -27,6 +27,7 @@ import { Route as AdminMediaRouteImport } from './routes/admin.media'
 import { Route as AdminProjectsRouteImport } from './routes/admin.projects'
 import { Route as AdminQuotationsRouteImport } from './routes/admin.quotations'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
+import { Route as AdminSiteRouteImport } from './routes/admin.site'
 import { Route as AdminTestimonialsRouteImport } from './routes/admin.testimonials'
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
@@ -124,6 +125,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSiteRoute = AdminSiteRouteImport.update({
+  id: '/site',
+  path: '/site',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTestimonialsRoute = AdminTestimonialsRouteImport.update({
   id: '/testimonials',
   path: '/testimonials',
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/admin/projects': typeof AdminProjectsRoute
   '/admin/quotations': typeof AdminQuotationsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/site': typeof AdminSiteRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -198,6 +205,7 @@ export interface FileRoutesByTo {
   '/admin/projects': typeof AdminProjectsRoute
   '/admin/quotations': typeof AdminQuotationsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/site': typeof AdminSiteRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -225,6 +233,7 @@ export interface FileRoutesById {
   '/admin/projects': typeof AdminProjectsRoute
   '/admin/quotations': typeof AdminQuotationsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/site': typeof AdminSiteRoute
   '/admin/testimonials': typeof AdminTestimonialsRoute
   '/admin_/login': typeof AdminLoginRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/admin/projects'
     | '/admin/quotations'
     | '/admin/settings'
+    | '/admin/site'
     | '/admin/testimonials'
     | '/admin/login'
     | '/blog/$slug'
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/admin/projects'
     | '/admin/quotations'
     | '/admin/settings'
+    | '/admin/site'
     | '/admin/testimonials'
     | '/admin/login'
     | '/blog/$slug'
@@ -304,6 +315,7 @@ export interface FileRouteTypes {
     | '/admin/projects'
     | '/admin/quotations'
     | '/admin/settings'
+    | '/admin/site'
     | '/admin/testimonials'
     | '/admin_/login'
     | '/blog/$slug'
@@ -459,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/site': {
+      id: '/admin/site'
+      path: '/site'
+      fullPath: '/admin/site'
+      preLoaderRoute: typeof AdminSiteRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/testimonials': {
       id: '/admin/testimonials'
       path: '/testimonials'
@@ -512,6 +531,7 @@ interface AdminRouteChildren {
   AdminProjectsRoute: typeof AdminProjectsRoute
   AdminQuotationsRoute: typeof AdminQuotationsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSiteRoute: typeof AdminSiteRoute
   AdminTestimonialsRoute: typeof AdminTestimonialsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -524,6 +544,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProjectsRoute: AdminProjectsRoute,
   AdminQuotationsRoute: AdminQuotationsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminSiteRoute: AdminSiteRoute,
   AdminTestimonialsRoute: AdminTestimonialsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }

@@ -26,6 +26,23 @@ describe("non-destructive content merge", () => {
     expect(db.projects.filter((p) => p.featured)).toHaveLength(6);
   });
 
+  it("keeps owner website content edits and takes new default sections", () => {
+    const mine = clone(seed);
+    mine.site.hero = { ...mine.site.hero, headline: "Owner headline" };
+    const theirs = clone(seed);
+    theirs.site.compare = [...theirs.site.compare, { id: "cmp-new", k: "New", us: "a", them: "b" }];
+    const { db, conflicts } = mergeDB(seed, mine, theirs, "t");
+    expect(db.site.hero.headline).toBe("Owner headline");
+    expect(db.site.compare.some((r) => r.id === "cmp-new")).toBe(true);
+    expect(conflicts).toHaveLength(0);
+  });
+
+  it("adds website content to old saved copies that never had it", () => {
+    const base = baseV2 as unknown as DB;
+    const { db } = mergeDB(base, clone(base), seed, "t");
+    expect(db.site.pricingCards).toHaveLength(4);
+  });
+
   it("keeps owner quote prices and settings", () => {
     const mine = clone(seed);
     mine.packages.find((p) => p.id === "basic")!.price = 18000;

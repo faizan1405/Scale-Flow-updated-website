@@ -149,12 +149,24 @@ function load() {
     state = {
       ...envelope.data,
       testimonials: envelope.data.testimonials ?? [],
+      site: withSiteDefaults(envelope.data.site),
     };
   } catch {
     envelope = null;
     state = seed;
   }
   syncMeta();
+}
+
+/** Older saved copies have no website content yet — fill any missing part from defaults. */
+function withSiteDefaults(site: DB["site"] | undefined): DB["site"] {
+  if (!site) return seed.site;
+  return {
+    ...seed.site,
+    ...site,
+    hero: { ...seed.site.hero, ...site.hero },
+    contact: { ...seed.site.contact, ...site.contact },
+  };
 }
 
 /** Hydrate client/SSR store directly from Hostinger MySQL response. */
@@ -165,6 +177,7 @@ export function hydrateFromServer(payload: CmsPayload, source: DbSource) {
     state = {
       ...payload,
       testimonials: payload.testimonials ?? [],
+      site: withSiteDefaults(payload.site),
       posts: state.posts ?? seed.posts,
     };
     envelope = {
@@ -206,6 +219,7 @@ const SYNC_KEYS: (keyof CmsPayload)[] = [
   "settings",
   "media",
   "testimonials",
+  "site",
 ];
 
 let pendingSave: Promise<boolean> | null = null;

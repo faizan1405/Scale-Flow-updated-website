@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { CheckCircle2, MessagesSquare, PenTool, Rocket, Code2 } from "lucide-react";
 import { useGsapEffect, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
+import { useDB } from "@/data/store";
 
 /**
  * "How we work" as a stack of sticky 3D cards: each step pins, the next one slides over it
@@ -45,6 +46,12 @@ export const PROCESS_STEPS = [
 
 export function ProcessStack({ className }: { className?: string }) {
   const root = useRef<HTMLOListElement>(null);
+  const { site } = useDB();
+  // Text comes from Admin → Website Content; icon + tint follow the step position.
+  const steps = site.process.map((p, i) => {
+    const look = PROCESS_STEPS[i % PROCESS_STEPS.length]!;
+    return { ...p, icon: look.icon, tint: look.tint };
+  });
 
   useGsapEffect(({ gsap }) => {
     const el = root.current;
@@ -79,11 +86,11 @@ export function ProcessStack({ className }: { className?: string }) {
     <div className={cn("relative", className)}>
       {/* phones: compact vertical timeline */}
       <ol className="card-soft relative p-4 md:hidden">
-        {PROCESS_STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const Icon = s.icon;
-          const last = i === PROCESS_STEPS.length - 1;
+          const last = i === steps.length - 1;
           return (
-            <li key={s.t} className="relative flex gap-3.5 pb-5 last:pb-0">
+            <li key={s.id} className="relative flex gap-3.5 pb-5 last:pb-0">
               {!last && (
                 <span
                   aria-hidden
@@ -127,11 +134,11 @@ export function ProcessStack({ className }: { className?: string }) {
         className="relative hidden md:block md:space-y-10"
         style={{ perspective: "1400px" }}
       >
-        {PROCESS_STEPS.map((s, i) => {
+        {steps.map((s, i) => {
           const Icon = s.icon;
           return (
             <li
-              key={s.t}
+              key={s.id}
               className="w-[84vw] shrink-0 snap-start sm:w-[60vw] md:sticky md:w-auto md:pl-16"
               style={{ top: `calc(5.5rem + ${i * 1.1}rem)` }}
             >

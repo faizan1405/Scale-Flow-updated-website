@@ -20,6 +20,7 @@ import {
   Receipt,
   Settings,
   Tags,
+  LayoutTemplate,
 } from "lucide-react";
 import { Logo } from "@/components/site/Nav";
 import { Toaster } from "@/components/ui/sonner";
@@ -99,6 +100,7 @@ function AdminLayout() {
       icon: Receipt,
       count: db.packages.length,
     },
+    { to: "/admin/site", label: "Website Content", icon: LayoutTemplate },
     { to: "/admin/settings", label: "Settings", icon: Settings },
   ];
 

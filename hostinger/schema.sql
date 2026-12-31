@@ -240,3 +240,13 @@ CREATE TABLE IF NOT EXISTS leads (
   updated_at VARCHAR(40) NOT NULL,
   INDEX idx_leads_status_created (status, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Live CMS storage used by src/lib/db.server.ts: one JSON payload per section.
+-- Section keys: categories, projects, videos, packages, features, settings, media,
+-- testimonials, site (Website Content: hero, stats, pricing cards, FAQs, compare,
+-- process steps, contact & social — see SiteContent in src/data/types.ts).
+CREATE TABLE IF NOT EXISTS cms_sections (
+  section_key VARCHAR(64) PRIMARY KEY,
+  payload LONGTEXT NOT NULL,
+  updated_at VARCHAR(40) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

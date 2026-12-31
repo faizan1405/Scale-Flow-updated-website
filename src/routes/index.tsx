@@ -31,7 +31,7 @@ import { Rail } from "@/components/site/Rail";
 import { prefersReducedMotion, useReveal } from "@/lib/motion";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
-import { HOMEPAGE_FAQS, HOMEPAGE_FAQ_SCHEMA } from "@/lib/seo-schema";
+import { HOMEPAGE_FAQ_SCHEMA } from "@/lib/seo-schema";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -156,6 +156,8 @@ function pickHeroIndustries(
 
 /* 01 — HERO */
 function Hero({ items }: { items: { label: string; project: Project }[] }) {
+  const { site } = useDB();
+  const hero = site.hero;
   return (
     <section
       className="surface-light relative overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-14 md:pt-36"
@@ -179,7 +181,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
               </span>
               Taking new projects
             </span>
-            <span className="px-2 font-semibold text-ivory">5+ years</span>
+            <span className="px-2 font-semibold text-ivory">{hero.yearsLabel}</span>
             <span className="hidden h-3 w-px bg-ivory/15 sm:block" />
             <span className="hidden items-center gap-1 px-2 sm:inline-flex">
               <MapPin className="h-3.5 w-3.5 text-gold" /> Connaught Place, New Delhi
@@ -188,7 +190,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
           <Words
             id="hero-title"
             as="h1"
-            text="Websites that look premium and bring you clients."
+            text={hero.headline}
             italicLast
             className="font-display block t-hero"
           />
@@ -196,8 +198,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             data-hero-sub
             className="mt-7 max-w-lg text-base leading-relaxed text-ivory/65 md:text-lg"
           >
-            Business sites, online stores and 3D experiences, designed and built by a studio that
-            has shipped 250+ websites for brands across India.
+            {hero.sub}
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
             <WhatsAppLink
@@ -205,7 +206,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
               message="Hi Scale Flow, I want a website for my business. Please share details."
               className={btnLarge + " !bg-[linear-gradient(135deg,#25D366,#128C7E)] !text-white"}
             >
-              <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>Chat on WhatsApp</SlideLabel>
+              <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>{hero.ctaLabel}</SlideLabel>
             </WhatsAppLink>
             <a
               data-hero-cta
@@ -220,7 +221,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             data-hero-meta
             className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ivory/70 sm:flex"
           >
-            {["Clear starting prices", "No obligation", "Quick reply on WhatsApp"].map((t) => (
+            {hero.trust.map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-gold" /> {t}
               </li>
@@ -255,9 +256,9 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
                     <Star key={i} className="h-3.5 w-3.5 fill-current" />
                   ))}
                 </span>
-                <span className="text-sm font-bold text-ivory">5.0</span>
+                <span className="text-sm font-bold text-ivory">{site.rating.toFixed(1)}</span>
               </span>
-              <span className="block text-[11px] text-ivory/60">50+ clients came back to us</span>
+              <span className="block text-[11px] text-ivory/60">{site.repeatClientsLabel}</span>
             </span>
           </div>
           <div
@@ -331,21 +332,22 @@ const INDUSTRIES = [
   "E-commerce",
   "Business",
 ];
+const STAT_ICONS = [Globe, Repeat, Rocket];
 function ProofBar() {
   const ref = useReveal<HTMLElement>();
-  const stats = [
-    { icon: Globe, num: <CountUp to={250} suffix="+" />, label: "Websites delivered" },
-    { icon: Repeat, num: <CountUp to={50} suffix="+" />, label: "Repeat clients" },
-    {
-      icon: Rocket,
-      num: (
+  const { site } = useDB();
+  const stats = site.stats.slice(0, 3).map((st, i) => ({
+    icon: STAT_ICONS[i % STAT_ICONS.length] ?? Globe,
+    num:
+      st.valueTo != null ? (
         <span>
-          <CountUp to={7} />–<CountUp to={14} />
+          <CountUp to={st.value} />–<CountUp to={st.valueTo} suffix={st.suffix} />
         </span>
+      ) : (
+        <CountUp to={st.value} suffix={st.suffix} />
       ),
-      label: "Days average delivery",
-    },
-  ];
+    label: st.label,
+  }));
   return (
     <section ref={ref} className="px-5 pb-12 md:px-12 md:pb-16" aria-label="Scale Flow in numbers">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -373,7 +375,7 @@ function ProofBar() {
             ))}
           </span>
           <p className="font-display relative mt-4 text-4xl md:text-5xl">
-            <CountUp to={5} decimals={1} />
+            <CountUp to={site.rating} decimals={1} />
             <span className="text-2xl text-white/50">/5</span>
           </p>
           <p className="relative mt-1 flex items-center justify-between text-sm text-white/70">
@@ -872,20 +874,9 @@ function Pricing() {
 }
 
 /* 07 — WHY SCALE FLOW: a plain comparison anyone can read in 5 seconds */
-const COMPARE: { k: string; us: string; them: string }[] = [
-  { k: "Delivery", us: "Live in 7–14 days", them: "Weeks of back-and-forth" },
-  {
-    k: "Who you talk to",
-    us: "The people building your site, on WhatsApp",
-    them: "An account manager",
-  },
-  { k: "Design", us: "Custom design for your brand", them: "A reused template" },
-  { k: "Price", us: "Clear starting prices from ₹15,000", them: "Quote only after many calls" },
-  { k: "After launch", us: "6 months of free support", them: "Paid from day one" },
-  { k: "Speed & SEO", us: "Fast on mobile data, SEO-ready", them: "Heavy pages, extra plugins" },
-];
 function WhyUs() {
   const ref = useReveal<HTMLElement>();
+  const COMPARE = useDB().site.compare;
   return (
     <section ref={ref} className="section-pad" aria-labelledby="why-title">
       <div className="mx-auto max-w-5xl">
@@ -970,6 +961,7 @@ function WhyUs() {
 /* 05.5 — FREQUENTLY ASKED QUESTIONS (GEO & SEO) */
 function FaqSection() {
   const ref = useReveal<HTMLElement>();
+  const faqs = useDB().site.homeFaqs;
   return (
     <section
       ref={ref}
@@ -993,17 +985,17 @@ function FaqSection() {
         </div>
 
         <div data-reveal className="mt-10 space-y-4">
-          {HOMEPAGE_FAQS.map((faq, idx) => (
+          {faqs.map((faq) => (
             <details
-              key={idx}
+              key={faq.id}
               className="group card-soft p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
             >
               <summary className="flex cursor-pointer items-center justify-between gap-4 text-left font-display text-xl text-ivory transition-colors group-open:text-gold md:text-2xl">
-                <span>{faq.question}</span>
+                <span>{faq.q}</span>
                 <ChevronDown className="h-5 w-5 shrink-0 text-grey transition-transform duration-300 group-open:rotate-180 group-open:text-gold" />
               </summary>
               <p className="mt-4 text-sm leading-relaxed text-ivory/70 md:text-base border-t border-ivory/10 pt-4">
-                {faq.answer}
+                {faq.a}
               </p>
             </details>
           ))}

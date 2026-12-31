@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, Instagram, Mail, MapPin, Phone } from "lucide-react";
 import { useDB } from "@/data/store";
+import { useContact } from "@/lib/contact";
 import { useReveal } from "@/lib/motion";
 import { Logo } from "./Nav";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
@@ -27,6 +28,7 @@ const GROUPS = [
 
 export function Footer() {
   const { settings } = useDB();
+  const contact = useContact();
   const ref = useReveal<HTMLElement>();
   const digits = settings.whatsapp.replace(/\D/g, "");
   const display = "+" + digits.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
@@ -92,7 +94,7 @@ export function Footer() {
             </span>
             <div className="mt-6 flex gap-3">
               <a
-                href="https://www.instagram.com/scaleflow07"
+                href={contact.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Scale Flow on Instagram"
@@ -171,7 +173,7 @@ export function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href={`tel:+${digits}`}
+                  href={contact.callHref}
                   className="flex items-center gap-3 rounded-2xl border border-ivory/10 bg-white px-4 py-3 text-sm shadow-[var(--shadow-soft)] transition-colors hover:border-gold/40"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
@@ -179,7 +181,7 @@ export function Footer() {
                   </span>
                   <span>
                     <span className="block text-xs text-ivory/50">Call us</span>
-                    <span className="font-semibold">{display}</span>
+                    <span className="font-semibold">{contact.callDisplay}</span>
                   </span>
                 </a>
               </li>
@@ -200,7 +202,7 @@ export function Footer() {
               {settings.location && (
                 <li>
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`}
+                    href={contact.mapsHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-start gap-3 rounded-2xl border border-ivory/10 bg-white px-4 py-3 text-sm shadow-[var(--shadow-soft)] transition-colors hover:border-gold/40"

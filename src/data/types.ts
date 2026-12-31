@@ -155,6 +155,69 @@ export interface Testimonial {
   updatedAt: string;
 }
 
+/** Editable copy for the public website (homepage, pricing page, contact & social). */
+export interface SiteStat {
+  id: string;
+  /** Number shown big, e.g. 250 */
+  value: number;
+  /** Shown after the number, e.g. "+" */
+  suffix: string;
+  /** Optional second number for ranges, e.g. 7–14 */
+  valueTo?: number | undefined;
+  label: string;
+}
+export interface SitePricingCard {
+  id: string;
+  /** Package whose price is shown. Empty = custom quote card. */
+  packageId: string;
+  label: string;
+  points: string[];
+  popular: boolean;
+  visible: boolean;
+  buttonLabel: string;
+}
+export interface SiteFaq {
+  id: string;
+  q: string;
+  a: string;
+}
+export interface SiteCompareRow {
+  id: string;
+  k: string;
+  us: string;
+  them: string;
+}
+export interface SiteProcessStep {
+  id: string;
+  t: string;
+  d: string;
+  o: string;
+  when: string;
+}
+export interface SiteContent {
+  hero: {
+    headline: string;
+    sub: string;
+    ctaLabel: string;
+    trust: string[];
+    yearsLabel: string;
+  };
+  stats: SiteStat[];
+  rating: number;
+  repeatClientsLabel: string;
+  pricingCards: SitePricingCard[];
+  homeFaqs: SiteFaq[];
+  pricingFaqs: SiteFaq[];
+  compare: SiteCompareRow[];
+  process: SiteProcessStep[];
+  contact: {
+    phone: string;
+    instagram: string;
+    mapsUrl: string;
+    hours: string;
+  };
+}
+
 export interface DB {
   categories: Category[];
   projects: Project[];
@@ -165,4 +228,5 @@ export interface DB {
   media: MediaItem[];
   posts: BlogPost[];
   testimonials: Testimonial[];
+  site: SiteContent;
 }

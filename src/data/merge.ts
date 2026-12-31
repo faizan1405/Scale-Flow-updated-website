@@ -27,7 +27,7 @@ export const COLLECTIONS: CollectionKey[] = [
 export interface Conflict {
   /** Stable key so the same conflict is not listed twice. */
   key: string;
-  collection: CollectionKey | "settings";
+  collection: CollectionKey | "settings" | "site";
   id: string;
   /** Record title for display. */
   label: string;
@@ -175,6 +175,17 @@ export function mergeDB(
       conflicts,
     ) as unknown as DB["settings"];
   }
+  if (mine.site && base.site) {
+    db.site = mergeFields(
+      base.site as unknown as Record<string, unknown>,
+      mine.site as unknown as Record<string, unknown>,
+      theirs.site as unknown as Record<string, unknown>,
+      { collection: "site", id: "site", label: "Website content", source },
+      conflicts,
+    ) as unknown as DB["site"];
+  } else if (mine.site) {
+    db.site = mine.site;
+  }
   return { db, conflicts };
 }
 
@@ -189,6 +200,7 @@ export function mergeConflicts(prev: Conflict[], next: Conflict[]): Conflict[] {
 export function acceptTheirs(db: DB, c: Conflict): DB {
   if (c.collection === "settings")
     return { ...db, settings: { ...db.settings, [c.field]: c.theirs } };
+  if (c.collection === "site") return { ...db, site: { ...db.site, [c.field]: c.theirs } };
   const list = db[c.collection] as unknown as Rec[];
   let next: Rec[];
   if (c.field === "(record)") {

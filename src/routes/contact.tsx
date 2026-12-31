@@ -6,6 +6,7 @@ import { Words } from "@/components/site/Words";
 import { btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { useReveal } from "@/lib/motion";
+import { useContact } from "@/lib/contact";
 import { CONTACT_PAGE_SCHEMA, getBreadcrumbSchema } from "@/lib/seo-schema";
 import { submitLeadFn } from "@/lib/leads";
 import { trackEvent } from "@/lib/analytics";
@@ -58,6 +59,7 @@ function Contact() {
   const digits = settings.whatsapp.replace(/\D/g, "");
   const display = "+" + digits.replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
   const email = settings.email || "business@joinscaleflow.in";
+  const contact = useContact();
 
   const [form, setForm] = useState({
     name: "",
@@ -308,7 +310,7 @@ function Contact() {
               <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </WhatsAppLink>
             <a
-              href={`tel:+${digits}`}
+              href={contact.callHref}
               className="card-soft flex items-center gap-4 p-5 transition-colors hover:border-gold/40"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gold/12 text-gold">
@@ -316,7 +318,7 @@ function Contact() {
               </span>
               <span>
                 <span className="block text-xs text-ivory/50">Call us</span>
-                <span className="block font-semibold">{display}</span>
+                <span className="block font-semibold">{contact.callDisplay}</span>
               </span>
             </a>
             <a
@@ -333,7 +335,7 @@ function Contact() {
             </a>
             <div className="card-soft p-5">
               <a
-                href="https://maps.google.com/?q=Regal+Building+Connaught+Place+New+Delhi"
+                href={contact.mapsHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-4"
@@ -344,14 +346,12 @@ function Contact() {
                 <span>
                   <span className="block text-xs text-ivory/50">Studio · open in Maps</span>
                   <span className="block text-sm leading-relaxed text-ivory/80">
-                    3rd Floor, 44, Regal Building, 69, Connaught Cir, Connaught Place, New Delhi
-                    110001
+                    {contact.location}
                   </span>
                 </span>
               </a>
               <p className="mt-4 flex items-center gap-2 border-t border-ivory/10 pt-4 text-xs text-ivory/60">
-                <Clock className="h-4 w-4 text-gold" /> Mon–Sat, 9:30 AM – 8:00 PM IST · Sunday:
-                emergency support only
+                <Clock className="h-4 w-4 text-gold" /> {contact.hours}
               </p>
             </div>
           </div>

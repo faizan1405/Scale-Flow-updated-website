@@ -1,3 +1,4 @@
+import { siteDefaults } from "./site-defaults";
 import type { DB } from "./types";
 import { portfolio } from "./portfolio";
 import { initialTestimonials } from "./testimonials";
@@ -757,4 +758,5 @@ Based in Connaught Place, New Delhi, Scale Flow combines studio-grade visual cra
     },
   ],
   testimonials: initialTestimonials,
+  site: siteDefaults,
 };

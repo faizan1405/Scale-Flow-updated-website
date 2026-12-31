@@ -6,69 +6,22 @@ import { cn } from "@/lib/utils";
 import { Rail } from "./Rail";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
-/** The four website packages. Prices come from the admin-managed packages (db.packages). */
-const PRICING: {
-  id: string;
-  label: string;
-  popular?: boolean;
-  custom?: boolean;
-  points: string[];
-}[] = [
-  {
-    id: "business",
-    label: "Business",
-    points: [
-      "Mobile-friendly design",
-      "Contact form + WhatsApp button",
-      "Basic SEO setup",
-      "Google Maps location",
-    ],
-  },
-  {
-    id: "ecommerce",
-    label: "E-commerce",
-    popular: true,
-    points: [
-      "Product catalogue",
-      "Payment gateway (Razorpay / Cashfree)",
-      "Order alerts on WhatsApp",
-      "Basic SEO setup",
-    ],
-  },
-  {
-    id: "3d",
-    label: "3D Interactive",
-    points: [
-      "Scroll-driven animations",
-      "3D product view",
-      "Premium bespoke design",
-      "Fast loading on mobile",
-    ],
-  },
-  {
-    id: "custom-card",
-    label: "Fully Customized",
-    custom: true,
-    points: [
-      "Built around your exact idea",
-      "Custom features, dashboards, logins",
-      "Any integration you need",
-      "Tell us on WhatsApp, get a quote",
-    ],
-  },
-];
-
 export function PricingCards({ showNote = true }: { showNote?: boolean }) {
-  const { packages, features } = useDB();
+  const { packages, features, site } = useDB();
   const admin = features.find((f) => f.id === "admin");
+  // Cards (labels, points, popular, show/hide) come from Admin → Website Content.
+  // Prices come from Admin → Pricing & Quotes (packages).
+  const cards = site.pricingCards
+    .filter((c) => c.visible)
+    .map((c) => ({ ...c, custom: !c.packageId }));
   return (
     <>
       <Rail
         label="packages"
         trackClassName="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden"
       >
-        {PRICING.map((c) => {
-          const pkg = packages.find((p) => p.id === c.id);
+        {cards.map((c) => {
+          const pkg = c.custom ? undefined : packages.find((p) => p.id === c.packageId);
           if (pkg && !pkg.enabled) return null;
           return (
             <div
@@ -94,15 +47,17 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
                 {c.custom ? "Based on your requirements" : "+ 18% GST"}
               </p>
               <ul className="mt-7 flex-1 space-y-3 text-sm">
-                {c.points.map((pt) => (
-                  <li key={pt} className="flex items-start gap-2.5">
+                {c.points.map((pt, i) => (
+                  <li
+                    key={`${i}-${pt}`}
+                    className={cn(
+                      "flex items-start gap-2.5",
+                      /support/i.test(pt) && "font-semibold",
+                    )}
+                  >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {pt}
                   </li>
                 ))}
-                <li className="flex items-start gap-2.5 font-semibold">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> 6 months free
-                  support
-                </li>
               </ul>
               <WhatsAppLink
                 source={`pricing_${c.id}`}
@@ -117,7 +72,7 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
                 )}
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                Enquire on WhatsApp
+                {c.buttonLabel || "Enquire on WhatsApp"}
               </WhatsAppLink>
             </div>
           );
