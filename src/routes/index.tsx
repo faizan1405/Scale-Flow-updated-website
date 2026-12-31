@@ -27,6 +27,7 @@ import { Words } from "@/components/site/Words";
 import { SlideLabel, btnGhost, btnLarge, btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { PricingCards } from "@/components/site/PricingCards";
+import { pickHeroSlides } from "@/lib/hero";
 import { Rail } from "@/components/site/Rail";
 import { prefersReducedMotion, useReveal } from "@/lib/motion";
 import { formatINR } from "@/lib/quote";
@@ -90,8 +91,8 @@ function Home() {
   );
   const featured = useMemo(() => projects.filter((p) => p.featured), [projects]);
   const hero = useMemo(
-    () => pickHeroIndustries(projects, db.categories, db.settings.heroProjectIds),
-    [projects, db.categories, db.settings.heroProjectIds],
+    () => pickHeroSlides(projects, db.categories, db.site.heroSlides, db.settings.heroProjectIds),
+    [projects, db.categories, db.site.heroSlides, db.settings.heroProjectIds],
   );
   const work = (
     featured.length >= 6 ? featured : [...featured, ...projects.filter((p) => !p.featured)]
@@ -114,44 +115,6 @@ function Home() {
       <FaqSection />
     </main>
   );
-}
-
-/* Hero industries: one real project per industry chip. Owner-picked hero projects (admin) still win. */
-const HERO_INDUSTRIES: { label: string; slugs: string[] }[] = [
-  { label: "Real Estate", slugs: ["real-estate-interiors"] },
-  { label: "E-commerce", slugs: ["e-commerce"] },
-  { label: "3D Interactive", slugs: ["3d-interactive"] },
-  { label: "Business", slugs: ["business", "catalogue"] },
-  { label: "Travel", slugs: ["travel"] },
-  { label: "Fashion", slugs: ["fashion"] },
-];
-function pickHeroIndustries(
-  projects: Project[],
-  categories: { id: string; slug: string; name: string }[],
-  customIds: string[] | undefined,
-): { label: string; project: Project }[] {
-  const withShots = projects.filter((p) => p.coverImage);
-  const catOf = (p: Project) => categories.find((c) => c.id === p.categoryId);
-  const picked = (customIds ?? [])
-    .filter(Boolean)
-    .map((id) => withShots.find((p) => p.id === id))
-    .filter((p): p is Project => !!p);
-  if (picked.length > 0) {
-    return picked.slice(0, 6).map((p) => ({ label: catOf(p)?.name ?? p.title, project: p }));
-  }
-  const used = new Set<string>();
-  const out: { label: string; project: Project }[] = [];
-  for (const ind of HERO_INDUSTRIES) {
-    const pool = withShots.filter(
-      (p) => !used.has(p.id) && ind.slugs.includes(catOf(p)?.slug ?? ""),
-    );
-    const p = pool.find((x) => x.featured) ?? pool[0];
-    if (p) {
-      used.add(p.id);
-      out.push({ label: ind.label, project: p });
-    }
-  }
-  return out.length ? out : withShots.slice(0, 4).map((p) => ({ label: p.title, project: p }));
 }
 
 /* 01 — HERO */

@@ -212,7 +212,14 @@ export interface SiteTextItem {
   t: string;
   d: string;
 }
+export interface SiteHeroSlide {
+  projectId: string;
+  /** Chip text under the slideshow. Empty = the project's category name. */
+  label: string;
+}
 export interface SiteContent {
+  /** Hero slideshow websites. Empty = automatic (one per industry). */
+  heroSlides: SiteHeroSlide[];
   hero: {
     headline: string;
     sub: string;

@@ -216,105 +216,17 @@ function Settings() {
       {tab === "homepage" && (
         <div className="space-y-6">
           <ACard>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="flex items-center gap-2 font-display text-xl font-semibold text-slate-900">
-                  <Layers className="h-5 w-5 text-amber-700" />
-                  Homepage Hero Websites (up to 4)
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Choose and reorder the websites displayed in the layered Hero showcase at the top
-                  of your homepage.
-                </p>
-              </div>
-              {customHeroActive && (
-                <button type="button" onClick={() => setHeroIds(undefined)} className={aBtnGhost}>
-                  <RotateCcw className="h-3.5 w-3.5" /> Use default featured order
-                </button>
-              )}
-            </div>
-
-            <ul className="mt-5 space-y-2.5">
-              {heroIds.map((id, idx) => {
-                const proj = projectById.get(id) as Project | undefined;
-                if (!proj) return null;
-                const thumb = proj.coverImage ?? proj.screenshots[0];
-                return (
-                  <li
-                    key={id + idx}
-                    className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      <OrderButtons
-                        first={idx === 0}
-                        last={idx === heroIds.length - 1}
-                        onMove={(d) => moveHero(idx, d)}
-                      />
-                      <span className="w-6 shrink-0 text-center font-mono text-xs font-semibold text-slate-500">
-                        0{idx + 1}
-                      </span>
-                      <div className="h-12 w-20 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                        {thumb ? (
-                          <img
-                            src={thumb}
-                            alt={proj.title}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <SiteMock project={proj} chrome={false} />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <select
-                          aria-label={`Hero slot ${idx + 1}`}
-                          className={aInput}
-                          value={id}
-                          onChange={(e) => replaceHeroSlot(idx, e.target.value)}
-                        >
-                          {publishedProjects.map((opt) => (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.title}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeHeroSlot(idx)}
-                      className="inline-flex cursor-pointer items-center gap-1 self-end rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 sm:self-auto"
-                      aria-label={`Remove ${proj.title} from Hero`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" /> Remove
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-
-            {heroIds.length < 4 && availableToAdd.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <Plus className="h-4 w-4 text-slate-500" />
-                <select
-                  aria-label="Add website to Hero"
-                  className={aInput + " max-w-sm"}
-                  value=""
-                  onChange={(e) => addHeroSlot(e.target.value)}
-                >
-                  <option value="">+ Add another website to Hero…</option>
-                  {availableToAdd.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <p className="mt-3 text-xs text-slate-500">
-              {customHeroActive
-                ? "Custom Hero selection active — click Save changes above to update your live homepage."
-                : "Currently using the top 4 Featured projects automatically. Selecting or reordering above overrides that list."}
+            <h2 className="font-display text-xl font-semibold text-slate-900">Hero websites</h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              The websites in the homepage slideshow are now chosen in{" "}
+              <Link
+                to="/admin/site"
+                search={{ tab: "homepage" }}
+                className="font-semibold text-slate-900 underline"
+              >
+                Homepage → Hero websites
+              </Link>
+              , with a live preview.
             </p>
           </ACard>
 

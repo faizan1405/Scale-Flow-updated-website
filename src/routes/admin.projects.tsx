@@ -96,8 +96,8 @@ function Projects() {
         desc="Add client work, upload screenshots, and choose which projects are live or featured on the homepage."
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/admin/settings" search={{ tab: "homepage" }} className={aBtnGhost}>
-              <Layers className="h-4 w-4" /> Edit Hero Websites
+            <Link to="/admin/site" search={{ tab: "homepage" }} className={aBtnGhost}>
+              <Layers className="h-4 w-4" /> Hero websites
             </Link>
             <button
               className={aBtn}

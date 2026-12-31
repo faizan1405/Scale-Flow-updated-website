@@ -187,16 +187,17 @@ export function HeroStack({
           >
             <SiteMock project={main} priority={true} sizes="(max-width: 768px) 340px, 560px" />
           </Link>
-          <p className="mt-4 flex items-center gap-4 pr-[22%] text-sm">
-            <span className="label-mono text-gold">
+          <p className="mt-4 flex min-w-0 items-center gap-3 pr-[22%] text-sm sm:gap-4">
+            <span className="label-mono shrink-0 whitespace-nowrap text-gold">
               {String((active % n) + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
             <Link
               to="/work/$slug"
               params={{ slug: main.slug }}
-              className="link-underline inline-flex min-w-0 items-center gap-1.5 truncate font-medium"
+              className="link-underline inline-flex min-w-0 items-center gap-1.5 font-medium"
             >
-              {main.title} <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{main.title}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           </p>
         </div>

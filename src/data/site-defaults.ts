@@ -2,6 +2,7 @@ import type { SiteContent } from "./types";
 
 /** Default website copy. Owner edits in Admin → Website Content win over these on updates. */
 export const siteDefaults: SiteContent = {
+  heroSlides: [],
   hero: {
     headline: "Websites that look premium and bring you clients.",
     sub: "Business sites, online stores and 3D experiences, designed and built by a studio that has shipped 250+ websites for brands across India.",

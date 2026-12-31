@@ -15,6 +15,7 @@ import {
   OrderButtons,
 } from "@/components/admin/kit";
 import { usePreview } from "@/components/admin/preview";
+import { autoHeroSlides, HERO_LABEL_MAX, HERO_MAX } from "@/lib/hero";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 
@@ -151,6 +152,7 @@ function SiteContentAdmin() {
   const resetTab = () => {
     const map: Record<Tab, (keyof SiteContent)[]> = {
       homepage: [
+        "heroSlides",
         "hero",
         "stats",
         "rating",
@@ -224,6 +226,9 @@ function SiteContentAdmin() {
         <div className="space-y-6">
           <Spot path="/" selector="#hero-title">
             <HomepageTab d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#hero-title">
+            <HeroSlidesCard d={d} set={set} />
           </Spot>
           <Spot path="/" selector="#work">
             <HeadingsCard d={d} set={set} />
@@ -539,17 +544,6 @@ function HomepageTab({ d, set }: TabProps) {
             />
           </AField>
         </div>
-        <p className="mt-4 text-xs text-slate-500">
-          Projects in the hero slideshow are picked in{" "}
-          <Link
-            to="/admin/settings"
-            search={{ tab: "homepage" }}
-            className="font-semibold underline"
-          >
-            Settings → Homepage
-          </Link>
-          .
-        </p>
       </ACard>
     </div>
   );
@@ -1527,6 +1521,215 @@ function TermsTab({ d, set }: TabProps) {
       >
         <Plus className="h-4 w-4" /> Add point
       </button>
+    </ACard>
+  );
+}
+
+/* ---------- Hero slideshow websites ---------- */
+
+function HeroSlidesCard({ d, set }: TabProps) {
+  const { projects, categories } = useDB();
+  const [picking, setPicking] = useState(false);
+  const [q, setQ] = useState("");
+  const slides = d.heroSlides;
+  const manual = slides.length > 0;
+  const live = projects
+    .filter((p) => p.published && p.coverImage)
+    .sort((a, b) => a.order - b.order);
+  const byId = (id: string) => projects.find((p) => p.id === id);
+  const catName = (id: string) => categories.find((c) => c.id === id)?.name ?? "";
+  const auto = autoHeroSlides(projects, categories);
+  const shown = manual ? slides : auto;
+  const setSlides = (v: typeof slides) => set("heroSlides", v.slice(0, HERO_MAX));
+  const options = live.filter(
+    (p) =>
+      !slides.some((s) => s.projectId === p.id) &&
+      (!q || `${p.title} ${catName(p.categoryId)}`.toLowerCase().includes(q.toLowerCase())),
+  );
+
+  return (
+    <ACard>
+      <CardHead
+        title="Hero websites (slideshow)"
+        where="The websites that slide by at the top of your homepage, with the little buttons under them."
+      />
+
+      {/* mode */}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {[
+          { on: !manual, t: "Automatic", d: "One website for each industry, picked for you." },
+          { on: manual, t: "I'll choose", d: "Pick the websites, their order and button names." },
+        ].map((m, i) => (
+          <button
+            key={m.t}
+            type="button"
+            onClick={() => {
+              if (i === 0) {
+                if (
+                  manual &&
+                  !window.confirm("Go back to automatic? Your chosen list will be cleared.")
+                )
+                  return;
+                setSlides([]);
+                setPicking(false);
+              } else if (!manual) {
+                setSlides(auto.slice(0, HERO_MAX));
+              }
+            }}
+            className={cn(
+              "rounded-2xl border-2 p-4 text-left transition-colors",
+              m.on ? "border-[#A0702F] bg-[#FBF5EA]" : "border-[#ECE6DC] hover:border-[#D9C9AF]",
+            )}
+          >
+            <span className="flex items-center gap-2 text-[15px] font-semibold text-[#1B1712]">
+              <span
+                className={cn(
+                  "flex h-4 w-4 items-center justify-center rounded-full border-2",
+                  m.on ? "border-[#A0702F]" : "border-[#C9BCA8]",
+                )}
+              >
+                {m.on && <span className="h-2 w-2 rounded-full bg-[#A0702F]" />}
+              </span>
+              {m.t}
+            </span>
+            <span className="mt-1 block text-sm text-[#7A7064]">{m.d}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* list */}
+      <p className="mb-2 mt-5 text-sm font-semibold text-[#1B1712]">
+        {manual ? `Your websites (${slides.length} of ${HERO_MAX})` : "Showing now"}
+      </p>
+      <ol className="space-y-2">
+        {shown.map((s, i) => {
+          const p = byId(s.projectId);
+          if (!p) return null;
+          return (
+            <li
+              key={s.projectId}
+              className="flex items-center gap-3 rounded-2xl border border-[#ECE6DC] bg-white p-2.5"
+            >
+              <span className="w-5 shrink-0 text-center text-xs font-bold text-[#9A8F80]">
+                {i + 1}
+              </span>
+              <img
+                src={p.coverImage}
+                alt=""
+                className="h-12 w-20 shrink-0 rounded-lg object-cover object-top"
+                loading="lazy"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[#1B1712]">{p.title}</p>
+                {manual ? (
+                  <input
+                    className={aInput + " mt-1 !py-1.5 !text-sm"}
+                    value={s.label}
+                    maxLength={HERO_LABEL_MAX}
+                    placeholder={catName(p.categoryId) || "Button name"}
+                    aria-label={`Button name for ${p.title}`}
+                    onChange={(e) =>
+                      setSlides(
+                        slides.map((x) =>
+                          x.projectId === s.projectId ? { ...x, label: e.target.value } : x,
+                        ),
+                      )
+                    }
+                  />
+                ) : (
+                  <p className="truncate text-xs text-[#7A7064]">
+                    Button: {s.label || catName(p.categoryId)}
+                  </p>
+                )}
+              </div>
+              {manual && (
+                <span className="flex shrink-0 gap-1">
+                  <OrderButtons
+                    onMove={(dir) => setSlides(move(slides, i, dir))}
+                    first={i === 0}
+                    last={i === slides.length - 1}
+                  />
+                  <button
+                    type="button"
+                    disabled={slides.length <= 1}
+                    onClick={() => setSlides(slides.filter((x) => x.projectId !== s.projectId))}
+                    className={aBtnDanger + " !px-2.5 !py-1.5"}
+                    aria-label={`Remove ${p.title}`}
+                    title={slides.length <= 1 ? "Keep at least one website" : "Remove"}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+
+      {manual && (
+        <>
+          {slides.length < HERO_MAX ? (
+            <button
+              type="button"
+              className={aBtnGhost + " mt-3"}
+              onClick={() => setPicking((o) => !o)}
+            >
+              <Plus className="h-4 w-4" /> {picking ? "Close" : "Add a website"}
+            </button>
+          ) : (
+            <p className="mt-3 text-sm text-[#7A7064]">
+              That's the maximum of {HERO_MAX}. Remove one to add another.
+            </p>
+          )}
+          {picking && slides.length < HERO_MAX && (
+            <div className="mt-3 rounded-2xl border border-[#ECE6DC] bg-[#FBF8F3] p-3">
+              <input
+                className={aInput}
+                placeholder="Search your projects…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                aria-label="Search projects"
+              />
+              <ul className="mt-3 grid max-h-80 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
+                {options.map((p) => (
+                  <li key={p.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSlides([...slides, { projectId: p.id, label: "" }]);
+                        if (slides.length + 1 >= HERO_MAX) setPicking(false);
+                      }}
+                      className="group w-full overflow-hidden rounded-xl border border-[#ECE6DC] bg-white text-left transition hover:border-[#A0702F]"
+                    >
+                      <img
+                        src={p.coverImage}
+                        alt=""
+                        className="aspect-[16/10] w-full object-cover object-top"
+                        loading="lazy"
+                      />
+                      <span className="block truncate px-2 pt-1.5 text-xs font-semibold text-[#1B1712]">
+                        {p.title}
+                      </span>
+                      <span className="block truncate px-2 pb-1.5 text-[11px] text-[#9A8F80]">
+                        {catName(p.categoryId)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {options.length === 0 && (
+                  <li className="col-span-full py-6 text-center text-sm text-[#7A7064]">
+                    No more websites to add.
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+      <p className="mt-4 text-xs leading-relaxed text-[#9A8F80]">
+        Only live projects with a screenshot can be shown. Button names: up to {HERO_LABEL_MAX}{" "}
+        letters; leave empty to use the category name.
+      </p>
     </ACard>
   );
 }
