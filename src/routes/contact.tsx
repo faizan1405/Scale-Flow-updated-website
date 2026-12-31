@@ -281,7 +281,7 @@ function Contact() {
                     {submitting ? "Sending..." : "Send brief"}
                   </button>
                   <a
-                    href="/#pricing"
+                    href="/pricing"
                     className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-gold hover:underline"
                   >
                     See our pricing <ArrowUpRight className="h-4 w-4" />

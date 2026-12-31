@@ -73,7 +73,7 @@ export default {
       // Markdown 404 fallback for agents requesting text/markdown
       if (response.status >= 400 && accept.includes("text/markdown")) {
         return new Response(
-          `# 404 Not Found\n\nThe requested page does not exist on Scale Flow.\n\n- [Home](https://www.joinscaleflow.in/)\n- [Our Work](https://www.joinscaleflow.in/work)\n- [Pricing](https://www.joinscaleflow.in/#pricing)\n- [Contact Us](https://www.joinscaleflow.in/contact)\n- [LLMs Overview](https://www.joinscaleflow.in/llms.txt)\n- [Sitemap](https://www.joinscaleflow.in/sitemap.xml)\n`,
+          `# 404 Not Found\n\nThe requested page does not exist on Scale Flow.\n\n- [Home](https://www.joinscaleflow.in/)\n- [Our Work](https://www.joinscaleflow.in/work)\n- [Pricing](https://www.joinscaleflow.in/pricing)\n- [Contact Us](https://www.joinscaleflow.in/contact)\n- [LLMs Overview](https://www.joinscaleflow.in/llms.txt)\n- [Sitemap](https://www.joinscaleflow.in/sitemap.xml)\n`,
           {
             status: 404,
             headers: {

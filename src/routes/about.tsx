@@ -205,7 +205,7 @@ function About() {
               </li>
             ))}
           </ul>
-          <a data-reveal href="/#pricing" className={btnGhost + " mt-10"}>
+          <a data-reveal href="/pricing" className={btnGhost + " mt-10"}>
             See our pricing
           </a>
         </section>

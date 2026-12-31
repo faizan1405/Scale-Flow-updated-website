@@ -231,7 +231,7 @@ function BlogArticlePage() {
             See transparent INR pricing or speak directly with our New Delhi studio.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/#pricing" className={btnPrimary}>
+            <a href="/pricing" className={btnPrimary}>
               See pricing <ArrowRight className="h-4 w-4" />
             </a>
             <WhatsAppLink

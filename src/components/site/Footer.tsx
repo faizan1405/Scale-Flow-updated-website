@@ -18,7 +18,7 @@ const GROUPS = [
   {
     title: "Get started",
     links: [
-      { to: "/", hash: "pricing", label: "Pricing" },
+      { to: "/pricing", label: "Pricing" },
       { to: "/blog", label: "Blog & Insights" },
       { to: "/videos", label: "Motion Vault" },
     ],
@@ -58,7 +58,7 @@ export function Footer() {
           </div>
           <div className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
             <a
-              href="/#pricing"
+              href="/pricing"
               className="group inline-flex items-center gap-3 rounded-full border border-ivory/20 bg-white px-7 py-4 text-sm font-semibold transition-colors duration-300 hover:border-gold hover:text-gold"
             >
               See pricing{" "}
@@ -154,7 +154,6 @@ export function Footer() {
                   <li key={l.label}>
                     <Link
                       to={l.to}
-                      {...("hash" in l ? { hash: l.hash } : {})}
                       className="group inline-flex items-center gap-1.5 text-[15px] text-ivory/75 transition-colors hover:text-ivory"
                     >
                       {l.label}

@@ -14,7 +14,7 @@ import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
 const links = [
   { to: "/work", label: "Work", n: "01" },
-  { to: "/", hash: "pricing", label: "Pricing", n: "02" },
+  { to: "/pricing", label: "Pricing", n: "02" },
   { to: "/testimonials", label: "Reviews", n: "03" },
   { to: "/about", label: "About", n: "04" },
   { to: "/contact", label: "Contact", n: "05" },
@@ -22,17 +22,12 @@ const links = [
 
 const MENU_TILES = [
   { to: "/work", label: "Work", icon: Briefcase },
-  { to: "/", hash: "pricing", label: "Pricing", icon: BadgeIndianRupee },
+  { to: "/pricing", label: "Pricing", icon: BadgeIndianRupee },
   { to: "/testimonials", label: "Reviews", icon: MessageSquareQuote },
   { to: "/about", label: "About", icon: Info },
   { to: "/contact", label: "Contact", icon: Mail },
   { to: "/blog", label: "Blog", icon: Newspaper },
-] as const satisfies readonly {
-  to: string;
-  hash?: string;
-  label: string;
-  icon: typeof Briefcase;
-}[];
+] as const;
 
 export interface LogoProps {
   className?: string;
@@ -167,9 +162,8 @@ export function Nav() {
             <li key={l.label}>
               <Link
                 to={l.to}
-                {...("hash" in l ? { hash: l.hash } : {})}
                 className="rounded-full px-4 py-2 text-sm font-medium text-ivory/70 transition-colors hover:bg-navy hover:text-ivory"
-                activeOptions={{ exact: l.to === "/", includeHash: "hash" in l }}
+                activeOptions={{ exact: false }}
                 activeProps={{ className: "!text-ivory bg-navy" }}
               >
                 {l.label}
@@ -244,11 +238,10 @@ export function Nav() {
             >
               <Link
                 to={t.to}
-                {...("hash" in t ? { hash: t.hash } : {})}
                 tabIndex={open ? 0 : -1}
                 onClick={() => setOpen(false)}
                 className="flex flex-col items-center gap-2 rounded-2xl bg-navy/70 px-2 py-3.5 text-center transition-colors active:bg-gold/15"
-                activeOptions={{ exact: t.to === "/" }}
+                activeOptions={{ exact: false }}
                 activeProps={{ className: "!bg-gold/15 ring-1 ring-gold/30" }}
               >
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-gold shadow-[var(--shadow-soft)]">
