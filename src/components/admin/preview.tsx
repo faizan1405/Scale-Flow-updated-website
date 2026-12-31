@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
  * owner's unsaved draft. Pages tell the layout what to show via usePreview().
  * ------------------------------------------------------------------------- */
 
-type Target = { path: string; selector?: string | undefined };
+type Target = { path: string; selector?: string | undefined; label?: string | undefined };
 
 type PreviewApi = {
   /** Unsaved changes to show on top of saved content (null = none). */
@@ -63,6 +63,7 @@ export function PreviewPane({
   path,
   data,
   selector,
+  label,
   seq,
   className,
   onHide,
@@ -70,6 +71,7 @@ export function PreviewPane({
   path: string;
   data: Partial<DB>;
   selector?: string | undefined;
+  label?: string | undefined;
   seq: number;
   className?: string;
   onHide?: () => void;
@@ -118,11 +120,11 @@ export function PreviewPane({
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [post, selector]);
+  }, [post, selector, label]);
 
   const scroll = (sel: string) =>
     frame.current?.contentWindow?.postMessage(
-      { type: "sf-preview-scroll", selector: sel },
+      { type: "sf-preview-scroll", selector: sel, label },
       window.location.origin,
     );
 

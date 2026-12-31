@@ -304,6 +304,7 @@ function AdminLayout() {
                 path={path}
                 data={data}
                 selector={target?.selector}
+                label={target?.label}
                 seq={seq}
                 onHide={() => togglePreview(false)}
                 className={cn(
@@ -341,6 +342,7 @@ function AdminLayout() {
                   path={path}
                   data={data}
                   selector={target?.selector}
+                  label={target?.label}
                   seq={seq}
                   className="flex-1"
                 />

@@ -1,6 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, Eye, EyeOff, Plus, RotateCcw, Star, Trash2, Undo2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Eye,
+  EyeOff,
+  Plus,
+  Replace,
+  RotateCcw,
+  Star,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { update, uid, useDB } from "@/data/store";
 import { siteDefaults } from "@/data/site-defaults";
@@ -36,7 +47,7 @@ export const Route = createFileRoute("/admin/site")({
 const TAB_INFO: Record<Tab, { title: string; desc: string; path: string }> = {
   homepage: {
     title: "Homepage",
-    desc: "Everything on your homepage, top to bottom. Click into a box and the preview jumps there.",
+    desc: "Every part of your homepage, in the order visitors see it.",
     path: "/",
   },
   pricing: {
@@ -83,6 +94,259 @@ function move<T>(list: T[], i: number, d: -1 | 1): T[] {
   const next = [...list];
   [next[i], next[j]] = [next[j]!, next[i]!];
   return next;
+}
+
+/* ---------- homepage map: every part of the homepage, in the order visitors see it ---------- */
+
+type HomeKey =
+  | "heroText"
+  | "heroSlides"
+  | "numbers"
+  | "strip"
+  | "work"
+  | "industries"
+  | "process"
+  | "reviews"
+  | "pricing"
+  | "why"
+  | "faq";
+
+const HOME_SECTIONS: { key: HomeKey; name: string; what: string }[] = [
+  {
+    key: "heroText",
+    name: "Top banner — text",
+    what: "The very first thing visitors see: the big heading, the line under it and the green WhatsApp button.",
+  },
+  {
+    key: "heroSlides",
+    name: "Top banner — websites",
+    what: "The website screenshots that slide on the right of the banner, with the small buttons under them.",
+  },
+  {
+    key: "numbers",
+    name: "Numbers cards",
+    what: "The 4 cards right under the banner (websites delivered, repeat clients, delivery days, rating).",
+  },
+  {
+    key: "strip",
+    name: "Moving strip",
+    what: "Project screenshots and big words that keep sliding across the screen.",
+  },
+  {
+    key: "work",
+    name: "Our work",
+    what: "A grid of 6 projects. Mark a project ⭐ Featured in Projects to show it here.",
+  },
+  {
+    key: "industries",
+    name: "Industries",
+    what: "Dark section with one card per industry. Each card opens your Work page for that industry.",
+  },
+  {
+    key: "process",
+    name: "How we work",
+    what: "The steps from first call to launch.",
+  },
+  {
+    key: "reviews",
+    name: "Reviews",
+    what: "Client reviews in a collage. The reviews themselves are added in Reviews.",
+  },
+  {
+    key: "pricing",
+    name: "Pricing",
+    what: "The four package cards. Prices and card text are in the Pricing screen.",
+  },
+  {
+    key: "why",
+    name: "Why Scale Flow",
+    what: "Scale Flow vs a typical agency, row by row.",
+  },
+  {
+    key: "faq",
+    name: "Questions (FAQ)",
+    what: "Questions and answers near the bottom of the homepage.",
+  },
+];
+
+const ROWS: HomeKey[][] = [
+  ["heroText", "heroSlides"],
+  ["numbers"],
+  ["strip"],
+  ["work"],
+  ["industries"],
+  ["process"],
+  ["reviews"],
+  ["pricing"],
+  ["why"],
+  ["faq"],
+];
+
+/** A tiny drawing of the homepage with the part being edited filled in gold. */
+function MiniPage({ active, className }: { active: HomeKey; className?: string }) {
+  const W = 46;
+  let y = 3;
+  const parts: ReactNode[] = [];
+  ROWS.forEach((row, r) => {
+    const h = r === 0 ? 14 : 5;
+    const w = (W - 6 - (row.length - 1) * 2) / row.length;
+    row.forEach((k, c) => {
+      parts.push(
+        <rect
+          key={k}
+          x={3 + c * (w + 2)}
+          y={y}
+          width={w}
+          height={h}
+          rx={1.5}
+          fill={k === active ? "#C8963E" : "#E9E2D6"}
+        />,
+      );
+    });
+    y += h + 2;
+  });
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${y + 1}`}
+      className={cn(
+        "h-[76px] w-auto shrink-0 rounded-lg border border-[#ECE6DC] bg-white",
+        className,
+      )}
+      aria-hidden
+    >
+      {parts}
+    </svg>
+  );
+}
+
+function useShowSection() {
+  const { show } = usePreview();
+  return (k: HomeKey) => {
+    const sec = HOME_SECTIONS.find((x) => x.key === k);
+    show({ path: "/", selector: `[data-sf="${k}"]`, label: sec?.name });
+  };
+}
+
+/** Clickable list of every homepage part — the quickest way to find what to edit. */
+function HomeMap() {
+  const showSection = useShowSection();
+  return (
+    <div className="rounded-2xl border border-[#ECE6DC] bg-[#FBF8F3] p-4 sm:p-5">
+      <p className="text-sm font-semibold text-[#1B1712]">Your homepage, top to bottom</p>
+      <p className="mt-0.5 text-sm text-[#7A7064]">
+        Tap a part to jump to it. The gold block shows where it sits on the page.
+      </p>
+      <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3">
+        {HOME_SECTIONS.map((sec, i) => (
+          <li key={sec.key}>
+            <button
+              type="button"
+              onClick={() => {
+                document
+                  .getElementById(`sec-${sec.key}`)
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                showSection(sec.key);
+              }}
+              className="flex w-full items-center gap-2.5 rounded-xl border border-[#ECE6DC] bg-white p-2 text-left transition hover:border-[#A0702F]"
+            >
+              <MiniPage active={sec.key} className="!h-11 border-0" />
+              <span className="min-w-0">
+                <span className="block text-[11px] font-bold text-[#A0702F]">{i + 1}</span>
+                <span className="block text-[13px] font-semibold leading-tight text-[#1B1712]">
+                  {sec.name}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** One homepage part: a picture of where it is, what it is in plain words, and its fields. */
+function SectionCard({ k, children }: { k: HomeKey; children: ReactNode }) {
+  const i = HOME_SECTIONS.findIndex((x) => x.key === k);
+  const sec = HOME_SECTIONS[i]!;
+  const showSection = useShowSection();
+  const go = () => showSection(k);
+  return (
+    <section
+      id={`sec-${k}`}
+      className="scroll-mt-32 lg:scroll-mt-24"
+      onFocusCapture={go}
+      onMouseDown={go}
+      aria-labelledby={`sec-${k}-t`}
+    >
+      <ACard>
+        <div className="mb-5 flex items-start gap-4 border-b border-[#F1ECE3] pb-5">
+          <MiniPage active={k} />
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#A0702F]">
+              Part {i + 1} of {HOME_SECTIONS.length}
+            </p>
+            <h2
+              id={`sec-${k}-t`}
+              className="font-display mt-0.5 text-xl font-semibold text-slate-900"
+            >
+              {sec.name}
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">{sec.what}</p>
+            <button
+              type="button"
+              onClick={go}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#A0702F] hover:underline"
+            >
+              <Eye className="h-3.5 w-3.5" /> Show me on the website
+            </button>
+          </div>
+        </div>
+        {children}
+      </ACard>
+    </section>
+  );
+}
+
+/** The heading (and optional line under it) of one homepage section. */
+function HeadingFields({ d, set, k, hasSub }: TabProps & { k: SiteSectionKey; hasSub: boolean }) {
+  const v = d.sections[k];
+  const patch = (p: Partial<SiteHeading>) =>
+    set("sections", { ...d.sections, [k]: { ...v, ...p } });
+  return (
+    <div className="space-y-4">
+      <AField label="Section heading" hint="The last word is shown in the gold italic style.">
+        <input
+          className={aInput}
+          value={v.title}
+          onChange={(e) => patch({ title: e.target.value })}
+        />
+      </AField>
+      {hasSub && (
+        <AField label="Line under the heading">
+          <textarea
+            rows={2}
+            className={aInput}
+            value={v.sub}
+            onChange={(e) => patch({ sub: e.target.value })}
+          />
+        </AField>
+      )}
+    </div>
+  );
+}
+
+/** For parts whose items live in another admin screen. */
+function ElsewhereNote({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-[#D9C9AF] bg-[#FBF8F3] px-4 py-3">
+      <p className="text-sm text-[#5F564B]">{text}</p>
+      {children}
+    </div>
+  );
+}
+
+function Bare({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }
 
 function SiteContentAdmin() {
@@ -224,31 +488,85 @@ function SiteContentAdmin() {
 
       {tab === "homepage" && (
         <div className="space-y-6">
-          <Spot path="/" selector="#hero-title">
-            <HomepageTab d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#hero-title">
-            <HeroSlidesCard d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#work">
-            <HeadingsCard d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#ind-title">
-            <IndustriesCard d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#why-title">
-            <WhyTab d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#process-title">
-            <ProcessTab d={d} set={set} />
-          </Spot>
-          <Spot path="/" selector="#faq-title">
+          <HomeMap />
+          <SectionCard k="heroText">
+            <HeroTextBody d={d} set={set} />
+          </SectionCard>
+          <SectionCard k="heroSlides">
+            <HeroSlidesBody d={d} set={set} />
+          </SectionCard>
+          <SectionCard k="numbers">
+            <NumbersBody d={d} set={set} />
+          </SectionCard>
+          <SectionCard k="strip">
+            <LinesField
+              label="Big sliding words"
+              value={d.stripWords}
+              onChange={(v) => set("stripWords", v)}
+              hint="One word or phrase per line."
+            />
+            <ElsewhereNote text="The screenshots in this strip come from your live projects automatically.">
+              <Link to="/admin/projects" className={aBtnGhost + " !py-1.5 !text-xs"}>
+                Open Projects <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </ElsewhereNote>
+          </SectionCard>
+          <SectionCard k="work">
+            <HeadingFields d={d} set={set} k="work" hasSub={false} />
+            <ElsewhereNote text="Which 6 projects show here: mark them ⭐ Featured in Projects.">
+              <Link to="/admin/projects" className={aBtnGhost + " !py-1.5 !text-xs"}>
+                Open Projects <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </ElsewhereNote>
+          </SectionCard>
+          <SectionCard k="industries">
+            <HeadingFields d={d} set={set} k="industries" hasSub />
+            <div className="mt-6">
+              <IndustriesBody d={d} set={set} />
+            </div>
+          </SectionCard>
+          <SectionCard k="process">
+            <HeadingFields d={d} set={set} k="process" hasSub />
+            <div className="mt-6">
+              <ProcessBody d={d} set={set} />
+            </div>
+          </SectionCard>
+          <SectionCard k="reviews">
+            <HeadingFields d={d} set={set} k="reviews" hasSub={false} />
+            <ElsewhereNote text="Add, hide or reorder the reviews themselves in Reviews.">
+              <Link to="/admin/testimonials" className={aBtnGhost + " !py-1.5 !text-xs"}>
+                Open Reviews <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </ElsewhereNote>
+          </SectionCard>
+          <SectionCard k="pricing">
+            <HeadingFields d={d} set={set} k="pricing" hasSub />
+            <ElsewhereNote text="Prices and what each package card says are in the Pricing screen.">
+              <Link
+                to="/admin/site"
+                search={{ tab: "pricing" }}
+                className={aBtnGhost + " !py-1.5 !text-xs"}
+              >
+                Open Pricing <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </ElsewhereNote>
+          </SectionCard>
+          <SectionCard k="why">
+            <HeadingFields d={d} set={set} k="why" hasSub />
+            <div className="mt-6">
+              <WhyBody d={d} set={set} />
+            </div>
+          </SectionCard>
+          <SectionCard k="faq">
+            <HeadingFields d={d} set={set} k="faq" hasSub />
+            <p className="mb-2 mt-6 text-sm font-semibold text-[#1B1712]">Questions</p>
             <FaqEditor
+              bare
               title="Questions on the homepage"
               items={d.homeFaqs}
               onChange={(v) => set("homeFaqs", v)}
             />
-          </Spot>
+          </SectionCard>
         </div>
       )}
       {tab === "pricing" && (
@@ -392,160 +710,161 @@ function LinesField({
   );
 }
 
-function HomepageTab({ d, set }: TabProps) {
+function HeroTextBody({ d, set }: TabProps) {
   const h = d.hero;
   const setHero = (patch: Partial<SiteContent["hero"]>) => set("hero", { ...h, ...patch });
   return (
-    <div className="grid gap-5 ">
-      <ACard>
-        <h2 className="font-display text-xl font-semibold text-slate-900">
-          Hero (top of homepage)
-        </h2>
-        <div className="mt-5 space-y-4">
-          <AField label="Main heading" hint="The last word is shown in the gold italic style.">
-            <input
-              className={aInput}
-              value={h.headline}
-              onChange={(e) => setHero({ headline: e.target.value })}
-            />
-          </AField>
-          <AField label="Sub-line under the heading">
-            <textarea
-              rows={3}
-              className={aInput}
-              value={h.sub}
-              onChange={(e) => setHero({ sub: e.target.value })}
-            />
-          </AField>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <AField label="Button text (opens WhatsApp)">
-              <input
-                className={aInput}
-                value={h.ctaLabel}
-                onChange={(e) => setHero({ ctaLabel: e.target.value })}
-              />
-            </AField>
-            <AField label="Experience badge">
-              <input
-                className={aInput}
-                value={h.yearsLabel}
-                onChange={(e) => setHero({ yearsLabel: e.target.value })}
-                placeholder="5+ years"
-              />
-            </AField>
-          </div>
-          <LinesField
-            label="Trust points under the button"
-            value={h.trust}
-            onChange={(v) => setHero({ trust: v })}
+    <div className="space-y-4">
+      <AField label="Main heading" hint="The last word is shown in the gold italic style.">
+        <input
+          className={aInput}
+          value={h.headline}
+          onChange={(e) => setHero({ headline: e.target.value })}
+        />
+      </AField>
+      <AField label="Sub-line under the heading">
+        <textarea
+          rows={3}
+          className={aInput}
+          value={h.sub}
+          onChange={(e) => setHero({ sub: e.target.value })}
+        />
+      </AField>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <AField label="Button text (opens WhatsApp)">
+          <input
+            className={aInput}
+            value={h.ctaLabel}
+            onChange={(e) => setHero({ ctaLabel: e.target.value })}
           />
-        </div>
-      </ACard>
+        </AField>
+        <AField label="Experience badge">
+          <input
+            className={aInput}
+            value={h.yearsLabel}
+            onChange={(e) => setHero({ yearsLabel: e.target.value })}
+            placeholder="5+ years"
+          />
+        </AField>
+      </div>
+      <LinesField
+        label="Trust points under the button"
+        value={h.trust}
+        onChange={(v) => setHero({ trust: v })}
+      />
+      <AField label="Small rating badge (floats over the websites)">
+        <input
+          className={aInput}
+          value={d.repeatClientsLabel}
+          onChange={(e) => set("repeatClientsLabel", e.target.value)}
+        />
+      </AField>
+    </div>
+  );
+}
 
-      <ACard>
-        <h2 className="font-display text-xl font-semibold text-slate-900">Numbers bar</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          The cards just below the hero. Up to 3 cards, plus the rating card.
-        </p>
-        <ul className="mt-5 space-y-3">
-          {d.stats.map((st, i) => {
-            const patch = (p: Partial<typeof st>) =>
-              set(
-                "stats",
-                d.stats.map((x) => (x.id === st.id ? { ...x, ...p } : x)),
-              );
-            return (
-              <Row
-                key={st.id}
-                label="Card"
-                index={i}
-                total={d.stats.length}
-                onMove={(dir) => set("stats", move(d.stats, i, dir))}
-                onRemove={() =>
-                  set(
-                    "stats",
-                    d.stats.filter((x) => x.id !== st.id),
-                  )
-                }
-              >
-                <div className="grid grid-cols-3 gap-3">
-                  <AField label="Number">
-                    <input
-                      type="number"
-                      min={0}
-                      className={aInput}
-                      value={st.value}
-                      onChange={(e) => patch({ value: Number(e.target.value) || 0 })}
-                    />
-                  </AField>
-                  <AField label="To (optional)" hint="For a range like 7–14">
-                    <input
-                      type="number"
-                      min={0}
-                      className={aInput}
-                      value={st.valueTo ?? ""}
-                      onChange={(e) =>
-                        patch({
-                          valueTo: e.target.value === "" ? undefined : Number(e.target.value),
-                        })
-                      }
-                    />
-                  </AField>
-                  <AField label="After number">
-                    <input
-                      className={aInput}
-                      value={st.suffix}
-                      placeholder="+"
-                      onChange={(e) => patch({ suffix: e.target.value })}
-                    />
-                  </AField>
-                </div>
-                <AField label="Label">
+function NumbersBody({ d, set }: TabProps) {
+  return (
+    <>
+      <ul className="space-y-3">
+        {d.stats.map((st, i) => {
+          const patch = (p: Partial<typeof st>) =>
+            set(
+              "stats",
+              d.stats.map((x) => (x.id === st.id ? { ...x, ...p } : x)),
+            );
+          return (
+            <Row
+              key={st.id}
+              label="Card"
+              index={i}
+              total={d.stats.length}
+              onMove={(dir) => set("stats", move(d.stats, i, dir))}
+              onRemove={() =>
+                set(
+                  "stats",
+                  d.stats.filter((x) => x.id !== st.id),
+                )
+              }
+            >
+              <div className="grid grid-cols-3 gap-3">
+                <AField label="Number">
                   <input
+                    type="number"
+                    min={0}
                     className={aInput}
-                    value={st.label}
-                    onChange={(e) => patch({ label: e.target.value })}
+                    value={st.value}
+                    onChange={(e) => patch({ value: Number(e.target.value) || 0 })}
                   />
                 </AField>
-              </Row>
-            );
-          })}
-        </ul>
-        {d.stats.length < 3 && (
-          <button
-            className={aBtnGhost + " mt-3"}
-            onClick={() =>
-              set("stats", [
-                ...d.stats,
-                { id: `stat-${uid()}`, value: 0, suffix: "+", label: "New stat" },
-              ])
-            }
-          >
-            <Plus className="h-4 w-4" /> Add card
-          </button>
-        )}
-        <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2">
-          <AField label="Client rating (out of 5)">
-            <input
-              type="number"
-              min={1}
-              max={5}
-              step={0.1}
-              className={aInput}
-              value={d.rating}
-              onChange={(e) => set("rating", Math.min(5, Math.max(1, Number(e.target.value) || 5)))}
-            />
-          </AField>
-          <AField label="Rating badge line (hero)">
-            <input
-              className={aInput}
-              value={d.repeatClientsLabel}
-              onChange={(e) => set("repeatClientsLabel", e.target.value)}
-            />
-          </AField>
-        </div>
-      </ACard>
-    </div>
+                <AField label="To (optional)" hint="For a range like 7–14">
+                  <input
+                    type="number"
+                    min={0}
+                    className={aInput}
+                    value={st.valueTo ?? ""}
+                    onChange={(e) =>
+                      patch({
+                        valueTo: e.target.value === "" ? undefined : Number(e.target.value),
+                      })
+                    }
+                  />
+                </AField>
+                <AField label="After number">
+                  <input
+                    className={aInput}
+                    value={st.suffix}
+                    placeholder="+"
+                    onChange={(e) => patch({ suffix: e.target.value })}
+                  />
+                </AField>
+              </div>
+              <AField label="Label">
+                <input
+                  className={aInput}
+                  value={st.label}
+                  onChange={(e) => patch({ label: e.target.value })}
+                />
+              </AField>
+            </Row>
+          );
+        })}
+      </ul>
+      {d.stats.length < 3 && (
+        <button
+          className={aBtnGhost + " mt-3"}
+          onClick={() =>
+            set("stats", [
+              ...d.stats,
+              { id: `stat-${uid()}`, value: 0, suffix: "+", label: "New stat" },
+            ])
+          }
+        >
+          <Plus className="h-4 w-4" /> Add card
+        </button>
+      )}
+      <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2 xl:grid-cols-1">
+        <AField label="Client rating (out of 5)">
+          <input
+            type="number"
+            min={1}
+            max={5}
+            step={0.1}
+            className={aInput}
+            value={d.rating}
+            onChange={(e) => set("rating", Math.min(5, Math.max(1, Number(e.target.value) || 5)))}
+          />
+        </AField>
+      </div>
+      <div className="mt-5 border-t border-slate-200 pt-5">
+        <LinesField
+          label="“Built for” tags (small chips under the cards)"
+          value={d.builtFor}
+          onChange={(v) => set("builtFor", v)}
+          hint="One tag per line. Shown on computer only."
+        />
+      </div>
+    </>
   );
 }
 
@@ -711,15 +1030,18 @@ function FaqEditor({
   title,
   items,
   onChange,
+  bare,
 }: {
   title: string;
   items: SiteFaq[];
   onChange: (v: SiteFaq[]) => void;
+  bare?: boolean;
 }) {
+  const Wrap = bare ? Bare : ACard;
   return (
-    <ACard>
-      <h2 className="font-display text-xl font-semibold text-slate-900">{title}</h2>
-      <ul className="mt-5 space-y-3">
+    <Wrap>
+      {!bare && <h2 className="font-display text-xl font-semibold text-slate-900">{title}</h2>}
+      <ul className={bare ? "space-y-3" : "mt-5 space-y-3"}>
         {items.map((f, i) => (
           <Row
             key={f.id}
@@ -759,18 +1081,16 @@ function FaqEditor({
       >
         <Plus className="h-4 w-4" /> Add question
       </button>
-    </ACard>
+    </Wrap>
   );
 }
 
-function WhyTab({ d, set }: TabProps) {
+function WhyBody({ d, set }: TabProps) {
   const rows = d.compare;
   return (
-    <ACard>
-      <h2 className="font-display text-xl font-semibold text-slate-900">
-        Why Scale Flow — comparison rows
-      </h2>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+    <>
+      <p className="mb-2 text-sm font-semibold text-[#1B1712]">Comparison rows</p>
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {rows.map((r, i) => {
           const patch = (p: Partial<typeof r>) =>
             set(
@@ -826,19 +1146,18 @@ function WhyTab({ d, set }: TabProps) {
       >
         <Plus className="h-4 w-4" /> Add row
       </button>
-    </ACard>
+    </>
   );
 }
 
-function ProcessTab({ d, set }: TabProps) {
+function ProcessBody({ d, set }: TabProps) {
   const steps = d.process;
   return (
-    <ACard>
-      <h2 className="font-display text-xl font-semibold text-slate-900">How we work — steps</h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Shown on the homepage and About page. Best with 4 steps.
+    <>
+      <p className="mb-2 text-sm font-semibold text-[#1B1712]">
+        Steps <span className="font-normal text-slate-500">(also shown on the About page)</span>
       </p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {steps.map((st, i) => {
           const patch = (p: Partial<typeof st>) =>
             set(
@@ -908,7 +1227,7 @@ function ProcessTab({ d, set }: TabProps) {
           <Plus className="h-4 w-4" /> Add step
         </button>
       )}
-    </ACard>
+    </>
   );
 }
 
@@ -1019,61 +1338,12 @@ function HeadingCard({
   );
 }
 
-const SECTION_LABELS: { key: SiteSectionKey; label: string; hasSub: boolean }[] = [
-  { key: "work", label: "Selected work", hasSub: false },
-  { key: "industries", label: "Industries (What we build)", hasSub: true },
-  { key: "process", label: "How we work", hasSub: true },
-  { key: "reviews", label: "Reviews", hasSub: false },
-  { key: "pricing", label: "Pricing", hasSub: true },
-  { key: "why", label: "Why Scale Flow", hasSub: true },
-  { key: "faq", label: "FAQ", hasSub: true },
-];
-
-function HeadingsCard({ d, set }: TabProps) {
-  const patch = (k: SiteSectionKey, v: Partial<SiteHeading>) =>
-    set("sections", { ...d.sections, [k]: { ...d.sections[k], ...v } });
-  return (
-    <ACard>
-      <CardHead
-        title="Section headings"
-        where="The big heading (and the line under it) of each homepage section, top to bottom."
-      />
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-        {SECTION_LABELS.map(({ key, label, hasSub }) => (
-          <li key={key} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-            <input
-              className={aInput}
-              value={d.sections[key].title}
-              aria-label={`${label} heading`}
-              onChange={(e) => patch(key, { title: e.target.value })}
-            />
-            {hasSub && (
-              <textarea
-                rows={2}
-                className={aInput}
-                value={d.sections[key].sub}
-                aria-label={`${label} line under heading`}
-                placeholder="Line under the heading"
-                onChange={(e) => patch(key, { sub: e.target.value })}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-    </ACard>
-  );
-}
-
-function IndustriesCard({ d, set }: TabProps) {
+function IndustriesBody({ d, set }: TabProps) {
   const { categories } = useDB();
   const list = d.industries;
   return (
-    <ACard>
-      <CardHead
-        title="Industries & tags"
-        where="“Built for your industry” cards (each opens the Work page filtered to a category), plus the small tags under the numbers bar."
-      />
+    <>
+      <p className="mb-2 text-sm font-semibold text-[#1B1712]">Industry cards</p>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {list.map((ind, i) => {
           const patch = (p: Partial<typeof ind>) =>
@@ -1147,21 +1417,7 @@ function IndustriesCard({ d, set }: TabProps) {
       <p className="mt-2 text-xs text-slate-500">
         A card only shows when that category has at least one live project with a screenshot.
       </p>
-      <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2 xl:grid-cols-1">
-        <LinesField
-          label="“Built for” tags (under the numbers)"
-          value={d.builtFor}
-          onChange={(v) => set("builtFor", v)}
-          hint="One tag per line."
-        />
-        <LinesField
-          label="Scrolling words (under the project strip)"
-          value={d.stripWords}
-          onChange={(v) => set("stripWords", v)}
-          hint="One word or phrase per line."
-        />
-      </div>
-    </ACard>
+    </>
   );
 }
 
@@ -1527,9 +1783,10 @@ function TermsTab({ d, set }: TabProps) {
 
 /* ---------- Hero slideshow websites ---------- */
 
-function HeroSlidesCard({ d, set }: TabProps) {
+function HeroSlidesBody({ d, set }: TabProps) {
   const { projects, categories } = useDB();
-  const [picking, setPicking] = useState(false);
+  /** null = picker closed, "add" = adding a new one, number = replacing that slot. */
+  const [picking, setPicking] = useState<null | "add" | number>(null);
   const [q, setQ] = useState("");
   const slides = d.heroSlides;
   const manual = slides.length > 0;
@@ -1541,6 +1798,26 @@ function HeroSlidesCard({ d, set }: TabProps) {
   const auto = autoHeroSlides(projects, categories);
   const shown = manual ? slides : auto;
   const setSlides = (v: typeof slides) => set("heroSlides", v.slice(0, HERO_MAX));
+  const replacing = typeof picking === "number" ? slides[picking] : undefined;
+  const openPicker = (v: "add" | number) => {
+    setQ("");
+    setPicking((cur) => (cur === v ? null : v));
+    window.setTimeout(
+      () =>
+        document
+          .getElementById("hero-picker")
+          ?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      50,
+    );
+  };
+  const choose = (projectId: string) => {
+    if (typeof picking === "number") {
+      setSlides(slides.map((x, j) => (j === picking ? { projectId, label: "" } : x)));
+    } else {
+      setSlides([...slides, { projectId, label: "" }]);
+    }
+    setPicking(null);
+  };
   const options = live.filter(
     (p) =>
       !slides.some((s) => s.projectId === p.id) &&
@@ -1548,12 +1825,7 @@ function HeroSlidesCard({ d, set }: TabProps) {
   );
 
   return (
-    <ACard>
-      <CardHead
-        title="Hero websites (slideshow)"
-        where="The websites that slide by at the top of your homepage, with the little buttons under them."
-      />
-
+    <>
       {/* mode */}
       <div className="grid gap-2 sm:grid-cols-2">
         {[
@@ -1571,7 +1843,7 @@ function HeroSlidesCard({ d, set }: TabProps) {
                 )
                   return;
                 setSlides([]);
-                setPicking(false);
+                setPicking(null);
               } else if (!manual) {
                 setSlides(auto.slice(0, HERO_MAX));
               }
@@ -1608,17 +1880,40 @@ function HeroSlidesCard({ d, set }: TabProps) {
           return (
             <li
               key={s.projectId}
-              className="flex items-center gap-3 rounded-2xl border border-[#ECE6DC] bg-white p-2.5"
+              className={cn(
+                "flex flex-wrap items-center gap-3 rounded-2xl border bg-white p-2.5 sm:flex-nowrap",
+                picking === i ? "border-[#A0702F] ring-2 ring-[#A0702F]/20" : "border-[#ECE6DC]",
+              )}
             >
               <span className="w-5 shrink-0 text-center text-xs font-bold text-[#9A8F80]">
                 {i + 1}
               </span>
-              <img
-                src={p.coverImage}
-                alt=""
-                className="h-12 w-20 shrink-0 rounded-lg object-cover object-top"
-                loading="lazy"
-              />
+              {manual ? (
+                <button
+                  type="button"
+                  onClick={() => openPicker(i)}
+                  className="group relative shrink-0 overflow-hidden rounded-lg"
+                  aria-label={`Change ${p.title} to another website`}
+                  title="Change to another website"
+                >
+                  <img
+                    src={p.coverImage}
+                    alt=""
+                    className="h-12 w-20 object-cover object-top"
+                    loading="lazy"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[11px] font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    Change
+                  </span>
+                </button>
+              ) : (
+                <img
+                  src={p.coverImage}
+                  alt=""
+                  className="h-12 w-20 shrink-0 rounded-lg object-cover object-top"
+                  loading="lazy"
+                />
+              )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[#1B1712]">{p.title}</p>
                 {manual ? (
@@ -1643,7 +1938,18 @@ function HeroSlidesCard({ d, set }: TabProps) {
                 )}
               </div>
               {manual && (
-                <span className="flex shrink-0 gap-1">
+                <span className="ml-auto flex shrink-0 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openPicker(i)}
+                    className={cn(
+                      aBtnGhost,
+                      "!px-2.5 !py-1.5 !text-xs",
+                      picking === i && "!border-[#A0702F] !bg-[#FBF5EA]",
+                    )}
+                  >
+                    <Replace className="h-3.5 w-3.5" /> Change
+                  </button>
                   <OrderButtons
                     onMove={(dir) => setSlides(move(slides, i, dir))}
                     first={i === 0}
@@ -1669,20 +1975,33 @@ function HeroSlidesCard({ d, set }: TabProps) {
       {manual && (
         <>
           {slides.length < HERO_MAX ? (
-            <button
-              type="button"
-              className={aBtnGhost + " mt-3"}
-              onClick={() => setPicking((o) => !o)}
-            >
-              <Plus className="h-4 w-4" /> {picking ? "Close" : "Add a website"}
+            <button type="button" className={aBtnGhost + " mt-3"} onClick={() => openPicker("add")}>
+              <Plus className="h-4 w-4" /> {picking === "add" ? "Close" : "Add a website"}
             </button>
           ) : (
             <p className="mt-3 text-sm text-[#7A7064]">
-              That's the maximum of {HERO_MAX}. Remove one to add another.
+              All {HERO_MAX} places are full. Press <b>Change</b> on a website to swap it.
             </p>
           )}
-          {picking && slides.length < HERO_MAX && (
-            <div className="mt-3 rounded-2xl border border-[#ECE6DC] bg-[#FBF8F3] p-3">
+          {picking !== null && (
+            <div
+              id="hero-picker"
+              className="mt-3 scroll-mt-28 rounded-2xl border-2 border-[#A0702F] bg-[#FBF8F3] p-3"
+            >
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-[#1B1712]">
+                  {replacing
+                    ? `Pick a website to show instead of “${byId(replacing.projectId)?.title ?? ""}”`
+                    : "Pick a website to add"}
+                </p>
+                <button
+                  type="button"
+                  className={aBtnGhost + " !px-2.5 !py-1 !text-xs"}
+                  onClick={() => setPicking(null)}
+                >
+                  Cancel
+                </button>
+              </div>
               <input
                 className={aInput}
                 placeholder="Search your projects…"
@@ -1695,10 +2014,7 @@ function HeroSlidesCard({ d, set }: TabProps) {
                   <li key={p.id}>
                     <button
                       type="button"
-                      onClick={() => {
-                        setSlides([...slides, { projectId: p.id, label: "" }]);
-                        if (slides.length + 1 >= HERO_MAX) setPicking(false);
-                      }}
+                      onClick={() => choose(p.id)}
                       className="group w-full overflow-hidden rounded-xl border border-[#ECE6DC] bg-white text-left transition hover:border-[#A0702F]"
                     >
                       <img
@@ -1718,7 +2034,9 @@ function HeroSlidesCard({ d, set }: TabProps) {
                 ))}
                 {options.length === 0 && (
                   <li className="col-span-full py-6 text-center text-sm text-[#7A7064]">
-                    No more websites to add.
+                    {q
+                      ? "No website matches that search."
+                      : "Every website is already in the list."}
                   </li>
                 )}
               </ul>
@@ -1730,6 +2048,6 @@ function HeroSlidesCard({ d, set }: TabProps) {
         Only live projects with a screenshot can be shown. Button names: up to {HERO_LABEL_MAX}{" "}
         letters; leave empty to use the category name.
       </p>
-    </ACard>
+    </>
   );
 }

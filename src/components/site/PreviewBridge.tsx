@@ -20,7 +20,48 @@ export function inAdminPreview(): boolean {
 }
 
 type Msg =
-  { type: "sf-preview-data"; data: Partial<DB> } | { type: "sf-preview-scroll"; selector: string };
+  | { type: "sf-preview-data"; data: Partial<DB> }
+  | { type: "sf-preview-scroll"; selector: string; label?: string };
+
+let marked: HTMLElement | null = null;
+
+/** Outlines the section being edited and shows a small "Editing: …" pill. */
+function mark(el: HTMLElement | null, label?: string) {
+  if (marked && marked !== el) {
+    marked.style.outline = "";
+    marked.style.outlineOffset = "";
+  }
+  marked = el;
+  let pill = document.getElementById("sf-edit-pill");
+  if (!el || !label) {
+    pill?.remove();
+    return;
+  }
+  el.style.outline = "3px dashed #C8963E";
+  el.style.outlineOffset = "-6px";
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "sf-edit-pill";
+    pill.setAttribute("aria-hidden", "true");
+    Object.assign(pill.style, {
+      position: "fixed",
+      left: "50%",
+      bottom: "18px",
+      transform: "translateX(-50%)",
+      zIndex: "2147483000",
+      background: "#1B1712",
+      color: "#F5E6C8",
+      font: `600 ${window.innerWidth > 700 ? 24 : 15}px/1.2 system-ui, sans-serif`,
+      padding: window.innerWidth > 700 ? "16px 28px" : "10px 16px",
+      borderRadius: "999px",
+      boxShadow: "0 8px 30px rgba(0,0,0,.35)",
+      pointerEvents: "none",
+      whiteSpace: "nowrap",
+    });
+    document.body.appendChild(pill);
+  }
+  pill.textContent = `✏️ You are editing: ${label}`;
+}
 
 /**
  * Receives the unsaved draft from the admin editor (same origin only) and shows it.
@@ -35,9 +76,10 @@ export function PreviewBridge() {
       if (e.origin !== window.location.origin || !e.data || typeof e.data !== "object") return;
       if (e.data.type === "sf-preview-data") setPreviewState(e.data.data);
       if (e.data.type === "sf-preview-scroll") {
-        const el = document.querySelector(e.data.selector);
+        const el = document.querySelector<HTMLElement>(e.data.selector);
+        mark(el, e.data.label);
         if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY - 90;
+          const top = el.getBoundingClientRect().top + window.scrollY - 110;
           window.scrollTo({ top, behavior: "smooth" });
         }
       }

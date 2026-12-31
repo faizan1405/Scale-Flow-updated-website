@@ -123,6 +123,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
   const hero = site.hero;
   return (
     <section
+      data-sf="hero"
       className="surface-light relative overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-14 md:pt-36"
       aria-labelledby="hero-title"
     >
@@ -132,7 +133,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-midnight"
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="min-w-0 lg:col-span-6">
+        <div data-sf="heroText" className="min-w-0 lg:col-span-6">
           <div
             data-hero-label
             className="mb-7 inline-flex flex-wrap items-center gap-1 rounded-full border border-ivory/10 bg-white/80 p-1 pr-4 text-xs font-medium text-ivory/70 shadow-[var(--shadow-soft)] backdrop-blur"
@@ -191,7 +192,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             ))}
           </ul>
         </div>
-        <div className="relative min-w-0 lg:col-span-6">
+        <div data-sf="heroSlides" className="relative min-w-0 lg:col-span-6">
           <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
           <div
             aria-hidden
@@ -304,7 +305,12 @@ function ProofBar() {
     label: st.label,
   }));
   return (
-    <section ref={ref} className="px-5 pb-12 md:px-12 md:pb-16" aria-label="Scale Flow in numbers">
+    <section
+      ref={ref}
+      data-sf="numbers"
+      className="px-5 pb-12 md:px-12 md:pb-16"
+      aria-label="Scale Flow in numbers"
+    >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         {stats.map(({ icon: Icon, num, label }) => (
           <div key={label} data-reveal className="card-soft relative overflow-hidden p-5 md:p-6">
@@ -364,6 +370,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
   if (shots.length < 6) return null;
   return (
     <section
+      data-sf="strip"
       aria-label="Recent projects"
       className="relative space-y-6 overflow-hidden py-10 md:py-14"
     >
@@ -433,6 +440,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
     <section
       ref={ref}
       id="work"
+      data-sf="work"
       className="scroll-mt-24 px-5 py-10 md:px-12 md:py-16"
       aria-labelledby="selected-title"
     >
@@ -584,7 +592,12 @@ function Industries({ projects }: { projects: Project[] }) {
     .filter((c) => c.count > 0 && c.cover && c.slug);
   if (!cards.length) return null;
   return (
-    <section ref={ref} className="surface-dark py-10 md:py-16" aria-labelledby="ind-title">
+    <section
+      ref={ref}
+      data-sf="industries"
+      className="surface-dark py-10 md:py-16"
+      aria-labelledby="ind-title"
+    >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         <SectionHead
           n="(03) — What we build"
@@ -646,7 +659,7 @@ function Process() {
   const ref = useReveal<HTMLElement>();
   const { site } = useDB();
   return (
-    <section ref={ref} className="section-pad" aria-labelledby="process-title">
+    <section ref={ref} data-sf="process" className="section-pad" aria-labelledby="process-title">
       <div className="mx-auto max-w-5xl">
         <SectionHead
           n="(04) — How we work"
@@ -687,7 +700,12 @@ function HomeTestimonials() {
     "oklch(0.5 0.09 280)",
   ];
   return (
-    <section ref={ref} className="surface-dark section-pad" aria-labelledby="reviews-title">
+    <section
+      ref={ref}
+      data-sf="reviews"
+      className="surface-dark section-pad"
+      aria-labelledby="reviews-title"
+    >
       <div className="mx-auto max-w-7xl">
         <SectionHead n="(05) — Reviews" id="reviews-title" title={site.sections.reviews.title} />
         {/* rating banner */}
@@ -787,6 +805,7 @@ function Pricing() {
     <section
       ref={ref}
       id="pricing"
+      data-sf="pricing"
       className="scroll-mt-24 section-pad"
       aria-labelledby="pricing-title"
     >
@@ -818,7 +837,7 @@ function WhyUs() {
   const { site } = useDB();
   const COMPARE = site.compare;
   return (
-    <section ref={ref} className="section-pad" aria-labelledby="why-title">
+    <section ref={ref} data-sf="why" className="section-pad" aria-labelledby="why-title">
       <div className="mx-auto max-w-5xl">
         <SectionHead
           n="(07) — Why Scale Flow"
@@ -906,6 +925,7 @@ function FaqSection() {
   return (
     <section
       ref={ref}
+      data-sf="faq"
       className="surface-light px-5 py-10 md:px-12 md:py-16"
       aria-labelledby="faq-title"
     >
