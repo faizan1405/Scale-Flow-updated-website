@@ -373,9 +373,10 @@ function Builder() {
               {step === 0 && (
                 <fieldset>
                   <legend className="font-display mb-5 t-h3">What are you trying to build?</legend>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    {packages.map((p, i) => {
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {packages.map((p) => {
                       const on = p.id === pkgId;
+                      const I = PKG_ICONS[p.id] ?? LayoutTemplate;
                       return (
                         <button
                           key={p.id}
@@ -383,47 +384,49 @@ function Builder() {
                           onClick={() => {
                             setPkgId(p.id);
                             setSelected([]);
+                            // Move on automatically: one tap = next step.
+                            window.setTimeout(() => go(1), 280);
                           }}
                           aria-pressed={on}
                           className={cn(
-                            "select-card group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 md:p-6",
+                            "select-card flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all duration-200",
                             on
-                              ? "border-gold bg-card shadow-deep"
-                              : "border-ivory/10 bg-card shadow-[var(--shadow-soft)] hover:-translate-y-1 hover:border-ivory/35 hover:shadow-deep",
+                              ? "border-gold bg-gold/[0.06]"
+                              : "border-ivory/10 bg-card hover:-translate-y-0.5 hover:border-ivory/30 hover:shadow-[var(--shadow-soft)]",
                           )}
                         >
                           <span
                             className={cn(
-                              "flex h-11 w-11 items-center justify-center rounded-xl transition-colors",
+                              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors",
                               on ? "bg-gold text-white" : "bg-gold/10 text-gold",
                             )}
                           >
-                            {(() => {
-                              const I = PKG_ICONS[p.id] ?? LayoutTemplate;
-                              return <I className="h-5 w-5" />;
-                            })()}
+                            <I className="h-5 w-5" />
                           </span>
-                          <span
-                            className={cn(
-                              "select-card absolute right-5 top-5 flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-500",
-                              on
-                                ? "scale-100 border-gold bg-gold text-midnight"
-                                : "border-ivory/25",
-                            )}
-                          >
-                            {on && <Check className="h-4 w-4" />}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[15px] font-semibold leading-tight">
+                              {p.name}
+                            </span>
+                            <span className="mt-0.5 block truncate text-xs text-ivory/55">
+                              {p.tagline}
+                            </span>
                           </span>
-                          <span className="font-display mt-5 block text-xl md:text-2xl">
-                            {p.name}
+                          <span className="shrink-0 text-right">
+                            <span className="block text-[10px] font-semibold uppercase tracking-wider text-ivory/45">
+                              {p.price !== null ? "From" : "Price"}
+                            </span>
+                            <span className="block text-sm font-bold text-gold">
+                              {p.price !== null ? formatINR(p.price) : "Custom"}
+                            </span>
                           </span>
-                          <span className="mt-2 block text-sm text-ivory/60">{p.tagline}</span>
-                          <span className="mt-4 inline-flex rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold text-gold">
-                            {p.price !== null ? `From ${formatINR(p.price)}` : "Custom quotation"}
-                          </span>
+                          <ArrowRight className="h-4 w-4 shrink-0 text-ivory/30" />
                         </button>
                       );
                     })}
                   </div>
+                  <p className="mt-3 text-xs text-ivory/50">
+                    Tap one — we'll move you to the next step.
+                  </p>
                 </fieldset>
               )}
 
@@ -469,7 +472,7 @@ function Builder() {
               )}
 
               {step === 2 && pkg && (
-                <div className="space-y-12">
+                <div className="space-y-8">
                   {included.length > 0 && (
                     <section aria-labelledby="inc">
                       <h2 id="inc" className="label-mono mb-4 text-grey">
@@ -489,12 +492,11 @@ function Builder() {
                     </section>
                   )}
                   <fieldset>
-                    <legend className="font-display mb-3 t-h3">Choose your functionality</legend>
-                    <p className="mb-6 text-sm text-ivory/55">
-                      Everything here is optional and starts unselected. Included benefits above are
-                      never charged twice.
+                    <legend className="font-display mb-1 t-h3">Add features</legend>
+                    <p className="mb-4 text-sm text-ivory/55">
+                      Optional. Tap to add or remove — your price updates instantly.
                     </p>
-                    <ul className="grid gap-4 sm:grid-cols-2">
+                    <ul className="grid gap-2.5 sm:grid-cols-2">
                       {optional.map((f) => {
                         const on = selected.includes(f.id);
                         const rec = suggested.has(f.id);
@@ -503,36 +505,40 @@ function Builder() {
                             <button
                               aria-pressed={on}
                               onClick={() => setSelected((s) => toggle(s, f.id))}
+                              title={f.description}
                               className={cn(
-                                "select-card group flex h-full w-full flex-col gap-4 rounded-2xl border p-5 text-left transition-all duration-500 md:p-6",
+                                "select-card flex h-full w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors duration-200",
                                 on
-                                  ? "border-gold bg-card shadow-deep"
-                                  : "border-ivory/10 bg-card shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:border-ivory/35",
+                                  ? "border-gold bg-gold/[0.06]"
+                                  : "border-ivory/10 bg-card hover:border-ivory/30",
                               )}
                             >
-                              <span className="flex items-start justify-between gap-3">
-                                <span
-                                  className={cn(
-                                    "select-card mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
-                                    on ? "border-gold bg-gold text-midnight" : "border-ivory/30",
-                                  )}
-                                >
-                                  {on && <Check className="h-3.5 w-3.5" />}
-                                </span>
-                                {rec && (
-                                  <span className="label-mono flex items-center gap-1 text-gold">
-                                    <Sparkles className="h-3 w-3" /> Fits your goals
-                                  </span>
+                              <span
+                                className={cn(
+                                  "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors",
+                                  on
+                                    ? "border-gold bg-gold text-white"
+                                    : "border-ivory/30 bg-white",
                                 )}
+                              >
+                                {on && <Check className="h-3.5 w-3.5" />}
                               </span>
-                              <span className="font-display block text-xl md:text-2xl">
-                                {f.name}
+                              <span className="min-w-0 flex-1">
+                                <span className="flex items-center gap-2 text-sm font-semibold">
+                                  <span className="truncate">{f.name}</span>
+                                  {rec && (
+                                    <Sparkles
+                                      className="h-3.5 w-3.5 shrink-0 text-gold"
+                                      aria-label="Fits your goals"
+                                    />
+                                  )}
+                                </span>
+                                <span className="block truncate text-xs text-ivory/50">
+                                  {f.description}
+                                </span>
                               </span>
-                              <span className="block flex-1 text-sm leading-relaxed text-ivory/60">
-                                {f.description}
-                              </span>
-                              <span className="text-sm font-semibold text-gold">
-                                {f.price !== null ? `+ ${formatINR(f.price)}` : "Custom quotation"}
+                              <span className="shrink-0 text-xs font-bold text-gold">
+                                {f.price !== null ? `+${formatINR(f.price)}` : "Custom"}
                               </span>
                             </button>
                           </li>
