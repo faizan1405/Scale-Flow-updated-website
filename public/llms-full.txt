@@ -18,7 +18,7 @@ Scale Flow is an independent web design and full-stack development studio headqu
 
 - [Homepage](https://www.joinscaleflow.in/)
 - [Portfolio & Case Studies](https://www.joinscaleflow.in/work)
-- [Website Cost Calculator & Quote Builder](https://www.joinscaleflow.in/build-your-website)
+- [Pricing](https://www.joinscaleflow.in/#pricing)
 - [Video Walkthroughs (Motion Vault)](https://www.joinscaleflow.in/videos)
 - [Client Testimonials](https://www.joinscaleflow.in/testimonials)
 - [Blog & Insights](https://www.joinscaleflow.in/blog)
@@ -37,7 +37,7 @@ Scale Flow is an independent web design and full-stack development studio headqu
 
 ## Service Packages & Pricing (INR)
 
-All packages can be customized with individual functional add-ons in the [Website Cost Calculator](https://www.joinscaleflow.in/build-your-website):
+All packages can be customized with individual functional add-ons — share requirements on WhatsApp (+91 98737 21207) for a quote; see [Pricing](https://www.joinscaleflow.in/#pricing):
 - **Basic / Business Pro / Portfolio Website**: Starting at ₹15,000
 - **E-Commerce Storefront**: Starting at ₹30,000
 - **3D Interactive Website**: Starting at ₹40,000

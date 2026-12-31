@@ -352,13 +352,6 @@ function Detail({
                 Visit Live Website <ArrowUpRight className="h-4 w-4" />
               </a>
             )}
-            <Link
-              to="/build-your-website"
-              search={{ ref: p.slug }}
-              className={btnPrimary + " btn-sheen"}
-            >
-              <SlideLabel>I Want a Website Like This</SlideLabel> <ArrowRight className="h-4 w-4" />
-            </Link>
             <WhatsAppLink
               message={`Hi Scale Flow, I like ${p.title} and want something similar.`}
               className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-sm font-semibold text-midnight"

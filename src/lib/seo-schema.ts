@@ -167,24 +167,6 @@ export const WEBSITE_SCHEMA = {
   inLanguage: "en-IN",
 };
 
-export const CALCULATOR_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "Scale Flow Website Cost Calculator India",
-  url: `${BASE_URL}/build-your-website`,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "All modern web browsers",
-  browserRequirements: "Requires JavaScript",
-  inLanguage: "en-IN",
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "INR",
-  },
-  description:
-    "Interactive website cost calculator for Indian businesses, startups, and founders. Calculate transparent website design and development prices in INR (₹) in under 2 minutes.",
-};
-
 export const HOMEPAGE_FAQS = [
   {
     question: "Who is the best website developer in Delhi for startups and businesses?",

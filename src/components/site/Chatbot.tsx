@@ -98,7 +98,7 @@ export function Chatbot() {
       return {
         text: `Here is our transparent pricing across the website:\n\n• Basic Website, Business Pro, or Portfolio Website: starts from ₹15,000\n• E-commerce Website: starts from ₹30,000\n• 3D Interactive Website: starts from ₹40,000\n• Custom Code / Custom Website: You can talk to us on WhatsApp and share your requirements.\n\nAll pricing is transparent with zero hidden fees. You can also calculate your custom estimate in our online quotation tool!`,
         actions: [
-          { label: "Calculate Instant Quotation", href: "/build-your-website" },
+          { label: "Calculate Instant Quotation", href: "/#pricing" },
           {
             label: "Talk to Us on WhatsApp",
             isWhatsApp: true,
@@ -145,7 +145,7 @@ export function Chatbot() {
         text: "Our core services & tech stack:\n\n• High-Converting React / Vite Websites\n• 3D Product Showcases & Interactive Storytelling\n• Custom E-Commerce & Catalogue Stores\n• Admin CMS & Client Portals\n• Guaranteed 100/100 Google Core Web Vitals & Technical SEO\n\nEvery project is built clean without heavy bloat.",
         actions: [
           { label: "Browse Portfolio", href: "/work" },
-          { label: "Build Your Website", href: "/build-your-website" },
+          { label: "Build Your Website", href: "/#pricing" },
           {
             label: "Chat on WhatsApp",
             isWhatsApp: true,
@@ -173,7 +173,7 @@ export function Chatbot() {
             isWhatsApp: true,
             prefill: "Hi Scale Flow, I have a specific project deadline I'd like to discuss.",
           },
-          { label: "View Pricing & Scope", href: "/build-your-website" },
+          { label: "View Pricing & Scope", href: "/#pricing" },
         ],
       };
     }
@@ -258,7 +258,7 @@ export function Chatbot() {
           isWhatsApp: true,
           prefill: `Hi Scale Flow, I have a question: "${query}"`,
         },
-        { label: "Instant Price Estimator", href: "/build-your-website" },
+        { label: "Instant Price Estimator", href: "/#pricing" },
       ],
     };
   };

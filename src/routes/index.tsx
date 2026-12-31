@@ -25,7 +25,7 @@ import { ProcessStack } from "@/components/site/ProcessStack";
 import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
 import { SlideLabel, btnGhost, btnLarge, btnPrimary } from "@/components/site/Magnetic";
-import { WhatsAppLink } from "@/components/site/WhatsApp";
+import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { prefersReducedMotion, useReveal } from "@/lib/motion";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
@@ -198,9 +198,13 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             has shipped 250+ websites for brands across India.
           </p>
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link data-hero-cta to="/build-your-website" className={btnLarge}>
-              <SlideLabel>Get Free Estimate</SlideLabel> <ArrowRight className="h-5 w-5" />
-            </Link>
+            <WhatsAppLink
+              source="hero_cta"
+              message="Hi Scale Flow, I want a website for my business. Please share details."
+              className={btnLarge + " !bg-[linear-gradient(135deg,#25D366,#128C7E)] !text-white"}
+            >
+              <WhatsAppIcon className="h-5 w-5" /> <SlideLabel>Chat on WhatsApp</SlideLabel>
+            </WhatsAppLink>
             <a
               data-hero-cta
               href="#work"
@@ -214,7 +218,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             data-hero-meta
             className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ivory/70 sm:flex"
           >
-            {["Free estimate in 2 minutes", "No obligation", "Reply on WhatsApp"].map((t) => (
+            {["Clear starting prices", "No obligation", "Quick reply on WhatsApp"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-gold" /> {t}
               </li>
@@ -845,7 +849,13 @@ function HomeTestimonials() {
 }
 
 /* 06 — PRICING: 3 packages from the quote data (prices stay in the admin-managed packages) */
-const PRICING: { id: string; label: string; popular?: boolean; points: string[] }[] = [
+const PRICING: {
+  id: string;
+  label: string;
+  popular?: boolean;
+  custom?: boolean;
+  points: string[];
+}[] = [
   {
     id: "business",
     label: "Business",
@@ -877,6 +887,17 @@ const PRICING: { id: string; label: string; popular?: boolean; points: string[] 
       "Fast loading on mobile",
     ],
   },
+  {
+    id: "custom-card",
+    label: "Fully Customized",
+    custom: true,
+    points: [
+      "Built around your exact idea",
+      "Custom features, dashboards, logins",
+      "Any integration you need",
+      "Tell us on WhatsApp, get a quote",
+    ],
+  },
 ];
 function Pricing() {
   const { packages, features } = useDB();
@@ -894,10 +915,10 @@ function Pricing() {
           n="(06) — Pricing"
           id="pricing-title"
           title="Clear prices. No surprises."
-          sub="Pick a starting point. Your free estimate shows the exact price for what you need."
+          sub="Pick a starting point, then message us on WhatsApp. We reply with your exact price."
           center
         />
-        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden">
           {PRICING.map((c) => {
             const pkg = packages.find((p) => p.id === c.id);
             if (pkg && !pkg.enabled) return null;
@@ -917,11 +938,13 @@ function Pricing() {
                   </span>
                 )}
                 <h3 className="font-display text-2xl">{c.label}</h3>
-                <p className="mt-5 text-sm text-ivory/55">Starting from</p>
-                <p className="font-display mt-1 text-[2.6rem] leading-none">
-                  {pkg?.price != null ? formatINR(pkg.price) : "Custom"}
+                <p className="mt-5 text-sm text-ivory/55">{c.custom ? "Price" : "Starting from"}</p>
+                <p className="font-display mt-1 text-[2.4rem] leading-none">
+                  {c.custom ? "Custom quote" : pkg?.price != null ? formatINR(pkg.price) : "Custom"}
                 </p>
-                <p className="mt-1 text-xs text-grey">+ 18% GST</p>
+                <p className="mt-1 text-xs text-grey">
+                  {c.custom ? "Based on your requirements" : "+ 18% GST"}
+                </p>
                 <ul className="mt-7 flex-1 space-y-3 text-sm">
                   {c.points.map((pt) => (
                     <li key={pt} className="flex items-start gap-2.5">
@@ -933,12 +956,23 @@ function Pricing() {
                     support
                   </li>
                 </ul>
-                <Link
-                  to="/build-your-website"
-                  className={cn(c.popular ? btnPrimary : btnGhost, "mt-8 w-full")}
+                <WhatsAppLink
+                  source={`pricing_${c.id}`}
+                  message={
+                    c.custom
+                      ? "Hi Scale Flow, I want a fully customized website. Here is my requirement:"
+                      : `Hi Scale Flow, I'm interested in the ${c.label} website (starting ${pkg?.price != null ? formatINR(pkg.price) : ""}). Please share details.`
+                  }
+                  className={cn(
+                    "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition",
+                    c.popular || c.custom
+                      ? "bg-[linear-gradient(135deg,#25D366,#128C7E)] text-white shadow-[0_12px_28px_-12px_rgba(18,140,126,0.9)] hover:brightness-105"
+                      : "border border-[#25D366]/40 bg-white text-[#128C7E] hover:bg-[#25D366] hover:text-white",
+                  )}
                 >
-                  Get estimate <ArrowRight className="h-4 w-4" />
-                </Link>
+                  <WhatsAppIcon className="h-4 w-4" />
+                  {c.custom ? "Send your requirement" : "Enquire on WhatsApp"}
+                </WhatsAppLink>
               </div>
             );
           })}
@@ -953,15 +987,6 @@ function Pricing() {
               <strong className="text-ivory">+{formatINR(admin.price)}</strong> with any package.
             </p>
           )}
-          <p>
-            Custom project?{" "}
-            <WhatsAppLink
-              message="Hi Scale Flow, I have a custom website project."
-              className="font-semibold text-gold underline-offset-4 hover:underline"
-            >
-              Talk to us on WhatsApp
-            </WhatsAppLink>
-          </p>
           <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">
             Terms &amp; Conditions apply
           </Link>

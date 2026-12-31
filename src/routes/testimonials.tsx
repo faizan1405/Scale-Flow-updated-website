@@ -1,3 +1,4 @@
+import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { ArrowRight, ArrowUpRight, Globe, Quote, Search, ShieldCheck, Star, X } from "lucide-react";
@@ -334,9 +335,13 @@ function TestimonialsPage() {
                 <Link to="/work" className={btnPrimary}>
                   Explore Client Work <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/build-your-website" className={btnGhost}>
-                  Build Your Website
-                </Link>
+                <WhatsAppLink
+                  source="testimonials_cta"
+                  message="Hi Scale Flow, I want a website developed."
+                  className={btnGhost}
+                >
+                  <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
+                </WhatsAppLink>
               </div>
             </div>
           </section>

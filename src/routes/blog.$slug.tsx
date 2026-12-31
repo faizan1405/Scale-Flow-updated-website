@@ -228,12 +228,12 @@ function BlogArticlePage() {
             Want a fast, custom-engineered website for your brand?
           </h2>
           <p className="mt-2 text-sm text-ivory/70">
-            Get an instant transparent estimate in INR or speak directly with our New Delhi studio.
+            See transparent INR pricing or speak directly with our New Delhi studio.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link to="/build-your-website" className={btnPrimary}>
-              Build Your Website <ArrowRight className="h-4 w-4" />
-            </Link>
+            <a href="/#pricing" className={btnPrimary}>
+              See pricing <ArrowRight className="h-4 w-4" />
+            </a>
             <WhatsAppLink
               message={`Hi Scale Flow, I just read "${post.title}" and want to discuss a website project.`}
               className="inline-flex items-center gap-2 rounded-full border border-ivory/25 px-6 py-3 text-sm font-medium text-ivory transition-colors hover:border-whatsapp hover:text-whatsapp"

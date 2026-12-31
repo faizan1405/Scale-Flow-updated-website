@@ -73,9 +73,6 @@ function Quotations() {
         desc="Set your website packages and optional add-ons shown on the Build Your Website calculator."
         action={
           <div className="flex flex-wrap gap-2">
-            <Link to="/build-your-website" className={aBtnGhost}>
-              <ExternalLink className="h-4 w-4" /> Preview calculator
-            </Link>
             {tab === "packages" ? (
               <button className={aBtn} onClick={() => setEditingPkg(blankPackage())}>
                 <Plus className="h-4 w-4" /> Add package

@@ -18,7 +18,6 @@ const GROUPS = [
   {
     title: "Get started",
     links: [
-      { to: "/build-your-website", label: "Free Estimate" },
       { to: "/", hash: "pricing", label: "Pricing" },
       { to: "/blog", label: "Blog & Insights" },
       { to: "/videos", label: "Motion Vault" },
@@ -58,16 +57,17 @@ export function Footer() {
             </h2>
           </div>
           <div className="relative flex flex-wrap gap-3 md:col-span-5 md:justify-end">
-            <Link
-              to="/build-your-website"
-              className="group inline-flex items-center gap-3 rounded-full bg-ivory px-7 py-4 text-sm font-semibold text-midnight transition-colors duration-300 hover:bg-gold hover:text-white"
+            <a
+              href="/#pricing"
+              className="group inline-flex items-center gap-3 rounded-full border border-ivory/20 bg-white px-7 py-4 text-sm font-semibold transition-colors duration-300 hover:border-gold hover:text-gold"
             >
-              Get Free Estimate{" "}
+              See pricing{" "}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
+            </a>
             <WhatsAppLink
+              source="footer_cta"
               message="Hi Scale Flow, I want a website developed."
-              className="inline-flex items-center gap-3 rounded-full border border-ivory/20 bg-white px-7 py-4 text-sm font-semibold transition-colors duration-300 hover:border-whatsapp hover:bg-whatsapp hover:text-white"
+              className="inline-flex items-center gap-3 rounded-full bg-[linear-gradient(135deg,#25D366,#128C7E)] px-7 py-4 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(18,140,126,0.9)] transition hover:brightness-105"
             >
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp us
             </WhatsAppLink>

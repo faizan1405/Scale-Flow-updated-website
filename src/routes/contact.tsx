@@ -280,12 +280,12 @@ function Contact() {
                     <Send className="h-4 w-4" />
                     {submitting ? "Sending..." : "Send brief"}
                   </button>
-                  <Link
-                    to="/build-your-website"
+                  <a
+                    href="/#pricing"
                     className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-gold hover:underline"
                   >
-                    Or get an instant price <ArrowUpRight className="h-4 w-4" />
-                  </Link>
+                    See our pricing <ArrowUpRight className="h-4 w-4" />
+                  </a>
                 </div>
               </form>
             )}

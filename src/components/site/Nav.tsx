@@ -156,12 +156,6 @@ export function Nav() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
-          <Link
-            to="/build-your-website"
-            className="hidden rounded-full px-4 py-2 text-sm font-medium text-ivory/75 transition-colors hover:text-gold md:inline-flex lg:hidden xl:inline-flex"
-          >
-            Get estimate
-          </Link>
           <WhatsAppLink
             message="Hi Scale Flow, I want a website developed."
             className="btn hidden !min-h-0 bg-[linear-gradient(135deg,#25D366,#128C7E)] px-5 py-2.5 text-sm text-white shadow-[0_10px_24px_-12px_rgba(18,140,126,0.9)] hover:brightness-105 sm:inline-flex"
@@ -190,10 +184,7 @@ export function Nav() {
         aria-hidden={!open}
       >
         <ul className="flex flex-col gap-1">
-          {[
-            ...links,
-            { to: "/build-your-website", label: "Get Free Estimate", n: "06" } as const,
-          ].map((l, i) => (
+          {links.map((l, i) => (
             <li
               key={l.label}
               className={cn(

@@ -203,9 +203,9 @@ function About() {
               </li>
             ))}
           </ul>
-          <Link data-reveal to="/build-your-website" className={btnGhost + " mt-10"}>
-            Or build a website estimate first
-          </Link>
+          <a data-reveal href="/#pricing" className={btnGhost + " mt-10"}>
+            See our pricing
+          </a>
         </section>
       </div>
     </main>
