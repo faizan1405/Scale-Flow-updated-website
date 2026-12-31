@@ -35,6 +35,38 @@ export function autoHeroSlides(projects: Project[], categories: Cat[]): SiteHero
 }
 
 /**
+ * A fresh random pick: one random live project per industry chip (so every button still
+ * matches its website), topped up with other random projects to {@link HERO_MAX}.
+ */
+export function randomHeroSlides(
+  projects: Project[],
+  categories: Cat[],
+  rand: () => number = Math.random,
+): SiteHeroSlide[] {
+  const withShots = projects.filter((p) => p.published && p.coverImage);
+  const catOf = (p: Project) => categories.find((c) => c.id === p.categoryId);
+  const pickOne = <T>(list: T[]) => list[Math.floor(rand() * list.length)];
+  const used = new Set<string>();
+  const out: SiteHeroSlide[] = [];
+  for (const ind of HERO_INDUSTRIES) {
+    const p = pickOne(
+      withShots.filter((x) => !used.has(x.id) && ind.slugs.includes(catOf(x)?.slug ?? "")),
+    );
+    if (p) {
+      used.add(p.id);
+      out.push({ projectId: p.id, label: ind.label });
+    }
+  }
+  while (out.length < HERO_MAX) {
+    const p = pickOne(withShots.filter((x) => !used.has(x.id)));
+    if (!p) break;
+    used.add(p.id);
+    out.push({ projectId: p.id, label: "" });
+  }
+  return out;
+}
+
+/**
  * Slides for the homepage hero. Order of priority:
  * 1. websites chosen in Admin → Homepage → Hero websites,
  * 2. the older Settings pick (heroProjectIds),

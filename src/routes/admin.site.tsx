@@ -7,6 +7,7 @@ import {
   EyeOff,
   Plus,
   Replace,
+  Shuffle,
   RotateCcw,
   Star,
   Trash2,
@@ -26,7 +27,7 @@ import {
   OrderButtons,
 } from "@/components/admin/kit";
 import { usePreview } from "@/components/admin/preview";
-import { autoHeroSlides, HERO_LABEL_MAX, HERO_MAX } from "@/lib/hero";
+import { autoHeroSlides, HERO_LABEL_MAX, HERO_MAX, randomHeroSlides } from "@/lib/hero";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 
@@ -1867,6 +1868,23 @@ function HeroSlidesBody({ d, set }: TabProps) {
             <span className="mt-1 block text-sm text-[#7A7064]">{m.d}</span>
           </button>
         ))}
+      </div>
+
+      {/* random */}
+      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-[#D9C9AF] bg-[#FBF8F3] p-3">
+        <button
+          type="button"
+          className={aBtn}
+          onClick={() => {
+            setPicking(null);
+            setSlides(randomHeroSlides(projects, categories));
+          }}
+        >
+          <Shuffle className="h-4 w-4" /> Pick random websites
+        </button>
+        <p className="min-w-[12rem] flex-1 text-xs leading-relaxed text-[#7A7064]">
+          Every click picks a new random set (one per industry). Press again until you like it.
+        </p>
       </div>
 
       {/* list */}
