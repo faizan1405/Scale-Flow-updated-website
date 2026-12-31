@@ -210,9 +210,16 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
             </a>
           </div>
-          <p data-hero-meta className="mt-6 text-xs text-grey">
-            Free estimate in 2 minutes · No obligation · Reply on WhatsApp
-          </p>
+          <ul
+            data-hero-meta
+            className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ivory/70"
+          >
+            {["Free estimate in 2 minutes", "No obligation", "Reply on WhatsApp"].map((t) => (
+              <li key={t} className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-gold" /> {t}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="relative lg:col-span-6">
           <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
@@ -549,6 +556,25 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
   );
 }
 
+/** Section eyebrow: "(02) — Selected work" → numbered pill. */
+function Eyebrow({ n, className }: { n: string; className?: string | undefined }) {
+  const m = n.match(/^\((\d+)\)\s*—\s*(.*)$/);
+  const num = m?.[1];
+  const text = m?.[2] ?? n;
+  return (
+    <div data-reveal className={cn("mb-5 flex", className)}>
+      <span className="inline-flex items-center gap-2.5 rounded-full border border-gold/25 bg-white/80 py-1 pl-1 pr-4 shadow-[var(--shadow-soft)]">
+        {num && (
+          <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-gold px-2 text-xs font-bold text-white">
+            {num}
+          </span>
+        )}
+        <span className="text-sm font-semibold tracking-wide text-gold">{text}</span>
+      </span>
+    </div>
+  );
+}
+
 function SectionHead({
   n,
   id,
@@ -572,9 +598,7 @@ function SectionHead({
       )}
     >
       <div className={cn("max-w-2xl", center && "mx-auto")}>
-        <p data-reveal className="label-mono mb-4 text-gold">
-          {n}
-        </p>
+        <Eyebrow n={n} className={center ? "justify-center" : undefined} />
         <Words id={id} as="h2" italicLast text={title} className="font-display block t-h2" />
         {sub && (
           <p data-reveal className="mt-4 text-base text-ivory/60 md:text-lg">
@@ -1028,9 +1052,7 @@ function FaqSection() {
     >
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
-          <p data-reveal className="label-mono mb-4 text-gold">
-            (08) — Answers
-          </p>
+          <Eyebrow n="(08) — Answers" className="justify-center" />
           <Words
             id="faq-title"
             as="h2"
