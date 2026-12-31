@@ -6,13 +6,13 @@ import type { MediaItem } from "@/data/types";
 import { cn } from "@/lib/utils";
 
 export const aInput =
-  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500/20 disabled:bg-slate-100 disabled:text-slate-500";
+  "w-full rounded-xl border border-[#DCD3C4] bg-white px-3.5 py-2.5 text-[15px] text-[#1B1712] placeholder:text-[#B5AA99] transition-colors focus:border-[#A0702F] focus:outline-none focus:ring-2 focus:ring-amber-500/20 disabled:bg-slate-100 disabled:text-slate-500";
 
 export const aBtn =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-40 cursor-pointer whitespace-nowrap";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#1B1712] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black disabled:opacity-40 cursor-pointer whitespace-nowrap";
 
 export const aBtnGhost =
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 cursor-pointer whitespace-nowrap";
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#E2DACD] bg-white px-3.5 py-2 text-sm font-semibold text-[#3B342B] transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-40 cursor-pointer whitespace-nowrap";
 
 export const aBtnDanger =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition-colors hover:bg-rose-600 hover:text-white disabled:opacity-40 cursor-pointer whitespace-nowrap";
@@ -27,12 +27,12 @@ export function PageHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-[#ECE6DC] pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="sticky top-[57px] z-10 -mx-4 -mt-4 lg:top-0 mb-6 flex flex-col gap-3 border-b border-[#ECE6DC] bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
       <div className="min-w-0">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1B1712]">
           {title}
         </h1>
-        {desc && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">{desc}</p>}
+        {desc && <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-[#7A7064]">{desc}</p>}
       </div>
       {action && <div className="flex flex-wrap items-center gap-2 shrink-0">{action}</div>}
     </div>
@@ -60,7 +60,7 @@ export function AField({
 }) {
   return (
     <label className={cn("block min-w-0", className)}>
-      <span className="mb-1.5 block text-sm font-medium text-slate-800">{label}</span>
+      <span className="mb-1.5 block text-sm font-semibold text-[#1B1712]">{label}</span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-slate-500">{hint}</span>}
     </label>

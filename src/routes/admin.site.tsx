@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ExternalLink, Eye, EyeOff, Plus, RotateCcw, Star, Trash2 } from "lucide-react";
+import { Check, Eye, EyeOff, Plus, RotateCcw, Star, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { update, uid, useDB } from "@/data/store";
 import { siteDefaults } from "@/data/site-defaults";
@@ -13,20 +13,68 @@ import {
   AField,
   aInput,
   OrderButtons,
-  PageHead,
-  SegmentedTabs,
 } from "@/components/admin/kit";
+import { usePreview } from "@/components/admin/preview";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
 
-type Tab = "homepage" | "pricing" | "work" | "about" | "contact" | "terms";
-const TABS: Tab[] = ["homepage", "pricing", "work", "about", "contact", "terms"];
+type Tab = "homepage" | "pricing" | "pages" | "contact";
+const TABS: Tab[] = ["homepage", "pricing", "pages", "contact"];
+const LEGACY: Record<string, Tab> = { work: "pages", about: "pages", terms: "pages" };
 
 export const Route = createFileRoute("/admin/site")({
-  validateSearch: (search: Record<string, unknown>): { tab?: Tab } =>
-    TABS.includes(search["tab"] as Tab) ? { tab: search["tab"] as Tab } : {},
+  validateSearch: (search: Record<string, unknown>): { tab?: Tab } => {
+    const t = String(search["tab"] ?? "");
+    if (TABS.includes(t as Tab)) return { tab: t as Tab };
+    if (LEGACY[t]) return { tab: LEGACY[t] };
+    return {};
+  },
   component: SiteContentAdmin,
 });
+
+const TAB_INFO: Record<Tab, { title: string; desc: string; path: string }> = {
+  homepage: {
+    title: "Homepage",
+    desc: "Everything on your homepage, top to bottom. Click into a box and the preview jumps there.",
+    path: "/",
+  },
+  pricing: {
+    title: "Pricing",
+    desc: "Prices, the four package cards and the Pricing page.",
+    path: "/pricing",
+  },
+  pages: {
+    title: "Other pages",
+    desc: "Work, About and Terms pages.",
+    path: "/about",
+  },
+  contact: {
+    title: "Contact",
+    desc: "Phone, Instagram, the Contact page heading and the footer on every page.",
+    path: "/contact",
+  },
+};
+
+/** Wraps an editor box: focusing anything inside shows that part of the site in the preview. */
+function Spot({
+  path,
+  selector,
+  children,
+}: {
+  path: string;
+  selector?: string;
+  children: ReactNode;
+}) {
+  const { show } = usePreview();
+  return (
+    <div
+      onFocusCapture={() => show({ path, selector })}
+      onMouseDown={() => show({ path, selector })}
+    >
+      {children}
+    </div>
+  );
+}
 
 function move<T>(list: T[], i: number, d: -1 | 1): T[] {
   const j = i + d;
@@ -39,7 +87,6 @@ function move<T>(list: T[], i: number, d: -1 | 1): T[] {
 function SiteContentAdmin() {
   const db = useDB();
   const { tab: searchTab } = Route.useSearch();
-  const navigate = Route.useNavigate();
   const tab: Tab = searchTab ?? "homepage";
   const [d, setD] = useState<SiteContent>(db.site);
   useEffect(() => setD(db.site), [db.site]);
@@ -57,18 +104,47 @@ function SiteContentAdmin() {
   const pricesDirty = JSON.stringify(prices) !== JSON.stringify(priceSnapshot());
   const dirty = pricesDirty || JSON.stringify(d) !== JSON.stringify(db.site);
 
-  const save = () => {
-    const ok = update((x) => ({
-      ...x,
-      site: d,
-      packages: x.packages.map((p) =>
-        p.id in prices.packages ? { ...p, price: prices.packages[p.id] ?? null } : p,
-      ),
-      features: x.features.map((f) => (f.id === "admin" ? { ...f, price: prices.admin } : f)),
-    }));
-    if (ok) toast.success("Saved — your website is updated.");
-    else toast.error("Could not save. Please try again.");
+  const { setDraft } = usePreview();
+  const applyPrices = (x: typeof db, pr: typeof prices) => ({
+    packages: x.packages.map((p) =>
+      p.id in pr.packages ? { ...p, price: pr.packages[p.id] ?? null } : p,
+    ),
+    features: x.features.map((f) => (f.id === "admin" ? { ...f, price: pr.admin } : f)),
+  });
+
+  // Live preview: show the draft while typing.
+  useEffect(() => {
+    setDraft({ site: d, ...applyPrices(db, prices) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, prices, db.packages, db.features]);
+  useEffect(() => () => setDraft(null), [setDraft]);
+
+  // Autosave a moment after typing stops; keep earlier versions for Undo.
+  const [history, setHistory] = useState<{ site: SiteContent; prices: Prices }[]>([]);
+  const [status, setStatus] = useState<"saved" | "saving" | "error">("saved");
+  const save = (nextSite = d, nextPrices = prices, remember = true) => {
+    if (remember) setHistory((h) => [...h.slice(-19), { site: db.site, prices: priceSnapshot() }]);
+    setStatus("saving");
+    const ok = update((x) => ({ ...x, site: nextSite, ...applyPrices(x, nextPrices) }));
+    setStatus(ok ? "saved" : "error");
+    if (!ok) toast.error("Could not save. Please try again.");
   };
+  useEffect(() => {
+    if (!dirty) return;
+    const t = window.setTimeout(() => save(), 1500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, prices, dirty]);
+  const undo = () => {
+    const prev = history[history.length - 1];
+    if (!prev) return;
+    setHistory((h) => h.slice(0, -1));
+    setD(prev.site);
+    setPrices(prev.prices);
+    save(prev.site, prev.prices, false);
+    toast("Change undone.");
+  };
+
   const set = <K extends keyof SiteContent>(k: K, v: SiteContent[K]) =>
     setD((p) => ({ ...p, [k]: v }));
 
@@ -88,118 +164,150 @@ function SiteContentAdmin() {
         "homeFaqs",
       ],
       pricing: ["pricingCards", "pricingPage", "pricingFaqs"],
-      work: ["workPage"],
-      about: ["about"],
+      pages: ["workPage", "about", "terms"],
       contact: ["contact", "contactPage", "footer"],
-      terms: ["terms"],
     };
+    if (!window.confirm("Put back the original text for this page? You can Undo afterwards."))
+      return;
     setD((p) => {
       const next = { ...p } as Record<string, unknown>;
       for (const k of map[tab]) next[k] = siteDefaults[k];
       return next as unknown as SiteContent;
     });
-    toast("Default text restored for this tab — click Save to publish.");
   };
 
+  const info = TAB_INFO[tab];
   return (
     <div>
-      <PageHead
-        title="Edit pages"
-        desc="Pick a page, change the text, then click Save. Your website updates straight away."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <a href="/" target="_blank" rel="noopener noreferrer" className={aBtnGhost}>
-              <ExternalLink className="h-4 w-4" /> View website
-            </a>
-            <button className={aBtn} disabled={!dirty} onClick={save}>
-              <Check className="h-4 w-4" /> {dirty ? "Save changes" : "Saved"}
-            </button>
-          </div>
-        }
-      />
-
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <SegmentedTabs<Tab>
-          value={tab}
-          onChange={(t) => navigate({ search: { tab: t }, replace: true })}
-          items={[
-            { id: "homepage", label: "Homepage" },
-            { id: "pricing", label: "Pricing page" },
-            { id: "work", label: "Work page" },
-            { id: "about", label: "About page" },
-            { id: "contact", label: "Contact & footer" },
-            { id: "terms", label: "Terms" },
-          ]}
-        />
-        <button className={aBtnGhost} onClick={resetTab}>
-          <RotateCcw className="h-4 w-4" /> Restore default text
-        </button>
-      </div>
-
-      {dirty && (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          You have unsaved changes.
-          <span className="flex gap-2">
-            <button
-              className={aBtnGhost}
-              onClick={() => {
-                setD(db.site);
-                setPrices(priceSnapshot());
-              }}
-            >
-              Discard
-            </button>
-            <button className={aBtn} onClick={save}>
-              Save changes
-            </button>
+      {/* sticky header: title · Undo · Saved */}
+      <div className="sticky top-[57px] z-10 -mx-4 -mt-4 lg:top-0 mb-6 flex items-center justify-between gap-3 border-b border-[#ECE6DC] bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1B1712]">
+            {info.title}
+          </h1>
+          <p className="mt-0.5 truncate text-sm text-[#7A7064]">{info.desc}</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
+          <button
+            type="button"
+            onClick={undo}
+            disabled={!history.length}
+            className="flex items-center gap-1.5 text-sm font-semibold text-[#7A7064] hover:text-[#1B1712] disabled:opacity-35"
+          >
+            <Undo2 className="h-4 w-4" /> Undo
+          </button>
+          <span
+            className={cn(
+              "flex items-center gap-1.5 text-sm font-semibold",
+              status === "error"
+                ? "text-rose-600"
+                : dirty || status === "saving"
+                  ? "text-amber-700"
+                  : "text-emerald-700",
+            )}
+            aria-live="polite"
+          >
+            {status === "error" ? (
+              "Not saved"
+            ) : dirty || status === "saving" ? (
+              "Saving…"
+            ) : (
+              <>
+                <Check className="h-4 w-4" /> Saved
+              </>
+            )}
           </span>
         </div>
-      )}
+      </div>
 
       {tab === "homepage" && (
-        <div className="space-y-5">
-          <HomepageTab d={d} set={set} />
-          <HeadingsCard d={d} set={set} />
-          <IndustriesCard d={d} set={set} />
-          <WhyTab d={d} set={set} />
-          <ProcessTab d={d} set={set} />
-          <FaqEditor title="Homepage FAQ" items={d.homeFaqs} onChange={(v) => set("homeFaqs", v)} />
+        <div className="space-y-6">
+          <Spot path="/" selector="#hero-title">
+            <HomepageTab d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#work">
+            <HeadingsCard d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#ind-title">
+            <IndustriesCard d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#why-title">
+            <WhyTab d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#process-title">
+            <ProcessTab d={d} set={set} />
+          </Spot>
+          <Spot path="/" selector="#faq-title">
+            <FaqEditor
+              title="Questions on the homepage"
+              items={d.homeFaqs}
+              onChange={(v) => set("homeFaqs", v)}
+            />
+          </Spot>
         </div>
       )}
       {tab === "pricing" && (
-        <div className="space-y-5">
-          <PricesCard prices={prices} setPrices={setPrices} d={d} set={set} />
-          <PricingTab d={d} set={set} />
-          <PricingPageCard d={d} set={set} />
-          <FaqEditor
-            title="Pricing page FAQ"
-            items={d.pricingFaqs}
-            onChange={(v) => set("pricingFaqs", v)}
-          />
+        <div className="space-y-6">
+          <Spot path="/pricing" selector="[aria-label='Packages']">
+            <PricesCard prices={prices} setPrices={setPrices} d={d} set={set} />
+          </Spot>
+          <Spot path="/pricing" selector="[aria-label='Packages']">
+            <PricingTab d={d} set={set} />
+          </Spot>
+          <Spot path="/pricing" selector="#inc-title">
+            <PricingPageCard d={d} set={set} />
+          </Spot>
+          <Spot path="/pricing" selector="#pfaq-title">
+            <FaqEditor
+              title="Questions on the Pricing page"
+              items={d.pricingFaqs}
+              onChange={(v) => set("pricingFaqs", v)}
+            />
+          </Spot>
         </div>
       )}
-      {tab === "work" && (
-        <HeadingCard
-          title="Work page heading"
-          where="Top of the Work page (joinscaleflow.in/work). Projects themselves are managed in Projects."
-          value={d.workPage}
-          onChange={(v) => set("workPage", v)}
-        />
+      {tab === "pages" && (
+        <div className="space-y-6">
+          <Spot path="/work" selector="h1">
+            <HeadingCard
+              title="Work page"
+              where="The top of joinscaleflow.in/work. Projects themselves are in Projects."
+              value={d.workPage}
+              onChange={(v) => set("workPage", v)}
+            />
+          </Spot>
+          <Spot path="/about" selector="h1">
+            <AboutTab d={d} set={set} />
+          </Spot>
+          <Spot path="/terms" selector="h1">
+            <TermsTab d={d} set={set} />
+          </Spot>
+        </div>
       )}
-      {tab === "about" && <AboutTab d={d} set={set} />}
       {tab === "contact" && (
-        <div className="space-y-5">
-          <ContactTab d={d} set={set} />
-          <HeadingCard
-            title="Contact page heading"
-            where="Top of the Contact page."
-            value={d.contactPage}
-            onChange={(v) => set("contactPage", v)}
-          />
-          <FooterCard d={d} set={set} />
+        <div className="space-y-6">
+          <Spot path="/contact" selector="h1">
+            <ContactTab d={d} set={set} />
+          </Spot>
+          <Spot path="/contact" selector="h1">
+            <HeadingCard
+              title="Contact page"
+              where="The heading at the top of the Contact page."
+              value={d.contactPage}
+              onChange={(v) => set("contactPage", v)}
+            />
+          </Spot>
+          <Spot path="/contact" selector="footer">
+            <FooterCard d={d} set={set} />
+          </Spot>
         </div>
       )}
-      {tab === "terms" && <TermsTab d={d} set={set} />}
+
+      <div className="mt-8 flex justify-end">
+        <button className={aBtnGhost} onClick={resetTab}>
+          <RotateCcw className="h-4 w-4" /> Put back the original text
+        </button>
+      </div>
     </div>
   );
 }
@@ -283,7 +391,7 @@ function HomepageTab({ d, set }: TabProps) {
   const h = d.hero;
   const setHero = (patch: Partial<SiteContent["hero"]>) => set("hero", { ...h, ...patch });
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid gap-5 ">
       <ACard>
         <h2 className="font-display text-xl font-semibold text-slate-900">
           Hero (top of homepage)
@@ -461,7 +569,7 @@ function PricingTab({ d, set }: TabProps) {
         Change prices in the Prices box above. Here you change what each card says. These cards show
         on the homepage and the Pricing page.
       </p>
-      <ul className="grid gap-5 lg:grid-cols-2">
+      <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
         {cards.map((c, i) => {
           const pkg = packages.find((p) => p.id === c.packageId);
           return (
@@ -668,7 +776,7 @@ function WhyTab({ d, set }: TabProps) {
       <h2 className="font-display text-xl font-semibold text-slate-900">
         Why Scale Flow — comparison rows
       </h2>
-      <ul className="mt-5 grid gap-3 lg:grid-cols-2">
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {rows.map((r, i) => {
           const patch = (p: Partial<typeof r>) =>
             set(
@@ -736,7 +844,7 @@ function ProcessTab({ d, set }: TabProps) {
       <p className="mt-1 text-sm text-slate-500">
         Shown on the homepage and About page. Best with 4 steps.
       </p>
-      <ul className="mt-5 grid gap-3 lg:grid-cols-2">
+      <ul className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {steps.map((st, i) => {
           const patch = (p: Partial<typeof st>) =>
             set(
@@ -814,7 +922,7 @@ function ContactTab({ d, set }: TabProps) {
   const c = d.contact;
   const patch = (p: Partial<SiteContent["contact"]>) => set("contact", { ...c, ...p });
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid gap-5 ">
       <ACard>
         <h2 className="font-display text-xl font-semibold text-slate-900">Contact & social</h2>
         <div className="mt-5 space-y-4">
@@ -936,7 +1044,7 @@ function HeadingsCard({ d, set }: TabProps) {
         title="Section headings"
         where="The big heading (and the line under it) of each homepage section, top to bottom."
       />
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {SECTION_LABELS.map(({ key, label, hasSub }) => (
           <li key={key} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
@@ -972,7 +1080,7 @@ function IndustriesCard({ d, set }: TabProps) {
         title="Industries & tags"
         where="“Built for your industry” cards (each opens the Work page filtered to a category), plus the small tags under the numbers bar."
       />
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {list.map((ind, i) => {
           const patch = (p: Partial<typeof ind>) =>
             set(
@@ -1045,7 +1153,7 @@ function IndustriesCard({ d, set }: TabProps) {
       <p className="mt-2 text-xs text-slate-500">
         A card only shows when that category has at least one live project with a screenshot.
       </p>
-      <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 lg:grid-cols-2">
+      <div className="mt-5 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2 xl:grid-cols-1">
         <LinesField
           label="“Built for” tags (under the numbers)"
           value={d.builtFor}
@@ -1154,7 +1262,7 @@ function PricingPageCard({ d, set }: TabProps) {
         title="Pricing page text"
         where="joinscaleflow.in/pricing — heading, “Included in every package” and the last box."
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
         <AField label="Page heading">
           <input
             className={aInput}
@@ -1172,7 +1280,7 @@ function PricingPageCard({ d, set }: TabProps) {
         </AField>
       </div>
       <p className="mb-3 mt-6 text-sm font-semibold text-slate-800">Included in every package</p>
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
         {inc.map((it, i) => (
           <Row
             key={it.id}
@@ -1212,7 +1320,7 @@ function PricingPageCard({ d, set }: TabProps) {
       >
         <Plus className="h-4 w-4" /> Add item
       </button>
-      <div className="mt-6 grid gap-4 border-t border-slate-200 pt-5 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 border-t border-slate-200 pt-5 sm:grid-cols-2 xl:grid-cols-1">
         <AField label="Last box — heading">
           <input
             className={aInput}

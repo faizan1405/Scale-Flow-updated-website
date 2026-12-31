@@ -14,6 +14,7 @@ import { Nav, Logo } from "@/components/site/Nav";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFab } from "@/components/site/WhatsApp";
 import { Chatbot } from "@/components/site/Chatbot";
+import { PreviewBridge, inAdminPreview } from "@/components/site/PreviewBridge";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AGENCY_SCHEMA, WEBSITE_SCHEMA } from "../lib/seo-schema";
@@ -202,7 +203,7 @@ function RootComponent() {
   }, [cmsPayload]);
 
   useEffect(() => {
-    if (isAdmin || typeof window === "undefined") return;
+    if (isAdmin || typeof window === "undefined" || inAdminPreview()) return;
     const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
     if (typeof gtag === "function") {
       gtag("event", "page_view", {
@@ -224,6 +225,7 @@ function RootComponent() {
         </a>
       )}
       {!isAdmin && <Nav />}
+      {!isAdmin && <PreviewBridge />}
       <Outlet />
       {!isAdmin && <Footer />}
       {!isAdmin && <WhatsAppFab />}

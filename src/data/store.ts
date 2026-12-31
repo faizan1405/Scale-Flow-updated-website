@@ -176,7 +176,27 @@ function withSiteDefaults(site: DB["site"] | undefined): DB["site"] {
 }
 
 /** Hydrate client/SSR store directly from Hostinger MySQL response. */
+/* ---------- Admin live preview (inside the admin's preview iframe only) ---------- */
+let previewLocked = false;
+/** True once this tab is showing an unsaved admin draft. Nothing here is ever saved. */
+export const isPreviewing = () => previewLocked;
+/**
+ * Show a draft from the admin editor. Memory only: never written to browser storage or MySQL,
+ * and later server data is ignored so the draft stays on screen while the owner types.
+ */
+export function setPreviewState(patch: Partial<DB>) {
+  previewLocked = true;
+  loaded = true;
+  state = {
+    ...state,
+    ...patch,
+    site: withSiteDefaults(patch.site ?? state.site),
+  };
+  notifyAll();
+}
+
 export function hydrateFromServer(payload: CmsPayload, source: DbSource) {
+  if (previewLocked) return;
   dbSource = source;
   if (source === "mysql") {
     loaded = true;
@@ -235,6 +255,7 @@ let pendingSave: Promise<boolean> | null = null;
  * Falls back to localStorage only when MySQL is not configured.
  */
 export function update(fn: (d: DB) => DB): boolean {
+  if (previewLocked) return false; // preview tabs never save
   const prev = getSnapshot();
   const next = fn(prev);
   state = next;

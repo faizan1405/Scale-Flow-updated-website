@@ -1,270 +1,127 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BadgeIndianRupee,
-  Briefcase,
-  FileText,
-  Film,
-  FolderKanban,
-  Home,
-  Inbox,
-  Info,
-  MessageSquareQuote,
-  Phone,
-  ScrollText,
-  Tags,
-} from "lucide-react";
 import { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useDB } from "@/data/store";
-import { ACard, StatusPill } from "@/components/admin/kit";
+import { formatINR } from "@/lib/quote";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
 
+type Shortcut = {
+  title: string;
+  sub: string;
+  link:
+    | { to: "/admin/site"; tab: "homepage" | "pricing" | "pages" | "contact" }
+    | {
+        to:
+          | "/admin/projects"
+          | "/admin/testimonials"
+          | "/admin/blog"
+          | "/admin/leads"
+          | "/admin/settings";
+      };
+};
+
 function Dashboard() {
   const db = useDB();
-  // Greeting uses the visitor's clock, so it is set after load (server time would differ).
   const [greet, setGreet] = useState("Welcome back");
   useEffect(() => {
     const h = new Date().getHours();
     setGreet(h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening");
   }, []);
 
-  const publishedProjects = db.projects.filter((p) => p.published).length;
-  const featuredProjects = db.projects.filter((p) => p.featured).length;
-  const liveVideos = db.videos.filter((v) => v.published && v.src).length;
-  const liveTestimonials = (db.testimonials ?? []).filter((t) => t.published).length;
-  const activePackages = db.packages.filter((p) => p.enabled).length;
+  const shown = db.site.pricingCards.filter((c) => c.visible && c.packageId);
+  const priceLine = shown
+    .map((c) => db.packages.find((p) => p.id === c.packageId)?.price)
+    .filter((p): p is number => typeof p === "number")
+    .map(formatINR)
+    .join(", ");
+  const liveProjects = db.projects.filter((p) => p.published).length;
+  const liveReviews = db.testimonials.filter((t) => t.published).length;
+  const wa =
+    "+" + db.settings.whatsapp.replace(/\D/g, "").replace(/^(\d{2})(\d{5})(\d+)$/, "$1 $2 $3");
 
-  const pages = [
+  const shortcuts: Shortcut[] = [
     {
-      title: "Homepage",
-      desc: "Heading, numbers, sections, FAQ",
-      tab: "homepage" as const,
-      icon: Home,
+      title: "Change a price",
+      sub: priceLine || "Set your prices",
+      link: { to: "/admin/site", tab: "pricing" },
     },
     {
-      title: "Pricing page",
-      desc: "Prices, cards, add-ons, FAQ",
-      tab: "pricing" as const,
-      icon: BadgeIndianRupee,
+      title: "Edit the homepage",
+      sub: db.site.hero.headline,
+      link: { to: "/admin/site", tab: "homepage" },
     },
     {
-      title: "Work page",
-      desc: "Heading of your portfolio",
-      tab: "work" as const,
-      icon: Briefcase,
-    },
-    { title: "About page", desc: "Your story and numbers", tab: "about" as const, icon: Info },
-    {
-      title: "Contact & footer",
-      desc: "Phone, Instagram, footer text",
-      tab: "contact" as const,
-      icon: Phone,
-    },
-    { title: "Terms", desc: "Terms & Conditions points", tab: "terms" as const, icon: ScrollText },
-  ];
-
-  const manage = [
-    {
-      title: "Projects",
-      desc: `${publishedProjects} live on your Work page`,
-      to: "/admin/projects" as const,
-      icon: FolderKanban,
+      title: "Add or reorder projects",
+      sub: `${liveProjects} on the Work page`,
+      link: { to: "/admin/projects" },
     },
     {
-      title: "Reviews",
-      desc: `${liveTestimonials} live · featured ones show first`,
-      to: "/admin/testimonials" as const,
-      icon: MessageSquareQuote,
+      title: "Manage reviews",
+      sub: `${liveReviews} live reviews`,
+      link: { to: "/admin/testimonials" },
+    },
+    { title: "Write a post", sub: "Blog articles", link: { to: "/admin/blog" } },
+    { title: "Change the WhatsApp number", sub: wa, link: { to: "/admin/settings" } },
+    {
+      title: "Edit About, Work or Terms",
+      sub: "Other pages",
+      link: { to: "/admin/site", tab: "pages" },
     },
     {
-      title: "Blog",
-      desc: "Write and publish articles",
-      to: "/admin/blog" as const,
-      icon: FileText,
-    },
-    {
-      title: "Leads",
-      desc: "Contact form enquiries",
-      to: "/admin/leads" as const,
-      icon: Inbox,
-    },
-    {
-      title: "Videos & files",
-      desc: `${liveVideos} live videos`,
-      to: "/admin/media" as const,
-      icon: Film,
-    },
-    {
-      title: "Categories",
-      desc: `${db.categories.length} portfolio filters`,
-      to: "/admin/categories" as const,
-      icon: Tags,
+      title: "See new enquiries",
+      sub: "Leads from the Contact page",
+      link: { to: "/admin/leads" },
     },
   ];
-
-  const recent = [
-    ...db.projects.map((p) => ({
-      id: p.id,
-      kind: "Project" as const,
-      name: p.title || "Untitled project",
-      live: p.published,
-      at: p.updatedAt,
-      to: "/admin/projects" as const,
-    })),
-    ...db.videos.map((v) => ({
-      id: v.id,
-      kind: "Video" as const,
-      name: v.title || "Untitled video",
-      live: v.published,
-      at: v.updatedAt,
-      to: "/admin/media" as const,
-    })),
-  ]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 6);
 
   return (
-    <>
-      <div className="mb-7">
-        <p className="text-sm font-medium text-amber-800">{greet} 👋</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-          What do you want to change today?
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Pick a page to edit its text, or manage your projects, reviews and leads. Every change
-          goes live when you click Save.
+    <div>
+      <div className="sticky top-[57px] z-10 -mx-4 -mt-4 lg:top-0 mb-6 border-b border-[#ECE6DC] bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:-mt-6 sm:px-6 lg:-mx-8 lg:-mt-8 lg:px-8">
+        <p className="text-sm font-medium text-[#A0702F]">{greet} 👋</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#1B1712]">Start</h1>
+      </div>
+
+      <div className="rounded-3xl bg-[#F1E6D2] p-6 sm:p-7">
+        <p className="flex items-center gap-2 font-display text-2xl font-semibold text-[#1B1712]">
+          <CheckCircle2 className="h-6 w-6 text-emerald-700" /> Your website is up to date
+        </p>
+        <p className="mt-2 text-[15px] text-[#5B5348]">
+          What you see in the preview is what visitors see. Changes save by themselves a second
+          after you stop typing.
         </p>
       </div>
 
-      {/* Edit a page */}
-      <section aria-labelledby="pages-title">
-        <h2
-          id="pages-title"
-          className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
-        >
-          Edit a page
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {pages.map((pg) => (
+      <h2 className="mb-1 mt-8 text-xs font-semibold uppercase tracking-wider text-[#9A8F80]">
+        What do you want to do?
+      </h2>
+      <ul className="grid sm:grid-cols-2 sm:gap-x-8">
+        {shortcuts.map((s) => (
+          <li key={s.title} className="border-b border-[#ECE6DC]">
             <Link
-              key={pg.title}
-              to="/admin/site"
-              search={{ tab: pg.tab }}
-              className="group flex flex-col gap-3 rounded-2xl border border-[#ECE6DC] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md sm:flex-row sm:items-center sm:p-5"
+              to={s.link.to}
+              {...("tab" in s.link ? { search: { tab: s.link.tab } } : {})}
+              className="group flex items-center justify-between gap-3 py-4"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800 transition-colors group-hover:bg-amber-700 group-hover:text-white">
-                <pg.icon className="h-5 w-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-slate-900">{pg.title}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-slate-500">{pg.desc}</span>
-              </span>
-              <ArrowRight className="hidden h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-amber-700 sm:block" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Manage */}
-      <section aria-labelledby="manage-title" className="mt-8">
-        <h2
-          id="manage-title"
-          className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500"
-        >
-          Manage
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {manage.map((m) => (
-            <Link
-              key={m.title}
-              to={m.to}
-              className="group flex items-center gap-3 rounded-2xl border border-[#ECE6DC] bg-white p-4 transition-all hover:border-amber-300 hover:shadow-md"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition-colors group-hover:bg-slate-900 group-hover:text-white">
-                <m.icon className="h-[18px] w-[18px]" />
-              </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold text-slate-900">{m.title}</span>
-                <span className="block truncate text-xs text-slate-500">{m.desc}</span>
+                <span className="block text-[17px] font-semibold text-[#1B1712] group-hover:text-[#A0702F]">
+                  {s.title}
+                </span>
+                <span className="mt-0.5 block truncate text-sm text-[#7A7064]">{s.sub}</span>
               </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#C9BCA8] transition-transform group-hover:translate-x-0.5 group-hover:text-[#A0702F]" />
             </Link>
-          ))}
-        </div>
-      </section>
+          </li>
+        ))}
+      </ul>
 
-      <div className="mt-8 flex flex-wrap gap-3 rounded-2xl border border-[#ECE6DC] bg-white p-4 text-sm">
-        <span className="font-semibold text-slate-900">Quick links:</span>
-        <Link to="/admin/settings" className="text-amber-800 hover:underline">
-          WhatsApp number & email
-        </Link>
-        <span className="text-slate-300">·</span>
-        <Link
-          to="/admin/settings"
-          search={{ tab: "homepage" }}
-          className="text-amber-800 hover:underline"
-        >
-          Projects in the hero slideshow
-        </Link>
-        <span className="text-slate-300">·</span>
-        <a
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-amber-800 hover:underline"
-        >
-          Open website
-        </a>
+      <div className="mt-8 rounded-3xl border border-[#ECE6DC] p-6">
+        <p className="font-display text-xl font-semibold text-[#1B1712]">Admin password</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#5B5348]">
+          Your login is set on the server (Hostinger → your website → Environment variables:
+          ADMIN_EMAIL and ADMIN_PASSWORD). If you ever shared the password, change it there.
+        </p>
       </div>
-
-      {/* Recent Activity */}
-      <section className="mt-8">
-        <ACard>
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-slate-900">Recently updated</h2>
-            <Link
-              to="/admin/projects"
-              className="text-xs font-semibold text-amber-800 hover:underline"
-            >
-              View all projects
-            </Link>
-          </div>
-          {recent.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-500">No content added yet.</p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {recent.map((r) => (
-                <li key={r.kind + r.id}>
-                  <Link
-                    to={r.to}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm transition-colors hover:text-amber-800"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
-                        {r.kind}
-                      </span>
-                      <span className="truncate font-medium text-slate-900">{r.name}</span>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <StatusPill tone={r.live ? "live" : "draft"}>
-                        {r.live ? "Live" : "Hidden"}
-                      </StatusPill>
-                      <span className="text-xs text-slate-500">
-                        {new Date(r.at).toLocaleDateString("en-IN", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                          timeZone: "UTC",
-                        })}
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </ACard>
-      </section>
-    </>
+    </div>
   );
 }
