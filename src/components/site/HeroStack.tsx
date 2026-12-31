@@ -222,7 +222,7 @@ export function HeroStack({
       {/* project index */}
       {n > 1 && (
         <div
-          className="relative mt-6 flex flex-wrap justify-center gap-2 sm:justify-start"
+          className="relative -mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-start sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Featured projects"
         >
@@ -236,7 +236,7 @@ export function HeroStack({
               aria-controls="hero-main-panel"
               onClick={() => setActive(i)}
               className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-300",
+                "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-300",
                 i === active % n
                   ? "border-ivory bg-ivory text-midnight"
                   : "border-ivory/15 bg-white/70 text-ivory/70 hover:border-ivory/40 hover:text-ivory",

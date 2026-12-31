@@ -233,7 +233,7 @@
   color: var(--ivory);
 }
 @utility section-pad {
-  padding: clamp(3.5rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+  padding: clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
 }
 @utility text-outline {
   color: transparent;

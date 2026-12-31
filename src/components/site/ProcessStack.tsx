@@ -48,7 +48,7 @@ export function ProcessStack({ className }: { className?: string }) {
 
   useGsapEffect(({ gsap }) => {
     const el = root.current;
-    if (!el || prefersReducedMotion()) return;
+    if (!el || prefersReducedMotion() || !window.matchMedia("(min-width: 768px)").matches) return;
     const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-step-card]"));
     const ctx = gsap.context(() => {
       cards.forEach((card, i) => {
@@ -84,13 +84,17 @@ export function ProcessStack({ className }: { className?: string }) {
       >
         <div data-step-fill className="h-full w-full origin-top bg-gold" />
       </div>
-      <ol ref={root} className="relative space-y-6 md:space-y-10" style={{ perspective: "1400px" }}>
+      <ol
+        ref={root}
+        className="relative -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-0 md:block md:space-y-10 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        style={{ perspective: "1400px" }}
+      >
         {PROCESS_STEPS.map((s, i) => {
           const Icon = s.icon;
           return (
             <li
               key={s.t}
-              className="sticky md:pl-16"
+              className="w-[84vw] shrink-0 snap-start sm:w-[60vw] md:sticky md:w-auto md:pl-16"
               style={{ top: `calc(5.5rem + ${i * 1.1}rem)` }}
             >
               <span
@@ -101,7 +105,7 @@ export function ProcessStack({ className }: { className?: string }) {
               </span>
               <article
                 data-step-card
-                className="card-soft relative grid origin-top overflow-hidden p-6 [transform-style:preserve-3d] sm:p-8 md:grid-cols-12 md:items-center md:gap-8 md:p-10"
+                className="card-soft relative grid h-full origin-top overflow-hidden p-5 [transform-style:preserve-3d] sm:p-8 md:grid-cols-12 md:items-center md:gap-8 md:p-10"
               >
                 <div
                   aria-hidden
@@ -116,29 +120,31 @@ export function ProcessStack({ className }: { className?: string }) {
                     <span className="chip !py-1 !text-[11px]">{s.when}</span>
                   </div>
                   <h3 className="font-display mt-4 t-h3 md:!text-4xl">{s.t}</h3>
-                  <p className="mt-4 max-w-xl text-base leading-relaxed text-ivory/65">{s.d}</p>
-                  <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-navy/80 px-4 py-2 text-sm font-semibold text-ivory/80">
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-ivory/65 md:mt-4 md:text-base">
+                    {s.d}
+                  </p>
+                  <p className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-navy/80 px-3.5 py-2 text-xs font-semibold text-ivory/80 md:mt-6 md:rounded-full md:px-4 md:text-sm">
                     <CheckCircle2 className="h-4 w-4 text-gold" /> You get: {s.o}
                   </p>
                 </div>
                 {/* 3D icon tile */}
-                <div className="relative mt-8 flex justify-center md:col-span-5 md:mt-0">
+                <div className="absolute right-4 top-4 flex justify-center md:relative md:right-auto md:top-auto md:col-span-5">
                   <div
-                    className="relative h-36 w-36 md:h-44 md:w-44"
+                    className="relative h-14 w-14 md:h-44 md:w-44"
                     style={{ perspective: "600px" }}
                   >
                     <div
-                      className="absolute inset-0 rounded-[2rem] border border-white/70 shadow-deep [transform:rotateX(14deg)_rotateY(-18deg)]"
+                      className="absolute inset-0 rounded-2xl border border-white/70 md:rounded-[2rem] shadow-deep [transform:rotateX(14deg)_rotateY(-18deg)]"
                       style={{
                         background: `linear-gradient(145deg, oklch(1 0 0), ${s.tint})`,
                       }}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center [transform:rotateX(14deg)_rotateY(-18deg)_translateZ(30px)]">
-                      <Icon className="h-14 w-14 text-gold drop-shadow-[0_10px_12px_oklch(0.5_0.09_65/35%)] md:h-16 md:w-16" />
+                    <div className="absolute inset-0 flex items-center justify-center [transform:rotateX(14deg)_rotateY(-18deg)_translateZ(12px)] md:[transform:rotateX(14deg)_rotateY(-18deg)_translateZ(30px)]">
+                      <Icon className="h-6 w-6 text-gold md:h-14 md:w-14 md:text-gold drop-shadow-[0_10px_12px_oklch(0.5_0.09_65/35%)] md:h-16 md:w-16" />
                     </div>
                     <span
                       aria-hidden
-                      className="font-display absolute -bottom-3 -right-3 text-7xl text-ivory/[0.07] md:text-8xl"
+                      className="font-display absolute -bottom-3 -right-3 hidden text-7xl md:block text-ivory/[0.07] md:text-8xl"
                     >
                       {i + 1}
                     </span>

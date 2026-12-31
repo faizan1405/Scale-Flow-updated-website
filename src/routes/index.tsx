@@ -156,7 +156,7 @@ function pickHeroIndustries(
 function Hero({ items }: { items: { label: string; project: Project }[] }) {
   return (
     <section
-      className="surface-light relative overflow-hidden px-6 pb-10 pt-28 md:px-12 md:pb-14 md:pt-36"
+      className="surface-light relative overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-14 md:pt-36"
       aria-labelledby="hero-title"
     >
       <div aria-hidden className="mesh-bronze pointer-events-none absolute inset-0 opacity-80" />
@@ -165,7 +165,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-midnight"
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div
             data-hero-label
             className="mb-7 inline-flex flex-wrap items-center gap-1 rounded-full border border-ivory/10 bg-white/80 p-1 pr-4 text-xs font-medium text-ivory/70 shadow-[var(--shadow-soft)] backdrop-blur"
@@ -212,7 +212,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
           </div>
           <ul
             data-hero-meta
-            className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ivory/70"
+            className="mt-6 hidden flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-ivory/70 sm:flex"
           >
             {["Free estimate in 2 minutes", "No obligation", "Reply on WhatsApp"].map((t) => (
               <li key={t} className="inline-flex items-center gap-1.5">
@@ -221,7 +221,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
             ))}
           </ul>
         </div>
-        <div className="relative lg:col-span-6">
+        <div className="relative min-w-0 lg:col-span-6">
           <HeroStack projects={items.map((i) => i.project)} labels={items.map((i) => i.label)} />
           <div
             aria-hidden
@@ -381,7 +381,7 @@ function ProofBar() {
       </div>
       <div
         data-reveal
-        className="mx-auto mt-6 flex max-w-7xl flex-wrap items-center justify-center gap-2"
+        className="mx-auto mt-6 hidden max-w-7xl flex-wrap items-center justify-center gap-2 md:flex"
       >
         <span className="mr-1 text-xs text-grey">Built for</span>
         {INDUSTRIES.map((n) => (
@@ -744,7 +744,7 @@ function HomeTestimonials() {
       <div className="mx-auto grid max-w-7xl gap-5 md:px-12 lg:grid-cols-12">
         {/* rating summary */}
         <div data-reveal className="mx-6 md:mx-0 lg:col-span-4">
-          <div className="card-soft flex h-full flex-col p-7">
+          <div className="card-soft flex h-full flex-col p-5 md:p-7">
             <p className="text-sm font-semibold text-ivory/70">Client rating</p>
             <div className="mt-3 flex items-end gap-3">
               <span className="font-display text-6xl leading-none">{avg.toFixed(1)}</span>
@@ -755,7 +755,7 @@ function HomeTestimonials() {
                 <Star key={i} className="h-5 w-5 fill-current" />
               ))}
             </span>
-            <ul className="mt-6 space-y-2">
+            <ul className="mt-6 hidden space-y-2 md:block">
               {dist.map(({ r, n }) => (
                 <li key={r} className="flex items-center gap-3 text-xs text-ivory/60">
                   <span className="w-3">{r}</span>
@@ -898,7 +898,7 @@ function Pricing() {
           sub="Pick a starting point. Your free estimate shows the exact price for what you need."
           center
         />
-        <div className="grid gap-5 md:grid-cols-3 md:items-stretch">
+        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:items-stretch md:gap-5 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden">
           {PRICING.map((c) => {
             const pkg = packages.find((p) => p.id === c.id);
             if (pkg && !pkg.enabled) return null;
@@ -907,7 +907,7 @@ function Pricing() {
                 key={c.id}
                 data-reveal
                 className={cn(
-                  "card-soft relative flex flex-col p-7 md:p-8",
+                  "card-soft relative flex w-[82vw] shrink-0 snap-center flex-col p-6 sm:w-[60vw] md:w-auto md:p-8",
                   c.popular &&
                     "border-gold/50 bg-[linear-gradient(180deg,oklch(0.985_0.012_75),oklch(1_0_0))] shadow-deep ring-4 ring-gold/10 md:-my-4 md:py-12",
                 )}
