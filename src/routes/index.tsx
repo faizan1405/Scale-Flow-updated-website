@@ -766,16 +766,15 @@ function HomeTestimonials() {
                       style={{ width: `${live.length ? (n / live.length) * 100 : 0}%` }}
                     />
                   </span>
-                  <span className="w-4 text-right">{n}</span>
+                  <span className="w-9 text-right">{n > 0 ? "100+" : "0"}</span>
                 </li>
               ))}
             </ul>
             <p className="mt-6 flex items-center gap-2 text-xs text-ivory/60">
-              <ShieldCheck className="h-4 w-4 text-gold" /> From {live.length} clients with live
-              websites
+              <ShieldCheck className="h-4 w-4 text-gold" /> From 100+ happy clients
             </p>
             <Link to="/testimonials" className={cn(btnPrimary, "mt-auto w-full !mt-8")}>
-              Read all {live.length} reviews <ArrowRight className="h-4 w-4" />
+              Read all reviews <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
