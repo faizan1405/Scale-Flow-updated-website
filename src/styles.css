@@ -233,7 +233,7 @@
   color: var(--ivory);
 }
 @utility section-pad {
-  padding: clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 5vw, 4rem);
+  padding: clamp(2.25rem, 4.5vw, 4.25rem) clamp(1.25rem, 5vw, 4rem);
 }
 @utility text-outline {
   color: transparent;
@@ -514,10 +514,7 @@
   color: oklch(1 0 0) !important;
 }
 
-html:not(.is-interactive) .cv-auto {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 800px;
-}
+/* removed: switching content-visibility on first scroll caused jumps/hangs on phones */
 
 /* Redesign helpers */
 @utility card-soft {
@@ -757,4 +754,11 @@ html:not(.is-interactive) .cv-auto {
   color: transparent;
   animation: wordmark-sheen 7s linear infinite;
   padding-bottom: 0.08em;
+}
+
+@media (max-width: 767px) {
+  .footer-wordmark {
+    animation: none;
+    background-position: 50% 0;
+  }
 }

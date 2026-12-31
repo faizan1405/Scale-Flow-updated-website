@@ -1,6 +1,14 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import {
+  BadgeIndianRupee,
+  Briefcase,
+  Info,
+  Mail,
+  MessageSquareQuote,
+  Newspaper,
+  Phone,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
@@ -11,6 +19,20 @@ const links = [
   { to: "/about", label: "About", n: "04" },
   { to: "/contact", label: "Contact", n: "05" },
 ] as const;
+
+const MENU_TILES = [
+  { to: "/work", label: "Work", icon: Briefcase },
+  { to: "/", hash: "pricing", label: "Pricing", icon: BadgeIndianRupee },
+  { to: "/testimonials", label: "Reviews", icon: MessageSquareQuote },
+  { to: "/about", label: "About", icon: Info },
+  { to: "/contact", label: "Contact", icon: Mail },
+  { to: "/blog", label: "Blog", icon: Newspaper },
+] as const satisfies readonly {
+  to: string;
+  hash?: string;
+  label: string;
+  icon: typeof Briefcase;
+}[];
 
 export interface LogoProps {
   className?: string;
@@ -164,65 +186,104 @@ export function Nav() {
           </WhatsAppLink>
           <button
             onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 bg-white lg:hidden"
+            className={cn(
+              "relative flex h-10 items-center gap-2 rounded-full pl-3.5 pr-3 text-sm font-semibold transition-colors lg:hidden",
+              open ? "bg-ivory text-white" : "border border-ivory/15 bg-white text-ivory",
+            )}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <span>{open ? "Close" : "Menu"}</span>
+            <span aria-hidden className="relative block h-3 w-4">
+              <span
+                className={cn(
+                  "absolute left-0 h-[2px] w-4 rounded-full bg-current transition-all duration-300",
+                  open ? "top-[5px] rotate-45" : "top-0.5",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute left-0 h-[2px] rounded-full bg-current transition-all duration-300",
+                  open ? "top-[5px] w-4 -rotate-45" : "top-[8px] w-2.5",
+                )}
+              />
+            </span>
           </button>
         </div>
       </nav>
 
+      {/* backdrop */}
+      <div
+        aria-hidden
+        onClick={() => setOpen(false)}
+        className={cn(
+          "fixed inset-0 -z-10 bg-[oklch(0.2_0.02_60/35%)] backdrop-blur-[2px] transition-opacity duration-300 lg:hidden",
+          open ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      {/* menu card */}
       <div
         id="mobile-menu"
         inert={!open ? true : undefined}
-        className={cn(
-          "fixed inset-0 -z-10 flex flex-col justify-between bg-midnight px-6 pb-10 pt-28 transition-[clip-path] duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] lg:hidden",
-          open ? "[clip-path:inset(0_0_0_0)]" : "pointer-events-none [clip-path:inset(0_0_100%_0)]",
-        )}
         aria-hidden={!open}
+        className={cn(
+          "mx-auto mt-2 max-w-md origin-top-right rounded-[1.6rem] border border-ivory/10 bg-white p-3 shadow-[0_30px_60px_-24px_oklch(0.2_0.02_60/45%)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          open ? "scale-100 opacity-100" : "pointer-events-none -translate-y-2 scale-95 opacity-0",
+        )}
       >
-        <ul className="flex flex-col gap-1">
-          {links.map((l, i) => (
+        <ul className="grid grid-cols-3 gap-2">
+          {MENU_TILES.map((t, i) => (
             <li
-              key={l.label}
+              key={t.label}
               className={cn(
-                "transition-all duration-700",
-                open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+                "transition-all duration-300",
+                open ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0",
               )}
-              style={{ transitionDelay: open ? `${150 + i * 60}ms` : "0ms" }}
+              style={{ transitionDelay: open ? `${40 + i * 30}ms` : "0ms" }}
             >
               <Link
-                to={l.to}
-                {...("hash" in l ? { hash: l.hash } : {})}
+                to={t.to}
+                {...("hash" in t ? { hash: t.hash } : {})}
                 tabIndex={open ? 0 : -1}
                 onClick={() => setOpen(false)}
-                className="flex items-baseline gap-4 border-b border-ivory/10 py-4"
+                className="flex flex-col items-center gap-2 rounded-2xl bg-navy/70 px-2 py-3.5 text-center transition-colors active:bg-gold/15"
+                activeOptions={{ exact: t.to === "/" }}
+                activeProps={{ className: "!bg-gold/15 ring-1 ring-gold/30" }}
               >
-                <span className="label-mono text-gold">{l.n}</span>
-                <span className="font-display text-4xl">{l.label}</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-gold shadow-[var(--shadow-soft)]">
+                  <t.icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="text-[13px] font-semibold">{t.label}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <div className="space-y-4">
-          <div className="flex gap-5 text-sm text-ivory/60">
-            <Link to="/videos" tabIndex={open ? 0 : -1}>
-              Videos
-            </Link>
-            <Link to="/blog" tabIndex={open ? 0 : -1}>
-              Blog
-            </Link>
-          </div>
+        <div className="mt-2 grid grid-cols-[1fr_auto] gap-2">
           <WhatsAppLink
+            source="mobile_menu"
             message="Hi Scale Flow, I want a website developed."
             tabIndex={open ? 0 : -1}
-            className="btn w-full bg-whatsapp py-4 font-semibold text-white"
+            className="flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#25D366,#128C7E)] py-3.5 text-sm font-semibold text-white"
           >
             <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
           </WhatsAppLink>
+          <a
+            href="tel:+919873721207"
+            tabIndex={open ? 0 : -1}
+            aria-label="Call Scale Flow"
+            className="flex w-14 items-center justify-center rounded-2xl border border-ivory/10 bg-white text-gold"
+          >
+            <Phone className="h-5 w-5" />
+          </a>
         </div>
+        <p className="mt-3 flex items-center justify-center gap-2 pb-1 text-[11px] text-ivory/55">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60" />
+            <span className="relative h-2 w-2 rounded-full bg-whatsapp" />
+          </span>
+          Taking new projects · Reply within minutes
+        </p>
       </div>
     </header>
   );

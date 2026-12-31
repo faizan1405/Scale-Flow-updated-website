@@ -26,6 +26,7 @@ import { SiteMock } from "@/components/site/SiteMock";
 import { Words } from "@/components/site/Words";
 import { SlideLabel, btnGhost, btnLarge, btnPrimary } from "@/components/site/Magnetic";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
+import { Rail } from "@/components/site/Rail";
 import { prefersReducedMotion, useReveal } from "@/lib/motion";
 import { formatINR } from "@/lib/quote";
 import { cn } from "@/lib/utils";
@@ -482,7 +483,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
     <section
       ref={ref}
       id="work"
-      className="cv-auto scroll-mt-24 px-6 pb-16 pt-16 md:px-12 md:pb-24 md:pt-24"
+      className="scroll-mt-24 px-5 py-10 md:px-12 md:py-16"
       aria-labelledby="selected-title"
     >
       <div className="mx-auto max-w-7xl">
@@ -500,7 +501,10 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
             </Link>
           }
         />
-        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] [&::-webkit-scrollbar]:hidden">
+        <Rail
+          label="projects"
+          trackClassName="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3 lg:grid-rows-[auto_auto_auto] [&::-webkit-scrollbar]:hidden"
+        >
           {projects.map((p, i) => {
             const cat = categories.find((c) => c.id === p.categoryId);
             const big = i === 0;
@@ -554,7 +558,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
               </Link>
             );
           })}
-        </div>
+        </Rail>
       </div>
     </section>
   );
@@ -597,7 +601,7 @@ function SectionHead({
   return (
     <div
       className={cn(
-        "mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-12",
+        "mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-10",
         center && "flex-col items-center text-center",
       )}
     >
@@ -637,7 +641,7 @@ function Industries({ projects }: { projects: Project[] }) {
   }).filter((c) => c.count > 0 && c.cover && c.slug);
   if (!cards.length) return null;
   return (
-    <section ref={ref} className="cv-auto surface-dark py-16 md:py-24" aria-labelledby="ind-title">
+    <section ref={ref} className="surface-dark py-10 md:py-16" aria-labelledby="ind-title">
       <div className="mx-auto max-w-7xl px-6 md:px-12">
         <SectionHead
           n="(03) — What we build"
@@ -649,7 +653,10 @@ function Industries({ projects }: { projects: Project[] }) {
           }
         />
       </div>
-      <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:mx-auto md:grid md:max-w-7xl md:grid-cols-4 md:gap-5 md:overflow-visible md:px-12 [&::-webkit-scrollbar]:hidden">
+      <Rail
+        label="industries"
+        trackClassName="flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:mx-auto md:grid md:max-w-7xl md:grid-cols-4 md:gap-5 md:overflow-visible md:px-12 [&::-webkit-scrollbar]:hidden"
+      >
         {cards.map((c, i) => (
           <Link
             key={c.name}
@@ -686,7 +693,7 @@ function Industries({ projects }: { projects: Project[] }) {
             </div>
           </Link>
         ))}
-      </div>
+      </Rail>
     </section>
   );
 }
@@ -709,24 +716,19 @@ function Process() {
   );
 }
 
-/* 05 — REVIEWS: rating summary + verified review cards (swipe on phones) */
+/* 05 — REVIEWS: rating banner + every review in one compact collage (no sideways scroll) */
 const HOME_TESTIMONIAL_IDS = ["test-swayam-goyal", "test-being-you-always", "test-ezymiles"];
 function HomeTestimonials() {
   const { testimonials } = useDB();
   const ref = useReveal<HTMLElement>([testimonials.length]);
   const live = testimonials.filter((t) => t.published);
-  const picked = HOME_TESTIMONIAL_IDS.map((id) => live.find((t) => t.id === id)).filter(
+  // best three first, then the rest
+  const first = HOME_TESTIMONIAL_IDS.map((id) => live.find((t) => t.id === id)).filter(
     (t): t is NonNullable<typeof t> => !!t,
   );
-  const list = (
-    picked.length === 3 ? picked : [...picked, ...live.filter((t) => !picked.includes(t))]
-  ).slice(0, 3);
+  const list = [...first, ...live.filter((t) => !first.includes(t))];
   if (!list.length) return null;
   const avg = live.reduce((s, t) => s + (t.rating ?? 5), 0) / Math.max(live.length, 1);
-  const dist = [5, 4, 3, 2, 1].map((r) => ({
-    r,
-    n: live.filter((t) => Math.round(t.rating ?? 5) === r).length,
-  }));
   const initials = (n: string) =>
     n
       .replace(/^(CA|Dr\.?)\s+/i, "")
@@ -735,111 +737,98 @@ function HomeTestimonials() {
       .slice(0, 2)
       .map((w) => w[0]?.toUpperCase())
       .join("");
-  const hues = ["oklch(0.62 0.12 65)", "oklch(0.58 0.1 30)", "oklch(0.55 0.08 200)"];
+  const hues = [
+    "oklch(0.62 0.12 65)",
+    "oklch(0.58 0.1 30)",
+    "oklch(0.55 0.08 200)",
+    "oklch(0.55 0.1 150)",
+    "oklch(0.5 0.09 280)",
+  ];
   return (
-    <section
-      ref={ref}
-      className="cv-auto surface-dark py-16 md:py-24"
-      aria-labelledby="reviews-title"
-    >
-      <div className="mx-auto max-w-7xl px-6 md:px-12">
+    <section ref={ref} className="surface-dark section-pad" aria-labelledby="reviews-title">
+      <div className="mx-auto max-w-7xl">
         <SectionHead n="(05) — Reviews" id="reviews-title" title="What our clients say." />
-      </div>
-      <div className="mx-auto grid max-w-7xl gap-5 md:px-12 lg:grid-cols-12">
-        {/* rating summary */}
-        <div data-reveal className="mx-6 md:mx-0 lg:col-span-4">
-          <div className="card-soft flex h-full flex-col p-5 md:p-7">
-            <p className="text-sm font-semibold text-ivory/70">Client rating</p>
-            <div className="mt-3 flex items-end gap-3">
-              <span className="font-display text-6xl leading-none">{avg.toFixed(1)}</span>
-              <span className="pb-2 text-sm text-ivory/55">out of 5</span>
-            </div>
-            <span className="mt-3 flex text-gold">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-5 w-5 fill-current" />
-              ))}
+        {/* rating banner */}
+        <div
+          data-reveal
+          className="card-soft mb-4 flex flex-wrap items-center justify-between gap-4 p-4 md:mb-5 md:p-5"
+        >
+          <div className="flex items-center gap-4">
+            <span className="font-display text-4xl leading-none md:text-5xl">{avg.toFixed(1)}</span>
+            <span>
+              <span className="flex text-gold">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-current" />
+                ))}
+              </span>
+              <span className="mt-1 flex items-center gap-1.5 text-xs text-ivory/60">
+                <ShieldCheck className="h-3.5 w-3.5 text-gold" /> From 100+ happy clients
+              </span>
             </span>
-            <ul className="mt-6 hidden space-y-2 md:block">
-              {dist.map(({ r, n }) => (
-                <li key={r} className="flex items-center gap-3 text-xs text-ivory/60">
-                  <span className="w-3">{r}</span>
-                  <Star className="h-3 w-3 fill-current text-gold" />
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-navy">
-                    <span
-                      className="block h-full rounded-full bg-gold"
-                      style={{ width: `${live.length ? (n / live.length) * 100 : 0}%` }}
-                    />
-                  </span>
-                  <span className="w-9 text-right">{n > 0 ? "100+" : "0"}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-6 flex items-center gap-2 text-xs text-ivory/60">
-              <ShieldCheck className="h-4 w-4 text-gold" /> From 100+ happy clients
-            </p>
-            <Link to="/testimonials" className={cn(btnPrimary, "mt-auto w-full !mt-8")}>
-              Read all reviews <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
+          <Link
+            to="/testimonials"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline"
+          >
+            Read all reviews <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-        {/* cards */}
-        <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 [scrollbar-width:none] md:px-0 lg:col-span-8 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden">
+        {/* collage */}
+        <div className="columns-2 gap-3 md:columns-3 md:gap-4 lg:columns-4">
           {list.map((t, i) => (
-            <figure
-              key={t.id}
-              data-reveal
-              className="card-soft flex w-[82vw] shrink-0 snap-start flex-col p-6 sm:w-[60vw] lg:w-auto"
-            >
-              <div className="flex items-center gap-3">
+            <figure key={t.id} className="card-soft mb-3 break-inside-avoid p-3.5 md:mb-4 md:p-5">
+              <div className="flex items-center gap-2.5">
                 {t.avatarUrl ? (
                   <img
                     src={t.avatarUrl}
                     alt={t.clientName}
-                    className="h-11 w-11 rounded-full object-cover"
+                    className="h-8 w-8 shrink-0 rounded-full object-cover md:h-10 md:w-10"
                     loading="lazy"
-                    width="44"
-                    height="44"
+                    width="40"
+                    height="40"
                   />
                 ) : (
                   <span
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-white md:h-10 md:w-10 md:text-sm"
                     style={{ background: hues[i % hues.length] }}
                   >
                     {initials(t.clientName)}
                   </span>
                 )}
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{t.clientName}</span>
-                  <span className="block truncate text-xs text-ivory/55">{t.role}</span>
+                  <span className="flex items-center gap-1 truncate text-[13px] font-semibold md:text-sm">
+                    <span className="truncate">{t.clientName}</span>
+                    <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-[oklch(0.55_0.14_150)]" />
+                  </span>
+                  <span className="block truncate text-[11px] text-ivory/55 md:text-xs">
+                    {t.role}
+                  </span>
                 </span>
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="flex text-gold">
-                  {Array.from({ length: Math.round(t.rating ?? 5) }).map((_, k) => (
-                    <Star key={k} className="h-4 w-4 fill-current" />
-                  ))}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-semibold text-[oklch(0.45_0.12_150)]">
-                  <BadgeCheck className="h-3.5 w-3.5" /> Verified client
-                </span>
-              </div>
-              <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-ivory/80">
+              <span className="mt-2.5 flex text-gold">
+                {Array.from({ length: Math.round(t.rating ?? 5) }).map((_, k) => (
+                  <Star key={k} className="h-3 w-3 fill-current md:h-3.5 md:w-3.5" />
+                ))}
+              </span>
+              <blockquote
+                className={cn(
+                  "mt-2 text-[12.5px] leading-relaxed text-ivory/80 md:text-[14px]",
+                  i % 3 === 1 ? "line-clamp-6 md:line-clamp-[8]" : "line-clamp-4 md:line-clamp-6",
+                )}
+              >
                 “{t.quote}”
               </blockquote>
-              <figcaption className="mt-5 border-t border-ivory/10 pt-4">
-                {t.websiteUrl ? (
-                  <a
-                    href={t.websiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold hover:underline"
-                  >
-                    <Globe className="h-3.5 w-3.5" /> {t.projectTitle} · see live site
-                  </a>
-                ) : (
-                  <span className="text-xs text-ivory/55">{t.projectTitle}</span>
-                )}
-              </figcaption>
+              {t.websiteUrl && (
+                <a
+                  href={t.websiteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2.5 inline-flex max-w-full items-center gap-1 truncate text-[11px] font-semibold text-gold hover:underline md:text-xs"
+                >
+                  <Globe className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{t.projectTitle}</span>
+                </a>
+              )}
             </figure>
           ))}
         </div>
@@ -907,7 +896,7 @@ function Pricing() {
     <section
       ref={ref}
       id="pricing"
-      className="cv-auto scroll-mt-24 section-pad"
+      className="scroll-mt-24 section-pad"
       aria-labelledby="pricing-title"
     >
       <div className="mx-auto max-w-7xl">
@@ -918,7 +907,10 @@ function Pricing() {
           sub="Pick a starting point, then message us on WhatsApp. We reply with your exact price."
           center
         />
-        <div className="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden">
+        <Rail
+          label="packages"
+          trackClassName="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden"
+        >
           {PRICING.map((c) => {
             const pkg = packages.find((p) => p.id === c.id);
             if (pkg && !pkg.enabled) return null;
@@ -965,18 +957,16 @@ function Pricing() {
                   }
                   className={cn(
                     "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition",
-                    c.popular || c.custom
-                      ? "bg-[linear-gradient(135deg,#25D366,#128C7E)] text-white shadow-[0_12px_28px_-12px_rgba(18,140,126,0.9)] hover:brightness-105"
-                      : "border border-[#25D366]/40 bg-white text-[#128C7E] hover:bg-[#25D366] hover:text-white",
+                    "bg-[linear-gradient(135deg,#25D366,#128C7E)] text-white shadow-[0_12px_28px_-12px_rgba(18,140,126,0.9)] hover:brightness-105",
                   )}
                 >
                   <WhatsAppIcon className="h-4 w-4" />
-                  {c.custom ? "Send your requirement" : "Enquire on WhatsApp"}
+                  Enquire on WhatsApp
                 </WhatsAppLink>
               </div>
             );
           })}
-        </div>
+        </Rail>
         <div
           data-reveal
           className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3 text-center text-sm text-ivory/70"
@@ -1012,7 +1002,7 @@ const COMPARE: { k: string; us: string; them: string }[] = [
 function WhyUs() {
   const ref = useReveal<HTMLElement>();
   return (
-    <section ref={ref} className="cv-auto section-pad" aria-labelledby="why-title">
+    <section ref={ref} className="section-pad" aria-labelledby="why-title">
       <div className="mx-auto max-w-5xl">
         <SectionHead
           n="(07) — Why Scale Flow"
@@ -1021,7 +1011,34 @@ function WhyUs() {
           sub="Delhi's website maker and web developer in Connaught Place, serving businesses across India."
           center
         />
-        <div data-reveal className="card-soft overflow-hidden">
+        {/* phones: one compact row per point */}
+        <ul data-reveal className="card-soft divide-y divide-ivory/10 overflow-hidden md:hidden">
+          {COMPARE.map((r) => (
+            <li key={r.k} className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3.5">
+              <span className="min-w-0">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-ivory/45">
+                  {r.k}
+                </span>
+                <span className="mt-1 flex items-start gap-1.5 text-[14px] font-semibold leading-snug">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> {r.us}
+                </span>
+                <span className="mt-1 flex items-start gap-1.5 text-[12px] leading-snug text-ivory/45">
+                  <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ivory/25" />
+                  <span className="line-through decoration-ivory/25">{r.them}</span>
+                </span>
+              </span>
+            </li>
+          ))}
+          <li className="flex items-center justify-between gap-2 bg-[oklch(0.985_0.012_78)] px-4 py-2.5 text-[11px] text-ivory/55">
+            <span className="flex items-center gap-1.5 font-semibold text-gold">
+              <CheckCircle2 className="h-3.5 w-3.5" /> Scale Flow
+            </span>
+            <span className="flex items-center gap-1.5">
+              <XCircle className="h-3.5 w-3.5 text-ivory/30" /> Typical agency
+            </span>
+          </li>
+        </ul>
+        <div data-reveal className="card-soft hidden overflow-hidden md:block">
           <div className="grid grid-cols-[1fr_1fr] border-b border-ivory/10 text-sm font-semibold md:grid-cols-[0.8fr_1.2fr_1fr]">
             <span className="hidden px-6 py-4 text-ivory/50 md:block">&nbsp;</span>
             <span className="flex items-center gap-2 bg-[linear-gradient(180deg,oklch(0.97_0.02_75),oklch(0.99_0.01_80))] px-4 py-4 text-gold md:px-6">
@@ -1071,7 +1088,7 @@ function FaqSection() {
   return (
     <section
       ref={ref}
-      className="cv-auto surface-light px-6 py-14 md:px-12 md:py-20"
+      className="surface-light px-5 py-10 md:px-12 md:py-16"
       aria-labelledby="faq-title"
     >
       <div className="mx-auto max-w-4xl">

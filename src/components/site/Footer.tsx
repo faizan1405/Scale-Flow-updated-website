@@ -34,7 +34,7 @@ export function Footer() {
   return (
     <footer
       ref={ref}
-      className="cv-auto relative overflow-hidden px-6 pb-20 pt-6 text-ivory md:px-12 md:pb-8 md:pt-10"
+      className="relative overflow-hidden px-6 pb-20 pt-6 text-ivory md:px-12 md:pb-8 md:pt-10"
     >
       <div
         aria-hidden
@@ -96,28 +96,49 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Scale Flow on Instagram"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:text-white text-[#E1306C] hover:border-transparent hover:bg-[linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-deep"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[18px] w-[18px]"
-                  fill="currentColor"
-                  aria-hidden
-                >
-                  <path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.4 1 .4 2.2.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .4-2.2.4-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.4-1-.4-2.2C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.4 2.2-.4C8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
+                <svg viewBox="0 0 24 24" className="h-[21px] w-[21px]" aria-hidden>
+                  <defs>
+                    <radialGradient id="ig-grad" cx="0.3" cy="1.07" r="1.3">
+                      <stop offset="0" stopColor="#FED576" />
+                      <stop offset="0.26" stopColor="#F47133" />
+                      <stop offset="0.61" stopColor="#BC3081" />
+                      <stop offset="1" stopColor="#4C63D2" />
+                    </radialGradient>
+                  </defs>
+                  <rect
+                    x="2.2"
+                    y="2.2"
+                    width="19.6"
+                    height="19.6"
+                    rx="5.6"
+                    fill="none"
+                    stroke="url(#ig-grad)"
+                    strokeWidth="2.1"
+                  />
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="4.4"
+                    fill="none"
+                    stroke="url(#ig-grad)"
+                    strokeWidth="2.1"
+                  />
+                  <circle cx="17.4" cy="6.6" r="1.3" fill="url(#ig-grad)" />
                 </svg>
               </a>
               <WhatsAppLink
                 message="Hi Scale Flow, I want a website developed."
                 aria-label="Chat with Scale Flow on WhatsApp"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:text-white text-[#25D366] hover:border-[#25D366] hover:bg-[#25D366]"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-deep text-[#25D366]"
               >
                 <WhatsAppIcon className="h-[18px] w-[18px]" />
               </WhatsAppLink>
               <a
                 href={`mailto:${email}`}
                 aria-label="Email Scale Flow"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:text-white text-gold hover:border-gold hover:bg-gold"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-ivory/10 bg-white shadow-[var(--shadow-soft)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-deep text-[#EA4335]"
               >
                 <Mail className="h-[18px] w-[18px]" />
               </a>

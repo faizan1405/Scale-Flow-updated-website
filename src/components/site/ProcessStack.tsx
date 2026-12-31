@@ -77,6 +77,44 @@ export function ProcessStack({ className }: { className?: string }) {
 
   return (
     <div className={cn("relative", className)}>
+      {/* phones: compact vertical timeline */}
+      <ol className="card-soft relative p-4 md:hidden">
+        {PROCESS_STEPS.map((s, i) => {
+          const Icon = s.icon;
+          const last = i === PROCESS_STEPS.length - 1;
+          return (
+            <li key={s.t} className="relative flex gap-3.5 pb-5 last:pb-0">
+              {!last && (
+                <span
+                  aria-hidden
+                  className="absolute left-[1.15rem] top-11 bottom-1 w-px bg-[linear-gradient(to_bottom,var(--gold),transparent)] opacity-40"
+                />
+              )}
+              <span
+                className="relative flex h-[2.3rem] w-[2.3rem] shrink-0 items-center justify-center rounded-xl text-gold shadow-[var(--shadow-soft)]"
+                style={{ background: `linear-gradient(145deg, oklch(1 0 0), ${s.tint})` }}
+              >
+                <Icon className="h-[1.1rem] w-[1.1rem]" />
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[15px] font-semibold">
+                    <span className="mr-1.5 font-mono text-xs text-gold">0{i + 1}</span>
+                    {s.t}
+                  </h3>
+                  <span className="shrink-0 rounded-full bg-gold/10 px-2 py-0.5 text-[10.5px] font-semibold text-gold">
+                    {s.when}
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] leading-snug text-ivory/60">{s.d}</p>
+                <p className="mt-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ivory/75">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-gold" /> {s.o}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       {/* progress rail (desktop) */}
       <div
         aria-hidden
@@ -86,7 +124,7 @@ export function ProcessStack({ className }: { className?: string }) {
       </div>
       <ol
         ref={root}
-        className="relative -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 [scrollbar-width:none] md:mx-0 md:block md:space-y-10 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden"
+        className="relative hidden md:block md:space-y-10"
         style={{ perspective: "1400px" }}
       >
         {PROCESS_STEPS.map((s, i) => {

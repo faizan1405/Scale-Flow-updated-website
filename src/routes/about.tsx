@@ -144,7 +144,7 @@ function About() {
           </dl>
         </div>
 
-        <section className="mx-auto mt-20 max-w-5xl md:mt-28" aria-label="How we work">
+        <section className="mx-auto mt-12 max-w-5xl md:mt-20" aria-label="How we work">
           <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
               <p data-reveal className="label-mono mb-4 text-grey">
@@ -164,41 +164,43 @@ function About() {
           <ProcessStack />
         </section>
 
-        <section className="mt-16 md:mt-20" aria-labelledby="contact">
-          <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <section className="mt-12 md:mt-16" aria-labelledby="contact">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <Words as="h2" text="Let's talk." className="font-display block t-h2" />
             <p data-reveal className="max-w-sm text-ivory/60">
               Reach us whichever way suits you. WhatsApp is usually fastest.
             </p>
           </div>
-          <ul className="grid gap-5 sm:grid-cols-2">
-            {cards.map((c, i) => (
-              <li key={c.label} data-reveal data-delay={i * 0.1}>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {cards.map((c) => (
+              <li key={c.label} data-reveal>
                 <a
                   href={c.href}
                   target={c.external ? "_blank" : undefined}
                   rel={c.external ? "noopener noreferrer" : undefined}
-                  className="group flex h-full flex-col justify-between gap-12 card-soft p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-gold/50 hover:shadow-deep md:p-9"
+                  className="group card-soft flex h-full items-center gap-4 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/50 hover:shadow-deep md:p-5"
                 >
-                  <span className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-ivory/15 text-gold transition-colors duration-500 group-hover:bg-gold group-hover:text-midnight">
-                      <c.icon className="h-5 w-5" />
-                    </span>
-                    <ArrowUpRight className="h-5 w-5 text-ivory/30 transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-gold" />
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-white">
+                    <c.icon className="h-5 w-5" />
                   </span>
-                  <span>
-                    <span className="label-mono block text-grey">{c.label}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-grey">
+                      {c.label}
+                    </span>
                     <span
                       className={
                         c.long
-                          ? "mt-3 block text-base leading-relaxed"
-                          : "font-display mt-3 block break-words text-2xl md:text-3xl"
+                          ? "mt-0.5 block text-sm leading-snug"
+                          : "mt-0.5 block truncate text-base font-semibold md:text-lg"
                       }
                     >
                       {c.value}
                     </span>
-                    <span className="mt-5 block text-sm font-semibold text-gold">{c.cta} →</span>
                   </span>
+                  <span className="hidden shrink-0 text-xs font-semibold text-gold sm:inline">
+                    {c.cta} →
+                  </span>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-ivory/30 sm:hidden" />
                 </a>
               </li>
             ))}

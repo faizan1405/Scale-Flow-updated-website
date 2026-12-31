@@ -102,6 +102,9 @@ export function useReveal<T extends HTMLElement>(deps: unknown[] = []): RefObjec
   useGsapEffect(({ gsap }) => {
     const el = ref.current;
     if (!el) return;
+    // Phones: no scroll reveals. Content is already visible; animating it while the user's
+    // first swipe loads GSAP made the page feel like it hangs.
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
     const ctx = gsap.context(() => {
       el.querySelectorAll<HTMLElement>("[data-reveal]").forEach((node) => {
         const rect = node.getBoundingClientRect();
