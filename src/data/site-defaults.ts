@@ -309,7 +309,7 @@ export const siteDefaults: SiteContent = {
   },
   workPage: {
     title: "Real websites. Real businesses.",
-    sub: "Every project here is a real client website we designed and built. Tap any one to see the full case study.",
+    sub: "Every project here is a real website we designed and built. Tap any one to open the live site.",
   },
   contactPage: {
     title: "Let's build something exceptional.",

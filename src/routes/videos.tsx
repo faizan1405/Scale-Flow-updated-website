@@ -163,7 +163,13 @@ function Videos() {
             </p>
             <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {related.map((p) => (
-                <Link key={p.id} to="/work/$slug" params={{ slug: p.slug }} className="group block">
+                <a
+                  key={p.id}
+                  href={p.liveUrl || "/work"}
+                  target={p.liveUrl ? "_blank" : undefined}
+                  rel={p.liveUrl ? "noopener noreferrer" : undefined}
+                  className="group block"
+                >
                   <div className="overflow-hidden rounded-lg border border-ivory/10">
                     <div className="transition-transform duration-1000 ease-out group-hover:scale-105">
                       <SiteMock project={p} />
@@ -171,9 +177,9 @@ function Videos() {
                   </div>
                   <p className="font-display mt-4 text-2xl">{p.title}</p>
                   <p className="label-mono mt-1 text-grey transition-colors group-hover:text-gold">
-                    Explore project →
+                    Visit website ↗
                   </p>
-                </Link>
+                </a>
               ))}
             </div>
             <Link to="/work" className={cn(btnPrimary, "mt-12")}>
@@ -246,9 +252,16 @@ function Videos() {
         footer={
           openProject && (
             <>
-              <Link to="/work/$slug" params={{ slug: openProject.slug }} className={btnGhost}>
-                View Project
-              </Link>
+              {openProject.liveUrl && (
+                <a
+                  href={openProject.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={btnGhost}
+                >
+                  Visit Live Website
+                </a>
+              )}
               <WhatsAppLink
                 message={`Hi Scale Flow, I saw your video for ${openProject.title}. I'd like a similar website.`}
                 className={btnWhatsApp}

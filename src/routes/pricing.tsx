@@ -83,7 +83,7 @@ function PricingPage() {
   ];
 
   return (
-    <main id="main" ref={ref} className="px-5 pb-12 pt-28 sm:px-8 md:px-12 md:pb-16 md:pt-32">
+    <main id="main" ref={ref} className="px-5 pb-10 pt-24 sm:px-8 md:px-12 md:pb-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -102,12 +102,12 @@ function PricingPage() {
         </header>
 
         {/* packages */}
-        <section aria-label="Packages" className="mt-8 md:mt-12">
+        <section aria-label="Packages" className="mt-6 md:mt-8">
           <PricingCards showNote={false} />
         </section>
 
         {/* included in every package */}
-        <section aria-labelledby="inc-title" className="mt-12 md:mt-16">
+        <section aria-labelledby="inc-title" className="mt-8 md:mt-12">
           <h2 id="inc-title" className="font-display t-h3 text-center">
             Included in every package
           </h2>
@@ -131,7 +131,7 @@ function PricingPage() {
         </section>
 
         {/* add-ons */}
-        <section aria-labelledby="add-title" className="mx-auto mt-12 max-w-3xl md:mt-16">
+        <section aria-labelledby="add-title" className="mx-auto mt-8 max-w-3xl md:mt-12">
           <h2 id="add-title" className="font-display t-h3 text-center">
             Add-ons &amp; taxes
           </h2>
@@ -152,7 +152,7 @@ function PricingPage() {
         </section>
 
         {/* FAQ */}
-        <section aria-labelledby="pfaq-title" className="mx-auto mt-12 max-w-3xl md:mt-16">
+        <section aria-labelledby="pfaq-title" className="mx-auto mt-8 max-w-3xl md:mt-12">
           <h2 id="pfaq-title" className="font-display t-h3 text-center">
             Pricing questions
           </h2>
@@ -192,7 +192,7 @@ function PricingPage() {
         </section>
 
         {/* CTA */}
-        <section className="mx-auto mt-12 max-w-3xl md:mt-16">
+        <section className="mx-auto mt-8 max-w-3xl md:mt-12">
           <div className="card-soft mesh-bronze flex flex-col items-center gap-4 p-6 text-center md:p-10">
             <h2 className="font-display t-h2">{pp.ctaTitle}</h2>
             <p className="max-w-md text-sm text-ivory/65 md:text-base">{pp.ctaSub}</p>

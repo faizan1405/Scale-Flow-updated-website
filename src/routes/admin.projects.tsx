@@ -217,16 +217,17 @@ function Projects() {
                     <span>Featured</span>
                   </button>
 
-                  {p.published && p.slug && (
-                    <Link
-                      to="/work/$slug"
-                      params={{ slug: p.slug }}
-                      title="View on website"
-                      aria-label={`View ${p.title}`}
+                  {p.published && p.liveUrl && (
+                    <a
+                      href={p.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open live website"
+                      aria-label={`Open ${p.title} live website`}
                       className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 hover:border-slate-400 hover:text-slate-900"
                     >
                       <ExternalLink className="h-4 w-4" />
-                    </Link>
+                    </a>
                   )}
 
                   <button type="button" onClick={() => setEditing(p)} className={aBtnGhost}>

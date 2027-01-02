@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/data/types";
@@ -178,27 +177,29 @@ export function HeroStack({
           aria-labelledby={`tab-hero-${active % n}`}
           className="absolute left-0 top-[20%] w-[84%] sm:top-[22%]"
         >
-          <Link
-            to="/work/$slug"
-            params={{ slug: main.slug }}
+          <a
+            href={main.liveUrl || "/work"}
+            target={main.liveUrl ? "_blank" : undefined}
+            rel={main.liveUrl ? "noopener noreferrer" : undefined}
             data-panel="main"
             className="group block overflow-hidden rounded-[18px] bg-white shadow-deep ring-1 ring-ivory/10"
-            aria-label={`View ${main.title}`}
+            aria-label={`Open ${main.title} live website`}
           >
             <SiteMock project={main} priority={true} sizes="(max-width: 768px) 340px, 560px" />
-          </Link>
+          </a>
           <p className="mt-4 flex min-w-0 items-center gap-3 pr-[22%] text-sm sm:gap-4">
             <span className="label-mono shrink-0 whitespace-nowrap text-gold">
               {String((active % n) + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
-            <Link
-              to="/work/$slug"
-              params={{ slug: main.slug }}
+            <a
+              href={main.liveUrl || "/work"}
+              target={main.liveUrl ? "_blank" : undefined}
+              rel={main.liveUrl ? "noopener noreferrer" : undefined}
               className="link-underline inline-flex min-w-0 items-center gap-1.5 font-medium"
             >
               <span className="truncate">{main.title}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-            </Link>
+            </a>
           </p>
         </div>
 

@@ -124,7 +124,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
   return (
     <section
       data-sf="hero"
-      className="surface-light relative overflow-hidden px-6 pb-8 pt-24 md:px-12 md:pb-14 md:pt-36"
+      className="surface-light relative overflow-hidden px-6 pb-6 pt-22 md:px-12 md:pb-10 md:pt-30"
       aria-labelledby="hero-title"
     >
       <div aria-hidden className="mesh-bronze pointer-events-none absolute inset-0 opacity-80" />
@@ -308,7 +308,7 @@ function ProofBar() {
     <section
       ref={ref}
       data-sf="numbers"
-      className="px-5 pb-12 md:px-12 md:pb-16"
+      className="px-5 pb-8 md:px-12 md:pb-10"
       aria-label="Scale Flow in numbers"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -372,7 +372,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
     <section
       data-sf="strip"
       aria-label="Recent projects"
-      className="relative space-y-6 overflow-hidden py-10 [contain:layout_style_paint] md:py-14"
+      className="relative space-y-5 overflow-hidden py-6 [contain:layout_style_paint] md:py-9"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-midnight to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-midnight to-transparent md:w-40" />
@@ -381,10 +381,11 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
         style={{ animation: `marquee ${shots.length * 4.5}s linear infinite` }}
       >
         {[...shots, ...shots].map((p, i) => (
-          <Link
+          <a
             key={p.id + i}
-            to="/work/$slug"
-            params={{ slug: p.slug }}
+            href={p.liveUrl || "/work"}
+            target={p.liveUrl ? "_blank" : undefined}
+            rel={p.liveUrl ? "noopener noreferrer" : undefined}
             tabIndex={i >= shots.length ? -1 : undefined}
             aria-hidden={i >= shots.length || undefined}
             className="group relative block w-56 shrink-0 overflow-hidden rounded-2xl border border-ivory/10 bg-white p-1.5 shadow-[var(--shadow-soft)] transition-transform duration-500 hover:-translate-y-1 md:w-72"
@@ -404,7 +405,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
               <span className="truncate text-sm font-semibold">{p.title}</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-ivory/40 transition-colors group-hover:text-gold" />
             </span>
-          </Link>
+          </a>
         ))}
       </div>
       <div
@@ -441,7 +442,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
       ref={ref}
       id="work"
       data-sf="work"
-      className="scroll-mt-24 px-5 py-10 md:px-12 md:py-16"
+      className="scroll-mt-24 px-5 py-7 md:px-12 md:py-11"
       aria-labelledby="selected-title"
     >
       <div className="mx-auto max-w-7xl">
@@ -467,21 +468,22 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
             const cat = categories.find((c) => c.id === p.categoryId);
             const big = i === 0;
             return (
-              <Link
+              <a
                 key={p.id}
-                to="/work/$slug"
-                params={{ slug: p.slug }}
+                href={p.liveUrl || "/work"}
+                target={p.liveUrl ? "_blank" : undefined}
+                rel={p.liveUrl ? "noopener noreferrer" : undefined}
                 data-reveal={i === 0 ? "scale" : undefined}
                 className={cn(
                   "group card-soft flex w-[84vw] shrink-0 snap-start flex-col overflow-hidden p-2.5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-deep sm:w-[60vw] md:w-auto",
                   big && "md:col-span-2 lg:row-span-2",
                 )}
-                aria-label={`View ${p.title}`}
+                aria-label={`Open ${p.title} live website`}
               >
                 <div className="overflow-hidden rounded-[14px] bg-navy">
                   <div className="relative transition-transform duration-700 ease-out group-hover:scale-[1.03]">
                     <span className="chip absolute bottom-3 left-3 z-10 translate-y-2 opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
-                      View case study <ArrowUpRight className="h-3.5 w-3.5" />
+                      Visit live site <ArrowUpRight className="h-3.5 w-3.5" />
                     </span>
                     <SiteMock
                       project={p}
@@ -513,7 +515,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
-              </Link>
+              </a>
             );
           })}
         </Rail>
@@ -559,7 +561,7 @@ function SectionHead({
   return (
     <div
       className={cn(
-        "mb-6 flex flex-wrap items-end justify-between gap-4 md:mb-10",
+        "mb-5 flex flex-wrap items-end justify-between gap-4 md:mb-7",
         center && "flex-col items-center text-center",
       )}
     >
@@ -595,7 +597,7 @@ function Industries({ projects }: { projects: Project[] }) {
     <section
       ref={ref}
       data-sf="industries"
-      className="surface-dark py-10 md:py-16"
+      className="surface-dark py-7 md:py-11"
       aria-labelledby="ind-title"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
@@ -927,7 +929,7 @@ function FaqSection() {
     <section
       ref={ref}
       data-sf="faq"
-      className="surface-light px-5 py-10 md:px-12 md:py-16"
+      className="surface-light px-5 py-7 md:px-12 md:py-11"
       aria-labelledby="faq-title"
     >
       <div className="mx-auto max-w-4xl">
@@ -945,7 +947,7 @@ function FaqSection() {
           </p>
         </div>
 
-        <div data-reveal className="mt-10 space-y-4">
+        <div data-reveal className="mt-7 space-y-3">
           {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (

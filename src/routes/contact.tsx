@@ -124,7 +124,7 @@ function Contact() {
   const label = "mb-1.5 block text-xs font-medium text-ivory/65";
 
   return (
-    <main id="main" ref={ref} className="surface-light px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
+    <main id="main" ref={ref} className="surface-light px-5 pb-10 pt-24 sm:px-8 md:px-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(CONTACT_PAGE_SCHEMA) }}

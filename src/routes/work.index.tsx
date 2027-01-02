@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Loader2, Search, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Loader2, Search, Sparkles, X } from "lucide-react";
 import { byOrder, useDB } from "@/data/store";
 import { inCategory, kindLabel, matchesQuery } from "@/data/portfolio-utils";
 import { ProjectCardSkeleton } from "@/components/site/ProjectCardSkeleton";
@@ -182,7 +182,7 @@ function Work() {
   const catName = (id: string) => db.categories.find((c) => c.id === id)?.name;
 
   return (
-    <main id="main" className="px-5 pb-12 pt-28 sm:px-8 md:px-12 md:pb-16 md:pt-32">
+    <main id="main" className="px-5 pb-8 pt-24 sm:px-8 md:px-12 md:pb-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
@@ -301,10 +301,11 @@ function Work() {
           <>
             {/* featured spotlight */}
             {featured && (
-              <Link
-                to="/work/$slug"
-                params={{ slug: featured.slug }}
-                className="group card-soft mt-6 grid overflow-hidden p-2 transition-shadow duration-500 hover:shadow-deep md:mt-8 md:grid-cols-12 md:items-center md:gap-8 md:p-3"
+              <a
+                href={featured.liveUrl || "#"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group card-soft mt-5 grid overflow-hidden p-2 transition-shadow duration-500 hover:shadow-deep md:mt-6 md:grid-cols-12 md:items-center md:gap-8 md:p-3"
               >
                 <div className="overflow-hidden rounded-[14px] bg-navy md:col-span-8">
                   <div className="transition-transform duration-700 group-hover:scale-[1.02]">
@@ -326,10 +327,10 @@ function Work() {
                     {kindLabel(featured) && ` · ${kindLabel(featured)}`}
                   </p>
                   <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold text-white transition-colors group-hover:bg-gold">
-                    View case study <ArrowRight className="h-4 w-4" />
+                    Visit live website <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
-              </Link>
+              </a>
             )}
 
             {/* grid */}
@@ -337,7 +338,7 @@ function Work() {
               ref={grid}
               id="work-projects-grid"
               aria-busy={loadingMore}
-              className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-5 lg:grid-cols-3"
+              className="mt-4 grid grid-cols-2 gap-3 md:mt-5 md:gap-5 lg:grid-cols-3"
             >
               {visible.map((p, i) => (
                 <Fragment key={p.id}>
@@ -350,12 +351,15 @@ function Work() {
                     data-item
                     className="group card-soft relative flex flex-col overflow-hidden p-1.5 transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-deep md:p-2"
                   >
-                    <Link
-                      to="/work/$slug"
-                      params={{ slug: p.slug }}
-                      className="absolute inset-0 z-[1]"
-                      aria-label={`View ${p.title} case study`}
-                    />
+                    {p.liveUrl && (
+                      <a
+                        href={p.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute inset-0 z-[1]"
+                        aria-label={`Open live website for ${p.title} in a new tab`}
+                      />
+                    )}
                     <div className="overflow-hidden rounded-[12px] bg-navy">
                       <div className="transition-transform duration-700 group-hover:scale-[1.03]">
                         <SiteMock
@@ -377,21 +381,13 @@ function Work() {
                       </p>
                       <div className="mt-auto flex items-center justify-between gap-2 pt-2.5 md:pt-4">
                         <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] font-semibold text-ivory/70 transition-colors group-hover:text-gold md:text-sm">
-                          <span className="md:hidden">View</span>
-                          <span className="hidden md:inline">Case study</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
+                          Visit website
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </span>
                         {p.liveUrl && (
-                          <a
-                            href={p.liveUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open live website for ${p.title} in a new tab`}
-                            className="relative z-[2] inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-600 hover:text-white md:px-2.5 md:text-xs"
-                          >
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 md:px-2.5 md:text-xs">
                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Live
-                            <ArrowUpRight className="h-3 w-3" />
-                          </a>
+                          </span>
                         )}
                       </div>
                     </div>

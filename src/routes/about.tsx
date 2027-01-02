@@ -103,7 +103,7 @@ function About() {
   ];
 
   return (
-    <main id="main" ref={ref} className="surface-light px-5 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
+    <main id="main" ref={ref} className="surface-light px-5 pb-10 pt-24 sm:px-8 md:px-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
@@ -137,7 +137,7 @@ function About() {
           </dl>
         </div>
 
-        <section className="mx-auto mt-12 max-w-5xl md:mt-20" aria-label="How we work">
+        <section className="mx-auto mt-8 max-w-5xl md:mt-12" aria-label="How we work">
           <div className="mb-10 grid gap-6 md:mb-12 md:grid-cols-12 md:items-end">
             <div className="md:col-span-7">
               <p data-reveal className="label-mono mb-4 text-grey">
@@ -157,7 +157,7 @@ function About() {
           <ProcessStack />
         </section>
 
-        <section className="mt-12 md:mt-16" aria-labelledby="contact">
+        <section className="mt-8 md:mt-12" aria-labelledby="contact">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <Words as="h2" text="Let's talk." className="font-display block t-h2" />
             <p data-reveal className="max-w-sm text-ivory/60">

@@ -221,7 +221,7 @@ function TestimonialsPage() {
     t.projectId ? projectById.get(t.projectId) : undefined;
 
   return (
-    <main id="main" className="surface-light px-4 pb-16 pt-28 sm:px-6 md:px-12 md:pt-32">
+    <main id="main" className="surface-light px-4 pb-10 pt-24 sm:px-6 md:px-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumb)) }}
@@ -393,15 +393,6 @@ function TestimonialsPage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2.5">
-                          {linked && linked.published && (
-                            <Link
-                              to="/work/$slug"
-                              params={{ slug: linked.slug }}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-ivory/20 px-4 py-2 text-xs font-medium text-ivory transition-colors hover:border-gold hover:text-gold"
-                            >
-                              Case study
-                            </Link>
-                          )}
                           {liveUrl && (
                             <a
                               href={liveUrl}
@@ -480,15 +471,6 @@ function TestimonialsPage() {
                                 </div>
                               </div>
                               <div className="flex flex-wrap items-center gap-2">
-                                {linked && linked.published && (
-                                  <Link
-                                    to="/work/$slug"
-                                    params={{ slug: linked.slug }}
-                                    className="rounded-full border border-ivory/15 px-3.5 py-1.5 text-xs font-medium text-ivory/80 transition-colors hover:border-gold hover:text-gold"
-                                  >
-                                    Case study
-                                  </Link>
-                                )}
                                 {liveUrl && (
                                   <a
                                     href={liveUrl}
@@ -552,15 +534,16 @@ function TestimonialsPage() {
                                 </div>
                               </div>
 
-                              {linked && linked.published && (
-                                <Link
-                                  to="/work/$slug"
-                                  params={{ slug: linked.slug }}
-                                  aria-label={`View ${projectLabel} case study`}
-                                  className="shrink-0 rounded-full border border-ivory/15 px-3 py-1 text-[11px] font-medium text-ivory/75 transition-colors hover:border-gold hover:text-gold"
+                              {liveUrl && (
+                                <a
+                                  href={liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  aria-label={`Visit ${projectLabel} live website`}
+                                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ivory/15 px-3 py-1 text-[11px] font-medium text-ivory/75 transition-colors hover:border-gold hover:text-gold"
                                 >
-                                  Case study
-                                </Link>
+                                  Live <ArrowUpRight className="h-3 w-3" />
+                                </a>
                               )}
                             </div>
                           </div>
