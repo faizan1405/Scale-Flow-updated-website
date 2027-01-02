@@ -233,7 +233,7 @@ function Hero({ items }: { items: { label: string; project: Project }[] }) {
               <Rocket className="h-4 w-4" />
             </span>
             <span>
-              <span className="block text-[11px] text-ivory/55">Average delivery</span>
+              <span className="block text-[11px] text-ivory/55">Fast delivery</span>
               <span className="block text-sm font-bold text-ivory">7–14 days</span>
             </span>
           </div>
@@ -308,7 +308,7 @@ function ProofBar() {
     <section
       ref={ref}
       data-sf="numbers"
-      className="px-5 pb-8 md:px-12 md:pb-10"
+      className="px-5 pb-4 md:px-12 md:pb-6"
       aria-label="Scale Flow in numbers"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
@@ -375,7 +375,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
     <section
       data-sf="strip"
       aria-label="Recent projects"
-      className="relative space-y-5 overflow-hidden py-6 [contain:layout_style_paint] md:py-9"
+      className="relative space-y-3 overflow-hidden py-4 [contain:layout_style_paint] md:py-5"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-midnight to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-midnight to-transparent md:w-40" />
@@ -445,7 +445,7 @@ function SelectedWork({ projects, total }: { projects: Project[]; total: number 
       ref={ref}
       id="work"
       data-sf="work"
-      className="scroll-mt-24 px-5 py-7 md:px-12 md:py-11"
+      className="scroll-mt-24 px-5 py-5 md:px-12 md:py-7"
       aria-labelledby="selected-title"
     >
       <div className="mx-auto max-w-7xl">
@@ -533,7 +533,7 @@ function Eyebrow({ n, className }: { n: string; className?: string | undefined }
   const num = m?.[1];
   const text = m?.[2] ?? n;
   return (
-    <div data-reveal className={cn("mb-5 flex", className)}>
+    <div data-reveal className={cn("mb-3 flex", className)}>
       <span className="inline-flex items-center gap-2.5 rounded-full border border-gold/25 bg-white/80 py-1 pl-1 pr-4 shadow-[var(--shadow-soft)]">
         {num && (
           <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-gold px-2 text-xs font-bold text-white">
@@ -564,7 +564,7 @@ function SectionHead({
   return (
     <div
       className={cn(
-        "mb-5 flex flex-wrap items-end justify-between gap-4 md:mb-7",
+        "mb-4 flex flex-wrap items-end justify-between gap-4 md:mb-5",
         center && "flex-col items-center text-center",
       )}
     >
@@ -600,7 +600,7 @@ function Industries({ projects }: { projects: Project[] }) {
     <section
       ref={ref}
       data-sf="industries"
-      className="surface-dark py-7 md:py-11"
+      className="surface-dark py-5 md:py-7"
       aria-labelledby="ind-title"
     >
       <div className="mx-auto max-w-7xl px-6 md:px-12">
@@ -823,7 +823,7 @@ function Pricing() {
           center
         />
         <PricingCards />
-        <p className="mt-4 text-center">
+        <p className="mt-2 text-center">
           <Link
             to="/pricing"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline"
@@ -912,7 +912,7 @@ function WhyUs() {
         </div>
         <p
           data-reveal
-          className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-grey"
+          className="mt-3 flex items-center justify-center gap-2 text-center text-xs text-grey"
         >
           <MapPin className="h-3.5 w-3.5" /> Connaught Place · South Delhi · Gurugram · Noida ·
           Pan-India
@@ -932,7 +932,7 @@ function FaqSection() {
     <section
       ref={ref}
       data-sf="faq"
-      className="surface-light px-5 py-7 md:px-12 md:py-11"
+      className="surface-light px-5 py-5 md:px-12 md:py-7"
       aria-labelledby="faq-title"
     >
       <div className="mx-auto max-w-4xl">
@@ -945,12 +945,12 @@ function FaqSection() {
             italicLast
             className="font-display block t-h2"
           />
-          <p data-reveal className="mt-4 text-base text-ivory/65 md:text-lg">
+          <p data-reveal className="mt-3 text-base text-ivory/65 md:text-lg">
             {site.sections.faq.sub}
           </p>
         </div>
 
-        <div data-reveal className="mt-7 space-y-3">
+        <div data-reveal className="mt-5 space-y-3">
           {faqs.map((faq) => {
             const isOpen = openId === faq.id;
             return (

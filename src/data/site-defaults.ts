@@ -13,7 +13,7 @@ export const siteDefaults: SiteContent = {
   stats: [
     { id: "stat-websites", value: 250, suffix: "+", label: "Websites delivered" },
     { id: "stat-repeat", value: 50, suffix: "+", label: "Repeat clients" },
-    { id: "stat-days", value: 7, valueTo: 14, suffix: "", label: "Days average delivery" },
+    { id: "stat-days", value: 7, valueTo: 14, suffix: " days", label: "Fast delivery" },
   ],
   rating: 5,
   repeatClientsLabel: "50+ clients came back to us",
@@ -323,7 +323,7 @@ export const siteDefaults: SiteContent = {
       { id: "ab-1", value: "250+", label: "Websites delivered" },
       { id: "ab-2", value: "50+", label: "Repeat clients" },
       { id: "ab-3", value: "5+ yrs", label: "Building websites" },
-      { id: "ab-4", value: "7–14", label: "Days average delivery" },
+      { id: "ab-4", value: "7–14 days", label: "Fast delivery" },
     ],
   },
   footer: {

@@ -80,7 +80,7 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
       {showNote && (
         <div
           data-reveal
-          className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 text-center text-sm text-ivory/70"
+          className="mx-auto mt-4 flex max-w-3xl flex-col items-center gap-2 text-center text-sm text-ivory/70"
         >
           <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">
             Terms &amp; Conditions apply
