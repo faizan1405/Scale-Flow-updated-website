@@ -1,21 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  BadgeIndianRupee,
-  ChevronDown,
-  Clock,
-  LifeBuoy,
-  Plug,
-  Search,
-  Smartphone,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ChevronDown, Clock, LifeBuoy, Search, Smartphone } from "lucide-react";
 import { Words } from "@/components/site/Words";
 import { PricingCards } from "@/components/site/PricingCards";
 import { WhatsAppIcon, WhatsAppLink } from "@/components/site/WhatsApp";
 import { useDB } from "@/data/store";
 import { useReveal } from "@/lib/motion";
-import { formatINR } from "@/lib/quote";
 import { getBreadcrumbSchema, getFaqSchema } from "@/lib/seo-schema";
 import { cn } from "@/lib/utils";
 
@@ -46,36 +36,14 @@ const INCLUDED_ICONS = [Smartphone, Search, WhatsAppIcon, Clock, LifeBuoy] as co
 
 function PricingPage() {
   const ref = useReveal<HTMLElement>();
-  const { features, site } = useDB();
+  const { site } = useDB();
   const faqs = site.pricingFaqs;
   const pp = site.pricingPage;
   const INCLUDED = pp.included.map((it, i) => ({
     ...it,
     icon: INCLUDED_ICONS[i % INCLUDED_ICONS.length]!,
   }));
-  const adminPrice = features.find((f) => f.id === "admin")?.price ?? 10000;
   const [open, setOpen] = useState<number | null>(0);
-
-  const addons = [
-    {
-      icon: SlidersHorizontal,
-      t: "Admin panel",
-      d: "Update your content yourself, without a developer.",
-      p: `+${formatINR(adminPrice)}`,
-    },
-    {
-      icon: Plug,
-      t: "Extra integration",
-      d: "Per third-party tool. Payment gateway is included in E-commerce.",
-      p: `+${formatINR(pp.integrationPrice)}`,
-    },
-    {
-      icon: BadgeIndianRupee,
-      t: "GST",
-      d: "Charged on the final amount.",
-      p: `${pp.gstPercent}%`,
-    },
-  ];
 
   const breadcrumbs = [
     { name: "Home", path: "/" },
@@ -125,27 +93,6 @@ function PricingPage() {
                 </span>
                 <span className="text-sm font-semibold">{it.t}</span>
                 <span className="text-xs leading-snug text-ivory/55">{it.d}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* add-ons */}
-        <section aria-labelledby="add-title" className="mx-auto mt-8 max-w-3xl md:mt-12">
-          <h2 id="add-title" className="font-display t-h3 text-center">
-            Add-ons &amp; taxes
-          </h2>
-          <ul className="card-soft mt-5 divide-y divide-ivory/10 overflow-hidden">
-            {addons.map((a) => (
-              <li key={a.t} className="flex items-center gap-4 px-4 py-4 md:px-6">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-gold">
-                  <a.icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[15px] font-semibold">{a.t}</span>
-                  <span className="block text-xs leading-snug text-ivory/55 md:text-sm">{a.d}</span>
-                </span>
-                <span className="shrink-0 font-display text-xl text-gold">{a.p}</span>
               </li>
             ))}
           </ul>

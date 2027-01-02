@@ -7,8 +7,7 @@ import { Rail } from "./Rail";
 import { WhatsAppIcon, WhatsAppLink } from "./WhatsApp";
 
 export function PricingCards({ showNote = true }: { showNote?: boolean }) {
-  const { packages, features, site } = useDB();
-  const admin = features.find((f) => f.id === "admin");
+  const { packages, site } = useDB();
   // Cards (labels, points, popular, show/hide) come from Admin → Website Content.
   // Prices come from Admin → Pricing & Quotes (packages).
   const cards = site.pricingCards
@@ -81,15 +80,8 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
       {showNote && (
         <div
           data-reveal
-          className="mx-auto mt-10 flex max-w-3xl flex-col items-center gap-3 text-center text-sm text-ivory/70"
+          className="mx-auto mt-8 flex max-w-3xl flex-col items-center gap-2 text-center text-sm text-ivory/70"
         >
-          {admin?.price != null && (
-            <p>
-              Need an admin panel to manage content yourself?{" "}
-              <strong className="whitespace-nowrap text-ivory">+{formatINR(admin.price)}</strong>{" "}
-              with any package.
-            </p>
-          )}
           <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">
             Terms &amp; Conditions apply
           </Link>
