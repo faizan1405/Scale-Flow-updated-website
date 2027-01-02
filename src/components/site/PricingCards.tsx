@@ -86,7 +86,8 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
           {admin?.price != null && (
             <p>
               Need an admin panel to manage content yourself?{" "}
-              <strong className="text-ivory">+{formatINR(admin.price)}</strong> with any package.
+              <strong className="whitespace-nowrap text-ivory">+{formatINR(admin.price)}</strong>{" "}
+              with any package.
             </p>
           )}
           <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">

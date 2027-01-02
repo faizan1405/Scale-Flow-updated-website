@@ -19,12 +19,14 @@ export function WhatsAppLink({
   children,
   tabIndex,
   source,
+  "aria-label": ariaLabel,
 }: {
   message: string;
   className?: string;
   children: ReactNode;
   tabIndex?: number;
   source?: string;
+  "aria-label"?: string;
 }) {
   const { settings } = useDB();
   return (
@@ -34,6 +36,7 @@ export function WhatsAppLink({
       rel="noopener noreferrer"
       className={className}
       tabIndex={tabIndex}
+      aria-label={ariaLabel}
       onClick={() =>
         trackWhatsAppClick(
           source ?? (typeof window !== "undefined" ? `link:${window.location.pathname}` : "link"),

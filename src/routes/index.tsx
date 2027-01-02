@@ -734,7 +734,7 @@ function HomeTestimonials() {
           </Link>
         </div>
         {/* collage */}
-        <div className="columns-2 gap-3 md:columns-3 md:gap-4 lg:columns-4">
+        <div className="columns-1 gap-3 sm:columns-2 md:columns-3 md:gap-4 lg:columns-4">
           {list.map((t, i) => (
             <figure key={t.id} className="card-soft mb-3 break-inside-avoid p-3.5 md:mb-4 md:p-5">
               <div className="flex items-center gap-2.5">
@@ -922,6 +922,7 @@ function FaqSection() {
   const ref = useReveal<HTMLElement>();
   const { site } = useDB();
   const faqs = site.homeFaqs;
+  const [openId, setOpenId] = useState<string | null>(null);
   return (
     <section
       ref={ref}
@@ -945,20 +946,38 @@ function FaqSection() {
         </div>
 
         <div data-reveal className="mt-10 space-y-4">
-          {faqs.map((faq) => (
-            <details
-              key={faq.id}
-              className="group card-soft p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30 [&_summary::-webkit-details-marker]:hidden"
-            >
-              <summary className="flex cursor-pointer items-center justify-between gap-4 text-left font-display text-xl text-ivory transition-colors group-open:text-gold md:text-2xl">
-                <span>{faq.q}</span>
-                <ChevronDown className="h-5 w-5 shrink-0 text-grey transition-transform duration-300 group-open:rotate-180 group-open:text-gold" />
-              </summary>
-              <p className="mt-4 text-sm leading-relaxed text-ivory/70 md:text-base border-t border-ivory/10 pt-4">
-                {faq.a}
-              </p>
-            </details>
-          ))}
+          {faqs.map((faq) => {
+            const isOpen = openId === faq.id;
+            return (
+              <div
+                key={faq.id}
+                className="card-soft p-6 shadow-[var(--shadow-soft)] transition-colors duration-300 hover:border-gold/30"
+              >
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenId(isOpen ? null : faq.id)}
+                  className={cn(
+                    "flex w-full cursor-pointer items-center justify-between gap-4 text-left font-display text-xl transition-colors md:text-2xl",
+                    isOpen ? "text-gold" : "text-ivory",
+                  )}
+                >
+                  <span>{faq.q}</span>
+                  <ChevronDown
+                    className={cn(
+                      "h-5 w-5 shrink-0 transition-transform duration-300",
+                      isOpen ? "rotate-180 text-gold" : "text-grey",
+                    )}
+                  />
+                </button>
+                {isOpen && (
+                  <p className="mt-4 border-t border-ivory/10 pt-4 text-sm leading-relaxed text-ivory/70 md:text-base">
+                    {faq.a}
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

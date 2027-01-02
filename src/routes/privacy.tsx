@@ -51,7 +51,7 @@ function Privacy() {
         </p>
         <Words as="h1" text="Privacy Policy." italicLast className="font-display block t-display" />
         <p data-reveal className="mt-4 text-sm text-grey">
-          Last updated: November 2026 · Scale Flow Web Studio, Connaught Place, New Delhi
+          Last updated: January 2027 · Scale Flow Web Studio, Connaught Place, New Delhi
         </p>
 
         <div data-reveal className="mt-12 space-y-10 text-base leading-relaxed text-ivory/75">
@@ -68,8 +68,8 @@ function Privacy() {
             </p>
             <p>
               This Privacy Policy explains how we collect, store, and process information when you
-              visit our website, use our online Website Cost Calculator, or reach out to us via
-              WhatsApp, phone, or email.
+              visit our website, browse our pricing packages, or reach out to us via WhatsApp,
+              phone, or email.
             </p>
           </section>
 
@@ -83,13 +83,13 @@ function Privacy() {
               <li>
                 <strong className="text-ivory">Direct Inquiries &amp; Lead Storage:</strong> Name,
                 business name, phone/WhatsApp number, email address, and project requirements
-                submitted via our Website Cost Calculator or Contact Inquiry Form are stored
-                securely in our private database solely so our team can respond to your brief.
+                submitted via our Contact Inquiry Form are stored securely in our private database
+                solely so our team can respond to your brief.
               </li>
               <li>
                 <strong className="text-ivory">Technical &amp; Analytics Data (GA4):</strong>{" "}
                 Anonymous usage and conversion telemetry via Google Analytics 4 (page views, device
-                category, and non-identifying interaction events such as quotation PDF downloads or
+                category, and non-identifying interaction events such as pricing enquiries or
                 WhatsApp CTA clicks — never personal contact details) used exclusively to monitor
                 site reliability, loading performance, and accessibility.
               </li>

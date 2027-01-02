@@ -36,7 +36,7 @@ export function Footer() {
   return (
     <footer
       ref={ref}
-      className="relative overflow-hidden px-6 pb-20 pt-6 text-ivory md:px-12 md:pb-8 md:pt-10"
+      className="relative overflow-hidden px-6 pb-28 pt-6 text-ivory md:px-12 md:pb-8 md:pt-10"
     >
       <div
         aria-hidden
@@ -232,7 +232,7 @@ export function Footer() {
 
         <div className="flex flex-col gap-4 border-t border-ivory/10 py-6 pr-16 text-xs text-grey md:flex-row md:items-center md:justify-between">
           <span>
-            © {new Date().getFullYear()} {settings.brandName}. All rights reserved.
+            © {new Date().getFullYear()} {settings.brandName.trim()}. All rights reserved.
           </span>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link to="/privacy" className="hover:text-ivory">

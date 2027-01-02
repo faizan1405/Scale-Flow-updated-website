@@ -224,7 +224,7 @@ export function Nav() {
         inert={!open ? true : undefined}
         aria-hidden={!open}
         className={cn(
-          "mx-auto mt-2 max-w-md origin-top-right rounded-[1.6rem] border border-ivory/10 bg-white p-3 shadow-[0_30px_60px_-24px_oklch(0.2_0.02_60/45%)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          "absolute inset-x-3 top-full mx-auto mt-2 max-w-md origin-top-right rounded-[1.6rem] border border-ivory/10 bg-white p-3 shadow-[0_30px_60px_-24px_oklch(0.2_0.02_60/45%)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
           open
             ? "pointer-events-auto scale-100 opacity-100"
             : "pointer-events-none -translate-y-2 scale-95 opacity-0",

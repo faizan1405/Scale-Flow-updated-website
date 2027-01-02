@@ -328,37 +328,30 @@ export function Chatbot() {
 
   return (
     <>
-      {/* Floating Launcher Button */}
-      <div className="fixed bottom-[4.5rem] right-4 z-40 mb-[env(safe-area-inset-bottom)] sm:bottom-22 sm:right-5">
-        <button
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-label={isOpen ? "Close Scale Flow Assistant" : "Open Scale Flow Assistant"}
-          className={cn(
-            "group relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full bg-white border border-ivory/10 text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:border-ivory/60 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory",
-            isOpen && "border-ivory/60 bg-midnight text-ivory",
-          )}
-        >
-          {/* Pulsing online badge */}
-          <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-4 w-4 rounded-full bg-emerald-500 border-2 border-midnight" />
-          </span>
+      {/* Floating Launcher Button (hidden while chat drawer is open so it never gets covered) */}
+      {!isOpen && (
+        <div className="fixed bottom-[4.5rem] right-4 z-40 mb-[env(safe-area-inset-bottom)] sm:bottom-22 sm:right-5">
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label="Open Scale Flow Assistant"
+            className="group relative flex h-12 w-12 items-center justify-center rounded-full border border-ivory/10 bg-white text-ivory shadow-deep backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-ivory/60 active:scale-95 focus-visible:outline-2 focus-visible:outline-ivory sm:h-14 sm:w-14"
+          >
+            {/* Pulsing online badge */}
+            <span className="absolute -right-1 -top-1 flex h-4 w-4">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-4 w-4 rounded-full border-2 border-midnight bg-emerald-500" />
+            </span>
 
-          {isOpen ? (
-            <X className="h-6 w-6 transition-transform duration-200 group-hover:rotate-90" />
-          ) : (
             <MessageSquare className="h-6 w-6 transition-transform duration-200 group-hover:scale-110" />
-          )}
 
-          {/* Hover tooltip for desktop */}
-          {!isOpen && (
-            <span className="pointer-events-none absolute right-16 hidden whitespace-nowrap rounded-md bg-midnight/95 border border-ivory/15 px-3 py-1.5 text-xs font-medium text-ivory shadow-md [@media(hover:hover)]:group-hover:inline-block">
+            {/* Hover tooltip for desktop */}
+            <span className="pointer-events-none absolute right-16 hidden whitespace-nowrap rounded-md border border-ivory/15 bg-midnight/95 px-3 py-1.5 text-xs font-medium text-ivory shadow-md [@media(hover:hover)]:group-hover:inline-block">
               Ask Scale Flow
             </span>
-          )}
-        </button>
-      </div>
+          </button>
+        </div>
+      )}
 
       {/* Chat Window Drawer / Modal */}
       {isOpen && (

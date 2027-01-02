@@ -7,7 +7,8 @@ export function useContact() {
   const { settings, site } = useDB();
   const waDigits = settings.whatsapp.replace(/\D/g, "");
   const callDigits = (site.contact.phone || settings.whatsapp).replace(/\D/g, "");
-  const location = settings.location;
+  const rawLocation = settings.location;
+  const location = rawLocation.replace(/Delhi\s+1$/, "Delhi 110001");
   return {
     email: settings.email || "business@joinscaleflow.in",
     location,
