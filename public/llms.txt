@@ -12,7 +12,7 @@
 ## Core Pages & Navigation
 
 - [Scale Flow Homepage](https://www.joinscaleflow.in/): Digital showroom featuring interactive previews, capabilities, and FAQs.
-- [Portfolio & Client Work](https://www.joinscaleflow.in/work): Filterable catalog of 36 live websites and case studies across industries.
+- [Portfolio & Client Work](https://www.joinscaleflow.in/work): Filterable catalog of 37 live websites and case studies across industries.
 - [Pricing](https://www.joinscaleflow.in/pricing): Four website packages — Business (from ₹15,000), E-commerce (from ₹30,000), 3D Interactive (from ₹40,000) and Fully Customized (quote on WhatsApp). Prices exclude 18% GST. Enquiries go to WhatsApp +91 98737 21207.
 - [The Motion Vault (Video Walkthroughs)](https://www.joinscaleflow.in/videos): Video recordings and motion demonstrations of custom websites built by Scale Flow.
 - [Client Testimonials](https://www.joinscaleflow.in/testimonials): Verified reviews from founders and businesses we have built websites for.

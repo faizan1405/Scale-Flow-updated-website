@@ -4,10 +4,10 @@ import { seed } from "./seed";
 import { inCategory, matchesQuery } from "./portfolio-utils";
 
 describe("imported portfolio", () => {
-  it("has exactly 36 unique projects", () => {
-    expect(portfolio).toHaveLength(36);
-    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(36);
-    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(36);
+  it("has exactly 37 unique projects", () => {
+    expect(portfolio).toHaveLength(37);
+    expect(new Set(portfolio.map((p) => p.slug)).size).toBe(37);
+    expect(new Set(portfolio.map((p) => p.liveUrl)).size).toBe(37);
   });
   it("keeps the supplied live URLs", () => {
     const url = (s: string) => portfolio.find((p) => p.slug === s)?.liveUrl;
@@ -253,5 +253,15 @@ describe("imported portfolio", () => {
     expect(inCategory(marmoza!, "c-realestate")).toBe(true);
     expect(inCategory(marmoza!, "c-catalogue")).toBe(true);
     expect(inCategory(marmoza!, "c-business")).toBe(true);
+
+    const solvane = portfolio.find((p) => p.slug === "solvane-footwear");
+    expect(solvane).toBeDefined();
+    expect(solvane?.liveUrl).toBe("https://shoes.joinscaleflow.in/");
+    expect(solvane?.coverImage).toBe("/projects/sf-shoes-d.jpg");
+    expect(solvane?.screenshots).toContain("/projects/sf-shoes-d.jpg");
+    expect(solvane?.mobileScreenshots).toContain("/projects/sf-shoes-m.jpg");
+    expect(inCategory(solvane!, "c-ecommerce")).toBe(true);
+    expect(inCategory(solvane!, "c-fashion")).toBe(true);
+    expect(inCategory(solvane!, "c-catalogue")).toBe(true);
   });
 });

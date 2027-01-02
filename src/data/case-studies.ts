@@ -704,4 +704,12 @@ export const CASE_STUDY_DETAILS: Record<string, CaseStudyCopy> = {
     approach:
       "Built a restrained gallery layout on crisp off-white surfaces with architectural line-drawing to stone-photo toggles, origin essays, and a direct project enquiry path.",
   },
+  "pf-solvane": {
+    context:
+      "Solvane Footwear needed a modern Indian D2C sneaker storefront built around UK sizing, Cash on Delivery trust, and fast WhatsApp sizing assistance.",
+    goals:
+      "Spotlight flagship silhouettes (Volt, Aero, Ace 72, Apex Mid, Block) immediately on arrival while guiding shoppers smoothly across Running, Street, Court, and Trail lanes.",
+    approach:
+      "Paired punchy cobalt-blue color blocking and oversized lowercase display typography with an interactive 5-model hero switcher, numbered spec callouts, and a slide-over cart drawer.",
+  },
 };

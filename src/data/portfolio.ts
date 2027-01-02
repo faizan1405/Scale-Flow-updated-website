@@ -1242,6 +1242,47 @@ const rawPortfolio: Project[] = [
     sample: false,
     updatedAt: "2026-12-30T10:00:00.000Z",
   },
+  {
+    id: "pf-solvane",
+    ambient: "#1F4BFF",
+    slug: "solvane-footwear",
+    title: "Solvane Footwear",
+    client: "",
+    categoryId: "c-ecommerce",
+    extraCategoryIds: ["c-fashion", "c-catalogue"],
+    kind: "unverified",
+    summary:
+      "A D2C sneaker and lifestyle footwear storefront for Solvane — featuring an interactive 5-model hero switcher, category lanes, cart drawer, and WhatsApp sizing support.",
+    overview:
+      "A clean, high-energy e-commerce footwear storefront for Solvane Footwear. Visitors switch between five flagship silhouettes (Volt, Aero, Ace 72, Apex Mid, and Block) in the color-blocked hero, inspect technical shoe anatomy, browse Running, Street, Court, and Trail lanes, and add UK-sized pairs to a slide-over cart with COD and WhatsApp ordering. Visit the live website to explore it in full.",
+    context: "",
+    goals: "",
+    approach: "",
+    capabilities: [
+      "Interactive 5-model hero switcher",
+      "E-commerce storefront & cart drawer",
+      "Category lane filtering & sorting",
+      "WhatsApp sizing & COD flow",
+    ],
+    deliverables: [
+      "D2C Footwear Storefront",
+      "Interactive Hero & Spec Diagram",
+      "12-Pair Filterable Catalogue",
+      "Responsive Mobile & Desktop UX",
+    ],
+    tags: ["Footwear", "Sneakers", "E-commerce", "D2C", "Shop"],
+    palette: { bg: "#FFFFFF", surface: "#EEF1FB", fg: "#0A1033", accent: "#1F4BFF" },
+    layout: "shop",
+    coverImage: "/projects/sf-shoes-d.jpg",
+    screenshots: ["/projects/sf-shoes-d.jpg"],
+    mobileScreenshots: ["/projects/sf-shoes-m.jpg"],
+    liveUrl: "https://shoes.joinscaleflow.in/",
+    featured: false,
+    published: true,
+    order: 37,
+    sample: false,
+    updatedAt: "2027-01-02T11:45:00.000Z",
+  },
 ];
 
 export const portfolio: Project[] = rawPortfolio.map((p) => {
