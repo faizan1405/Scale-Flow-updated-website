@@ -33,12 +33,12 @@ export function HeroStack({
     ? main
     : (list.find((p, i) => i !== active % n && p.mobileScreenshots[0]) ?? main);
 
-  // Gentle autoplay through the industries; pauses on hover/focus and for reduced motion.
+  // Gentle autoplay through the industries; resets whenever active changes and pauses on hover/focus.
   useEffect(() => {
     if (n < 2 || paused || prefersReducedMotion()) return;
     const id = window.setInterval(() => setActive((a) => (a + 1) % n), autoplayMs);
     return () => window.clearInterval(id);
-  }, [n, paused, autoplayMs]);
+  }, [n, paused, autoplayMs, active]);
 
   // Intro sequence + cursor depth + gentle scroll hand-off (desktop only; phones stay light).
   useGsapEffect(
@@ -142,7 +142,7 @@ export function HeroStack({
     >
       <div
         ref={root}
-        className="relative mx-auto aspect-[1/1] w-full max-w-[640px] sm:aspect-[6/5] md:[transform-style:preserve-3d]"
+        className="relative z-10 mx-auto aspect-[1/1] w-full max-w-[640px] sm:aspect-[6/5] md:[transform-style:preserve-3d]"
       >
         {/* ambient light picks up the active project's colour (desktop only to avoid 90px mobile GPU blur) */}
         <div
@@ -224,7 +224,7 @@ export function HeroStack({
       {/* project index */}
       {n > 1 && (
         <div
-          className="relative -mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-start sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+          className="relative z-30 -mx-6 mt-6 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-start sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Featured projects"
         >
@@ -236,9 +236,12 @@ export function HeroStack({
               role="tab"
               aria-selected={i === active % n}
               aria-controls="hero-main-panel"
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setPaused(true);
+                setActive(i);
+              }}
               className={cn(
-                "shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-300",
+                "shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-300",
                 i === active % n
                   ? "border-ivory bg-ivory text-midnight"
                   : "border-ivory/15 bg-white/70 text-ivory/70 hover:border-ivory/40 hover:text-ivory",

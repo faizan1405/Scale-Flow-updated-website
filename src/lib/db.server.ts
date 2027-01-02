@@ -432,20 +432,22 @@ export async function getCmsData(
           changed = true;
         }
 
-        // Backfill missing screenshots on existing MySQL projects when seed now ships real captures
+        // Backfill missing coverImage/screenshots on existing MySQL projects when seed now ships real captures
         const seedById = new Map(seed.projects.map((sp) => [sp.id, sp]));
         projectList = projectList.map((p) => {
           const sp = seedById.get(String(p?.id ?? ""));
           if (!sp) return p;
+          const hasCover = typeof p.coverImage === "string" && p.coverImage.trim().length > 0;
           const hasShots = Array.isArray(p.screenshots) && p.screenshots.length > 0;
           const hasMobile = Array.isArray(p.mobileScreenshots) && p.mobileScreenshots.length > 0;
+          const needsCover = !hasCover && !!sp.coverImage;
           const needsShots = !hasShots && sp.screenshots.length > 0;
           const needsMobile = !hasMobile && sp.mobileScreenshots.length > 0;
-          if (needsShots || needsMobile) {
+          if (needsCover || needsShots || needsMobile) {
             changed = true;
             return {
               ...p,
-              coverImage: p.coverImage || sp.coverImage,
+              coverImage: hasCover ? p.coverImage : sp.coverImage,
               screenshots: hasShots ? p.screenshots : sp.screenshots,
               mobileScreenshots: hasMobile ? p.mobileScreenshots : sp.mobileScreenshots,
             };

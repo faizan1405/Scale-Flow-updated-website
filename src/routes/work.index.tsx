@@ -215,12 +215,12 @@ function Work() {
         </header>
 
         {/* filter bar */}
-        <div className="sticky top-[4.6rem] z-30 -mx-5 mt-7 bg-[color-mix(in_oklab,var(--midnight)_88%,transparent)] px-5 py-2.5 backdrop-blur-md md:top-24 md:mx-0 md:mt-10 md:rounded-2xl md:border md:border-ivory/10 md:bg-white/80 md:p-2 md:shadow-[var(--shadow-soft)]">
-          <div className="flex items-center gap-2">
+        <div className="sticky top-[4.6rem] z-30 -mx-5 mt-6 bg-[color-mix(in_oklab,var(--midnight)_92%,transparent)] px-5 py-2.5 backdrop-blur-md md:top-24 md:mx-0 md:mt-8 md:rounded-2xl md:border md:border-ivory/10 md:bg-white/85 md:p-2.5 md:shadow-[var(--shadow-soft)]">
+          <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
             <div
               role="tablist"
               aria-label="Filter by category"
-              className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="-mx-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto px-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
             >
               {[
                 {
@@ -241,7 +241,7 @@ function Work() {
                     aria-controls="work-projects-grid"
                     onClick={() => setSearch({ category: c.slug })}
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] font-semibold transition-colors duration-200",
+                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200",
                       on
                         ? "border-ivory bg-ivory text-white"
                         : "border-ivory/10 bg-white text-ivory/70 hover:border-ivory/30 hover:text-ivory",
@@ -261,14 +261,14 @@ function Work() {
                 );
               })}
             </div>
-            <label className="relative hidden shrink-0 items-center md:flex">
+            <label className="relative flex w-full shrink-0 items-center lg:w-56">
               <span className="sr-only">Search projects</span>
               <Search className="pointer-events-none absolute left-3 h-4 w-4 text-grey" />
               <input
                 value={q}
                 onChange={(e) => setSearch({ q: e.target.value || undefined })}
                 placeholder="Search projects"
-                className="w-56 !rounded-full border py-2 pl-9 pr-9 text-sm"
+                className="w-full !rounded-full border bg-white py-2 pl-9 pr-9 text-sm"
               />
               {q && (
                 <button

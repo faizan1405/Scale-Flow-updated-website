@@ -27,13 +27,29 @@ export function Rail({
   const step = (dir: 1 | -1) => {
     const el = track.current;
     if (!el) return;
-    const first = el.firstElementChild as HTMLElement | null;
-    const gap = parseFloat(getComputedStyle(el).columnGap || "16") || 16;
-    const w = (first?.offsetWidth ?? el.clientWidth * 0.8) + gap;
-    const max = el.scrollWidth - el.clientWidth - 4;
-    if (dir === 1 && el.scrollLeft >= max) el.scrollTo({ left: 0, behavior: "smooth" });
-    else if (dir === -1 && el.scrollLeft <= 4) el.scrollTo({ left: max, behavior: "smooth" });
-    else el.scrollBy({ left: dir * w, behavior: "smooth" });
+    const items = Array.from(el.children) as HTMLElement[];
+    if (items.length === 0) return;
+
+    // Find which child card is currently closest to the viewport center of the track
+    const viewCenter = el.scrollLeft + el.clientWidth / 2;
+    let currentIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i]!;
+      const itemCenter = item.offsetLeft + item.offsetWidth / 2;
+      const dist = Math.abs(itemCenter - viewCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        currentIdx = i;
+      }
+    }
+
+    const nextIdx = (currentIdx + dir + items.length) % items.length;
+    const target = items[nextIdx]!;
+    const centeredLeft = target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const left = Math.max(0, Math.min(maxScroll, centeredLeft));
+    el.scrollTo({ left, behavior: "smooth" });
   };
 
   const hold = (ms = 6000) => {

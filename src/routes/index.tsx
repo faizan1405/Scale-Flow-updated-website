@@ -366,7 +366,10 @@ function ProofBar() {
 /* 01.7 — project strip: real screenshot tiles (row 1) and what we build (row 2), opposite directions */
 function ProjectStrip({ projects }: { projects: Project[] }) {
   const words = useDB().site.stripWords;
-  const shots = projects.filter((p) => p.coverImage).slice(0, 14);
+  const shots = projects
+    .map((p) => ({ ...p, thumb: (p.coverImage || p.screenshots[0] || "").trim() }))
+    .filter((p) => p.thumb.length > 0)
+    .slice(0, 14);
   if (shots.length < 6) return null;
   return (
     <section
@@ -390,11 +393,11 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
             aria-hidden={i >= shots.length || undefined}
             className="group relative block w-56 shrink-0 overflow-hidden rounded-2xl border border-ivory/10 bg-white p-1.5 shadow-[var(--shadow-soft)] transition-transform duration-500 hover:-translate-y-1 md:w-72"
           >
-            <div className="overflow-hidden rounded-xl">
+            <div className="overflow-hidden rounded-xl bg-navy">
               <img
-                src={p.coverImage}
-                alt=""
-                loading="lazy"
+                src={p.thumb}
+                alt={i >= shots.length ? "" : `${p.title} website preview`}
+                loading="eager"
                 decoding="async"
                 width="288"
                 height="180"
