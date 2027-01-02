@@ -372,12 +372,12 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
     <section
       data-sf="strip"
       aria-label="Recent projects"
-      className="relative space-y-6 overflow-hidden py-10 md:py-14"
+      className="relative space-y-6 overflow-hidden py-10 [contain:layout_style_paint] md:py-14"
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-midnight to-transparent md:w-40" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-midnight to-transparent md:w-40" />
       <div
-        className="flex w-max gap-4 hover:[animation-play-state:paused] md:gap-5"
+        className="flex w-max gap-4 will-change-transform hover:[animation-play-state:paused] md:gap-5"
         style={{ animation: `marquee ${shots.length * 4.5}s linear infinite` }}
       >
         {[...shots, ...shots].map((p, i) => (
@@ -409,7 +409,7 @@ function ProjectStrip({ projects }: { projects: Project[] }) {
       </div>
       <div
         aria-hidden
-        className="flex w-max items-center gap-8"
+        className="flex w-max items-center gap-8 will-change-transform"
         style={{ animation: `marquee-rev ${words.length * 5}s linear infinite` }}
       >
         {[...words, ...words, ...words].map((w, i) => (

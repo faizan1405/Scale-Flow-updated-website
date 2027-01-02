@@ -11,7 +11,7 @@ export function Rail({
   children,
   trackClassName,
   className,
-  interval = 2000,
+  interval = 4000,
   label = "items",
 }: {
   children: ReactNode;

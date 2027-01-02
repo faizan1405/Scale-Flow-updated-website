@@ -148,14 +148,14 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] md:px-8">
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-[max(env(safe-area-inset-top),0.75rem)] md:px-8">
       <nav
         aria-label="Main"
         className={cn(
-          "mx-auto flex max-w-7xl items-center justify-between rounded-full border border-ivory/10 px-3 pl-5 text-ivory backdrop-blur-xl transition-[background-color,padding,box-shadow] duration-500 md:px-3 md:pl-6",
+          "pointer-events-auto mx-auto flex max-w-7xl items-center justify-between rounded-full border border-ivory/10 px-3 pl-5 text-ivory transition-[background-color,padding,box-shadow] duration-500 md:px-3 md:pl-6 md:backdrop-blur-xl",
           compact || open
-            ? "bg-white/85 py-2 shadow-[0_12px_32px_-20px_oklch(0.2_0.02_260/40%)]"
-            : "bg-white/60 py-2.5",
+            ? "bg-white/95 py-2 shadow-[0_12px_32px_-20px_oklch(0.2_0.02_260/40%)] md:bg-white/85"
+            : "bg-white/95 py-2.5 md:bg-white/60",
         )}
       >
         <Logo theme="light" />
@@ -214,8 +214,8 @@ export function Nav() {
         aria-hidden
         onClick={() => setOpen(false)}
         className={cn(
-          "fixed inset-0 -z-10 bg-[oklch(0.2_0.02_60/35%)] backdrop-blur-[2px] transition-opacity duration-300 lg:hidden",
-          open ? "opacity-100" : "pointer-events-none opacity-0",
+          "fixed inset-0 -z-10 bg-[oklch(0.2_0.02_60/35%)] transition-opacity duration-300 lg:hidden",
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
       />
       {/* menu card */}
@@ -225,7 +225,9 @@ export function Nav() {
         aria-hidden={!open}
         className={cn(
           "mx-auto mt-2 max-w-md origin-top-right rounded-[1.6rem] border border-ivory/10 bg-white p-3 shadow-[0_30px_60px_-24px_oklch(0.2_0.02_60/45%)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
-          open ? "scale-100 opacity-100" : "pointer-events-none -translate-y-2 scale-95 opacity-0",
+          open
+            ? "pointer-events-auto scale-100 opacity-100"
+            : "pointer-events-none -translate-y-2 scale-95 opacity-0",
         )}
       >
         <ul className="grid grid-cols-3 gap-2">

@@ -41,11 +41,11 @@ export function HeroStack({
     return () => window.clearInterval(id);
   }, [n, paused, autoplayMs]);
 
-  // Intro sequence + cursor depth + gentle scroll hand-off.
+  // Intro sequence + cursor depth + gentle scroll hand-off (desktop only; phones stay light).
   useGsapEffect(
     ({ gsap }) => {
       const el = root.current;
-      if (!el) return;
+      if (!el || !window.matchMedia("(min-width: 768px)").matches) return;
       const layers = Array.from(el.querySelectorAll<HTMLElement>("[data-depth]"));
       const ctx = gsap.context(() => {
         // scroll: layers drift apart slightly and the composition settles toward the next section
@@ -96,12 +96,12 @@ export function HeroStack({
     [n],
   );
 
-  // Project swap transition (skips the first render, which the intro handles).
+  // Project swap transition (desktop only; phones swap immediately without heavy clipPath repaints).
   useGsapEffect(
     ({ gsap }) => {
       if (first.current) return void (first.current = false);
       const el = root.current;
-      if (!el) return;
+      if (!el || !window.matchMedia("(min-width: 768px)").matches) return;
       const ctx = gsap.context(() => {
         gsap.fromTo(
           "[data-panel=main]",
@@ -143,12 +143,12 @@ export function HeroStack({
     >
       <div
         ref={root}
-        className="relative mx-auto aspect-[1/1] w-full max-w-[640px] sm:aspect-[6/5] [transform-style:preserve-3d]"
+        className="relative mx-auto aspect-[1/1] w-full max-w-[640px] sm:aspect-[6/5] md:[transform-style:preserve-3d]"
       >
-        {/* ambient light picks up the active project's colour */}
+        {/* ambient light picks up the active project's colour (desktop only to avoid 90px mobile GPU blur) */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-[10%] rounded-full opacity-25 blur-[90px] transition-[background-color] duration-1000"
+          className="pointer-events-none absolute inset-[10%] hidden rounded-full opacity-25 blur-[90px] transition-[background-color] duration-1000 md:block"
           style={{ backgroundColor: glow }}
         />
 
