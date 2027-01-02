@@ -39,22 +39,22 @@ function Privacy() {
   ];
 
   return (
-    <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
+    <main id="main" ref={ref} className="surface-light px-6 pb-10 pt-24 sm:px-8 md:px-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumbs)) }}
       />
 
       <article className="mx-auto max-w-4xl">
-        <p data-reveal className="label-mono mb-4 text-gold">
+        <p data-reveal className="label-mono mb-3 text-gold">
           Legal & Transparency
         </p>
         <Words as="h1" text="Privacy Policy." italicLast className="font-display block t-display" />
-        <p data-reveal className="mt-4 text-sm text-grey">
+        <p data-reveal className="mt-3 text-sm text-grey">
           Last updated: January 2027 · Scale Flow Web Studio, Connaught Place, New Delhi
         </p>
 
-        <div data-reveal className="mt-12 space-y-10 text-base leading-relaxed text-ivory/75">
+        <div data-reveal className="mt-8 space-y-7 text-base leading-relaxed text-ivory/75">
           <section className="space-y-3">
             <h2 className="font-display text-2xl text-ivory">1. Introduction</h2>
             <p>
@@ -123,19 +123,98 @@ function Privacy() {
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl text-ivory">
-              4. Indian IT Act & DPDP Act 2023 Compliance
-            </h2>
+            <h2 className="font-display text-2xl text-ivory">4. How We Use Your Information</h2>
             <p>
-              Scale Flow complies with India's Information Technology Act, 2000 (and amendments) and
-              the Digital Personal Data Protection Act (DPDP Act 2023). Any personal data provided
-              is processed solely on the legal basis of legitimate commercial interest (responding
-              to inquiries, executing design contracts, and delivering website services).
+              We use the information you share strictly to respond to project inquiries, prepare
+              tailored proposals, coordinate milestones over WhatsApp, phone, or email, issue GST
+              invoices, and provide post-launch technical support. We never use your contact details
+              for unsolicited spam or sell them to third parties.
             </p>
           </section>
 
           <section className="space-y-3">
-            <h2 className="font-display text-2xl text-ivory">5. Contact Our Privacy Officer</h2>
+            <h2 className="font-display text-2xl text-ivory">
+              5. WhatsApp &amp; Direct Communication
+            </h2>
+            <p>
+              When you tap a WhatsApp button on our website, you are redirected to WhatsApp with a
+              pre-filled message that you review and choose to send. Communications on WhatsApp are
+              governed by WhatsApp's own end-to-end encryption and privacy terms in addition to our
+              internal confidentiality standards.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">6. Cookies &amp; Local Storage</h2>
+            <p>
+              Our website uses minimal essential cookies and browser storage only for core site
+              functionality, analytics measurement (GA4), and authenticated studio admin sessions.
+              We do not deploy third-party cross-site advertising cookies or retargeting pixels.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">
+              7. Data Security &amp; Access Controls
+            </h2>
+            <p>
+              We protect inquiry records and client project assets using HTTPS/TLS encryption in
+              transit, hashed admin credentials, signed HttpOnly session cookies, rate limiting on
+              inquiry endpoints, and restricted studio team access on a need-to-know basis.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">8. Data Retention &amp; Deletion</h2>
+            <p>
+              Project inquiry leads and contract records are retained only as long as required to
+              complete your engagement, honor the 6-month support window, or satisfy Indian
+              accounting and GST statutory obligations. You may request early deletion of
+              non-statutory inquiry data at any time.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">
+              9. Third-Party Services &amp; External Links
+            </h2>
+            <p>
+              Our portfolio links to live client websites, Google Maps, Instagram, and WhatsApp.
+              Once you leave joinscaleflow.in via an external link, the destination website's
+              privacy policy applies. Similarly, third-party infrastructure providers (such as
+              hosting, payment gateways, or domain registrars chosen by the client) operate under
+              their respective privacy policies.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">
+              10. Your Rights Under Indian IT Act &amp; DPDP Act 2023
+            </h2>
+            <p>
+              Scale Flow complies with India's Information Technology Act, 2000 (and amendments) and
+              the Digital Personal Data Protection Act (DPDP Act 2023). You have the right to access
+              the personal details you submitted, request corrections, withdraw consent for future
+              communication, or request erasure of your inquiry record.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">
+              11. Children's Privacy &amp; Policy Updates
+            </h2>
+            <p>
+              Our services are intended for businesses, founders, and adult decision-makers and are
+              not directed at individuals under 18 years of age. We may update this Privacy Policy
+              periodically to reflect operational or legal changes; the latest revision date is
+              always displayed at the top of this page.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h2 className="font-display text-2xl text-ivory">
+              12. Contact Our Privacy &amp; Grievance Officer
+            </h2>
             <p>
               If you have any questions about our data practices, wish to update your inquiry
               details, or request data removal, contact us at:

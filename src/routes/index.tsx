@@ -823,14 +823,6 @@ function Pricing() {
           center
         />
         <PricingCards />
-        <p className="mt-2 text-center">
-          <Link
-            to="/pricing"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:underline"
-          >
-            See full pricing details <ArrowRight className="h-4 w-4" />
-          </Link>
-        </p>
       </div>
     </section>
   );

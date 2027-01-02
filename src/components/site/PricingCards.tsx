@@ -17,7 +17,7 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
     <>
       <Rail
         label="packages"
-        trackClassName="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-0 md:pt-0 [&::-webkit-scrollbar]:hidden"
+        trackClassName="-mx-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-4 pt-5 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-5 lg:grid-cols-4 md:overflow-visible md:px-0 md:pb-2 md:pt-6 [&::-webkit-scrollbar]:hidden"
       >
         {cards.map((c) => {
           const pkg = c.custom ? undefined : packages.find((p) => p.id === c.packageId);
@@ -29,7 +29,7 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
               className={cn(
                 "card-soft relative flex w-[82vw] shrink-0 snap-center flex-col p-6 sm:w-[60vw] md:w-auto md:p-8",
                 c.popular &&
-                  "border-gold/50 bg-[linear-gradient(180deg,oklch(0.985_0.012_75),oklch(1_0_0))] shadow-deep ring-4 ring-gold/10 md:-my-4 md:py-12",
+                  "border-gold/50 bg-[linear-gradient(180deg,oklch(0.985_0.012_75),oklch(1_0_0))] shadow-deep ring-4 ring-gold/10",
               )}
             >
               {c.popular && (
@@ -80,9 +80,18 @@ export function PricingCards({ showNote = true }: { showNote?: boolean }) {
       {showNote && (
         <div
           data-reveal
-          className="mx-auto mt-4 flex max-w-3xl flex-col items-center gap-2 text-center text-sm text-ivory/70"
+          className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center"
         >
-          <Link to="/terms" className="text-xs text-grey underline-offset-4 hover:underline">
+          <Link
+            to="/pricing"
+            className="inline-flex items-center gap-1.5 rounded-full border border-gold/25 bg-white px-4 py-2 text-sm font-semibold text-gold shadow-[var(--shadow-soft)] transition-colors hover:border-gold hover:bg-gold hover:text-white"
+          >
+            See full pricing details →
+          </Link>
+          <Link
+            to="/terms"
+            className="text-xs font-medium text-grey underline-offset-4 transition-colors hover:text-ivory hover:underline"
+          >
             Terms &amp; Conditions apply
           </Link>
         </div>
