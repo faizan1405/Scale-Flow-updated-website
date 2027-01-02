@@ -366,6 +366,54 @@ async function ensureCmsTables(db: Pool): Promise<void> {
       );
     }
 
+    const MIGRATION_KEY_8 = "migration_pricing_faqs_terms_fast_delivery_2027_01_02_v8";
+    const [mig8Rows] = await db.query<RowDataPacket[]>(
+      "SELECT section_key FROM cms_sections WHERE section_key = ? LIMIT 1",
+      [MIGRATION_KEY_8],
+    );
+    if (mig8Rows.length === 0) {
+      const [siteRows] = await db.query<CmsRow[]>(
+        "SELECT payload FROM cms_sections WHERE section_key = 'site' LIMIT 1",
+      );
+      if (siteRows[0]?.payload) {
+        try {
+          const currentSite = JSON.parse(siteRows[0].payload) as DB["site"];
+          const updatedSite: DB["site"] = {
+            ...currentSite,
+            pricingFaqs: seed.site.pricingFaqs,
+            terms: seed.site.terms,
+            stats: Array.isArray(currentSite.stats)
+              ? currentSite.stats.map((st) =>
+                  st.id === "stat-days" ? { ...st, suffix: " days", label: "Fast delivery" } : st,
+                )
+              : seed.site.stats,
+            about: currentSite.about
+              ? {
+                  ...currentSite.about,
+                  stats: Array.isArray(currentSite.about.stats)
+                    ? currentSite.about.stats.map((st) =>
+                        st.id === "ab-4"
+                          ? { ...st, value: "7–14 days", label: "Fast delivery" }
+                          : st,
+                      )
+                    : seed.site.about.stats,
+                }
+              : seed.site.about,
+          };
+          await db.query(
+            "UPDATE cms_sections SET payload = ?, updated_at = ? WHERE section_key = 'site'",
+            [JSON.stringify(updatedSite), now],
+          );
+        } catch {
+          // Keep existing site payload if unparseable
+        }
+      }
+      await db.query(
+        "INSERT IGNORE INTO cms_sections (section_key, payload, updated_at) VALUES (?, ?, ?)",
+        [MIGRATION_KEY_8, JSON.stringify({ applied: true, at: now }), now],
+      );
+    }
+
     cmsInitialized = true;
   })().catch((err) => {
     cmsInitPromise = null;

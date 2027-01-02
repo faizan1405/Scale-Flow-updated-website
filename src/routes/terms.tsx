@@ -37,20 +37,20 @@ function Terms() {
   // Text comes from Admin → Website Content → Terms. Numbered automatically.
   const items = site.terms.map((t, i) => ({ id: t.id, h: `${i + 1}. ${t.h}`, p: t.p }));
   return (
-    <main id="main" ref={ref} className="surface-light px-6 pb-16 pt-28 sm:px-8 md:px-12 md:pt-32">
+    <main id="main" ref={ref} className="surface-light px-6 pb-10 pt-24 sm:px-8 md:px-12 md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBreadcrumbSchema(breadcrumbs)) }}
       />
       <article className="mx-auto max-w-3xl">
-        <p data-reveal className="label-mono mb-4 text-gold">
+        <p data-reveal className="label-mono mb-3 text-gold">
           Legal & Transparency
         </p>
         <Words as="h1" text="Terms & Conditions." className="font-display block t-display" />
-        <p data-reveal className="mt-4 text-sm text-grey">
+        <p data-reveal className="mt-3 text-sm text-grey">
           Scale Flow Web Studio, Connaught Place, New Delhi
         </p>
-        <div data-reveal className="mt-12 space-y-8 text-base leading-relaxed text-ivory/75">
+        <div data-reveal className="mt-8 space-y-6 text-base leading-relaxed text-ivory/75">
           {items.map((it) => (
             <section key={it.id} className="space-y-2">
               <h2 className="font-display text-2xl text-ivory">{it.h}</h2>

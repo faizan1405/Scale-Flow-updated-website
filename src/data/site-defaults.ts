@@ -120,12 +120,12 @@ export const siteDefaults: SiteContent = {
     {
       id: "pfaq-gateway",
       q: "Is a payment gateway included in the E-commerce package?",
-      a: "Yes. The payment gateway is included in the E-commerce package. Any other integration is ₹5,000 each.",
+      a: "Yes. Payment gateway integration is included in the E-commerce package. Any additional third-party integrations are optional and scoped on call or WhatsApp based on your requirements.",
     },
     {
       id: "pfaq-admin",
       q: "Do I get an admin panel?",
-      a: "An admin panel is optional and costs ₹10,000 extra with any package.",
+      a: "Yes. A custom admin panel to manage your content yourself is available as an optional add-on with any package — we share the exact quote on call or WhatsApp based on what you need to manage.",
     },
     {
       id: "pfaq-support",
@@ -337,32 +337,52 @@ export const siteDefaults: SiteContent = {
     {
       id: "t-start",
       h: "Prices are starting prices",
-      p: "Package prices shown on this website are starting prices. The final price is confirmed after we discuss your project and its requirements.",
+      p: "Package prices shown on this website are starting prices. The final scope, timeline, and price are confirmed after discussing your project requirements on call or WhatsApp.",
     },
     {
       id: "t-gst",
       h: "GST",
-      p: "All prices are exclusive of GST. 18% GST is charged additionally on the final amount.",
+      p: "All prices are exclusive of GST. 18% GST is charged additionally on the final invoice amount.",
+    },
+    {
+      id: "t-payment",
+      h: "Payment schedule & milestones",
+      p: "Work begins after an advance booking payment (typically 50% upfront). Remaining milestone payments are due upon design and development review and before final handover or live launch.",
     },
     {
       id: "t-admin",
-      h: "Admin panel",
-      p: "An admin panel to manage your content yourself is optional and costs ₹10,000 extra with any package.",
+      h: "Admin panel & custom add-ons",
+      p: "A custom admin panel to manage website content yourself is available as an optional add-on with any package. Pricing is confirmed on call based on the modules and controls you require.",
     },
     {
       id: "t-integrations",
-      h: "Integrations",
-      p: "Each third-party integration is charged at ₹5,000 extra per integration. A payment gateway is included in the E-commerce package.",
+      h: "Third-party integrations",
+      p: "A payment gateway is included in the E-commerce package. Additional third-party tools, CRMs, APIs, or custom integrations are quoted separately on call based on technical scope.",
+    },
+    {
+      id: "t-content",
+      h: "Client content, assets & approvals",
+      p: "Fast delivery (7–14 days for standard websites) depends on timely provision of logos, text, product details, and milestone feedback. Delays in client content or approvals may extend the delivery schedule accordingly.",
+    },
+    {
+      id: "t-revisions",
+      h: "Revisions & scope changes",
+      p: "Reasonable design and copy refinements within the agreed brief are included during development. Major layout overhauls, extra pages, or new features requested after approval are quoted separately.",
     },
     {
       id: "t-support",
       h: "Free technical support (6 months)",
-      p: "Every package includes 6 months of free technical support from launch. This covers bug and error fixes only. Redesigns, new pages and new features are quoted separately.",
+      p: "Every package includes 6 months of free technical support from launch. This covers bug and error fixes only. Redesigns, new pages, third-party outages, and new features are quoted separately.",
     },
     {
       id: "t-domain",
-      h: "Domain and hosting",
-      p: "Domain and hosting are arranged by the client and are not included in the package price.",
+      h: "Domain, hosting & third-party subscriptions",
+      p: "Domain registration, web hosting, SSL renewals, paid APIs, and third-party SaaS subscriptions are arranged and paid for directly by the client and are not included in the package price.",
+    },
+    {
+      id: "t-ownership",
+      h: "Ownership, intellectual property & portfolio rights",
+      p: "Upon full and final payment, 100% ownership of the custom website code and deliverables transfers to the client. Scale Flow retains the right to showcase completed work in its portfolio unless a written NDA states otherwise.",
     },
   ],
 };
